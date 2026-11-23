@@ -977,7 +977,10 @@
       { id: 't5', label: '영어 책 3권 읽기', kind: 'books', goal: 3, lang: 'en', art: 'booksEn', mon: 'eevee' },
       { id: 't6', label: '한글 책 3권 읽기', kind: 'books', goal: 3, lang: 'ko', art: 'booksKo', mon: 'jigglypuff' }
     ],
-    week: []
+    week: [
+      { id: 'w1', label: '재능 다하기', day: '' },
+      { id: 'w2', label: '구몬 토요일까지 끝내기', day: 'sat' }
+    ]
   };
 
   /* ---------------- helpers ---------------- */
@@ -1065,6 +1068,7 @@
       day: { date: tk, books: {}, done: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
+      seed: { week: !!(raw && raw.seed && raw.seed.week) },
       collection: {},
       stats: { streak: 0, lastComplete: null }
     };
@@ -1104,6 +1108,27 @@
   }
   function saveStore() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  /* 이번 주 할 일 기본값(재능 다하기 · 구몬 토요일까지 끝내기)을 처음 한 번만 채운다.
+     이미 저장된 목록에 같은 항목이 있으면 건너뛰고, 한 번 채운 뒤에는 사용자가 지워도 다시 넣지 않는다. */
+  function seedWeekOnce() {
+    if (!store.seed || store.seed.week) return false;
+    var added = 0;
+    DEFAULTS.week.forEach(function (d) {
+      var dup = false;
+      store.settings.week.forEach(function (it) {
+        if (it.id === d.id || it.label === d.label) dup = true;
+      });
+      if (!dup) {
+        store.settings.week.push({ id: d.id, label: d.label, day: d.day });
+        added++;
+      }
+    });
+    store.seed = store.seed || { week: false };
+    store.seed.week = true;
+    saveStore();
+    return added > 0;
   }
 
   /* ---------------- sound ---------------- */
@@ -2089,6 +2114,7 @@
 
   function init() {
     store = loadStore();
+    seedWeekOnce();
     lastDate = store.day.date;
     evLoad();
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
