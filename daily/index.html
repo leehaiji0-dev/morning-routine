@@ -298,6 +298,102 @@
   @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-4deg)}100%{transform:scale(1)}}
   @keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translateY(105vh) rotate(280deg);opacity:0}}
 
+  /* ================= 영어 영상 스탑워치 ================= */
+  .u-pill.ev{
+    height:30px;padding:0 10px;font-size:12px;gap:5px;
+    border-color:#EFD187;background:linear-gradient(180deg,#FFFDF3,#FFF2C4);color:#7A5B0A;
+    box-shadow:0 2px 0 rgba(200,160,40,.18);
+  }
+  .u-pill.ev .ev-ico{font-size:13px;line-height:1;transform:translateY(-.5px)}
+  .u-pill.ev b{color:#8A6A00;font-variant-numeric:tabular-nums}
+  .u-pill.ev .ev-cap{color:#A6925F;font-size:11px;font-weight:900}
+  .u-pill.ev .dot{background:#D9C58A}
+  .u-pill.ev.live{background:linear-gradient(180deg,#FFF1EC,#FFD8D0);border-color:#F0B2A4;color:#A33A2A}
+  .u-pill.ev.live b{color:#C0392B}
+  .u-pill.ev.live .dot{background:#E9584B;animation:evPulse 1.15s ease-in-out infinite}
+  .u-pill.ev.done{background:linear-gradient(180deg,#F4FCEC,#DDF1C8);border-color:#B7D89D;color:#3F8A2C}
+  .u-pill.ev.done b{color:#3F8A2C}
+  .u-pill.ev.done .dot{background:#5FAE43}
+  .hd .utils{height:30px}
+  @keyframes evPulse{0%,100%{box-shadow:0 0 0 0 rgba(233,88,75,.5);opacity:1}55%{box-shadow:0 0 0 5px rgba(233,88,75,0);opacity:.5}}
+
+  .sheet.ev-sheet{width:min(880px,96vw);max-height:94vh}
+  .ev-body{padding:12px 18px 14px;display:flex;flex-direction:column;gap:9px;overflow:auto}
+  .ev-hero{
+    display:flex;align-items:center;gap:16px;flex:0 0 auto;
+    background:linear-gradient(180deg,#F8FCFF,#EDF6FE);border:2.5px solid #DCEAF7;border-radius:18px;padding:10px 16px;
+  }
+  .ev-timer-wrap{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .ev-lab{font-size:12px;font-weight:900;color:#7A889B;letter-spacing:-.02em}
+  .ev-clock{
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    font-size:clamp(40px,7.4vh,62px);font-weight:900;line-height:1.02;letter-spacing:.01em;
+    color:#2F3B4D;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(150,180,205,.26);
+  }
+  .ev-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#7A889B;margin-top:5px;letter-spacing:-.02em}
+  .ev-state i{width:8px;height:8px;border-radius:50%;background:#B9C7D4;display:block;flex:0 0 auto}
+  .ev-hero.live{border-color:#F5C9BF;background:linear-gradient(180deg,#FFFAF8,#FFEFEA)}
+  .ev-hero.live .ev-clock{color:#B33A2B}
+  .ev-hero.live .ev-state{color:#C0392B}
+  .ev-hero.live .ev-state i{background:#E9584B;animation:evPulse 1.15s ease-in-out infinite}
+  .ev-toggle{
+    flex:0 0 auto;width:clamp(132px,15vw,182px);height:clamp(80px,12.6vh,100px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border-radius:22px;border:3px solid #3F8A2C;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#95D972,#5FAE43);box-shadow:0 6px 0 rgba(63,138,44,.34);
+    font-size:clamp(21px,2.9vh,27px);font-weight:900;letter-spacing:-.04em;transition:transform .1s ease;
+  }
+  .ev-toggle .ico{font-size:clamp(20px,3vh,28px);line-height:1}
+  .ev-toggle:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(63,138,44,.34)}
+  .ev-toggle.on{border-color:#B93A2B;background:linear-gradient(180deg,#FF9181,#E9584B);box-shadow:0 6px 0 rgba(185,58,43,.32)}
+  .ev-toggle.on:active{box-shadow:0 3px 0 rgba(185,58,43,.32)}
+
+  .ev-goal{flex:0 0 auto;background:#fff;border:2.5px solid #E1ECF7;border-radius:18px;padding:9px 14px 10px}
+  .ev-goal.done{background:linear-gradient(180deg,#FFFDF0,#FFF4CE);border-color:#EFCF6A}
+  .ev-goal-top{display:flex;align-items:baseline;gap:8px}
+  .ev-goal-title{font-size:13px;font-weight:900;color:#5A6B7E;letter-spacing:-.02em}
+  .ev-goal-title b{font-size:17px;color:#3F8A2C;letter-spacing:-.04em}
+  .ev-goal-title span{font-size:12px;font-weight:900;color:#9AA7B7}
+  .ev-pct{margin-left:auto;font-size:19px;font-weight:900;color:#3F8A2C;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .ev-bar{position:relative;height:22px;border-radius:999px;background:#EAF1F8;border:2px solid #DAE7F3;margin:9px 0 7px}
+  .ev-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;background:linear-gradient(180deg,#FFE072,#F5B93F);transition:width .35s ease}
+  .ev-fill.filled{background:linear-gradient(180deg,#A6E483,#5FAE43)}
+  .ev-pika{
+    position:absolute;top:50%;left:3%;width:34px;height:34px;margin:-17px 0 0 -17px;
+    transition:left .35s ease;filter:drop-shadow(0 2px 2px rgba(40,60,80,.22));pointer-events:none;
+  }
+  .ev-pika svg{width:100%;height:100%;display:block}
+  .ev-goal-sub{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:900;color:#8291A3;letter-spacing:-.02em;min-height:20px}
+  .ev-goal-sub .ev-today{margin-left:auto;color:#5A6B7E;background:#F1F6FC;border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .ev-goal-sub b{color:#3F8A2C}
+  .ev-goal.done .ev-goal-sub{color:#8A6A00}
+  .ev-badge{color:#8A6A00;background:#FFF0B8;border:2px solid #EFCF6A;border-radius:999px;padding:1px 9px;font-weight:900}
+
+  .ev-week{flex:0 0 auto;background:#fff;border:2.5px solid #E1ECF7;border-radius:18px;padding:8px 14px 9px}
+  .ev-week-head{display:flex;align-items:center;font-size:12px;font-weight:900;color:#5A6B7E;letter-spacing:-.02em}
+  .ev-week-head span{margin-left:auto;font-size:11.5px;color:#8291A3}
+  .ev-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+  .ev-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .ev-day .ev-mins{font-size:10.5px;font-weight:900;color:#7A889B;white-space:nowrap;line-height:1.1}
+  .ev-day .ev-col{
+    width:100%;height:42px;display:flex;align-items:flex-end;justify-content:center;
+    background:#F6FAFD;border:2px solid #EAF1F8;border-radius:9px;padding:3px;
+  }
+  .ev-day .ev-cbar{width:100%;border-radius:5px;background:linear-gradient(180deg,#A9D7F7,#5FA7DE)}
+  .ev-day .ev-dname{font-size:11px;font-weight:900;color:#7A889B}
+  .ev-day.cur .ev-col{border-color:#FFD972;background:#FFF9E2;box-shadow:0 0 0 3px rgba(255,214,74,.18)}
+  .ev-day.cur .ev-cbar{background:linear-gradient(180deg,#FFE072,#F0B62A)}
+  .ev-day.cur .ev-dname{color:#9A7412}
+  .ev-day.cur .ev-mins{color:#9A7412}
+  .ev-day.future{opacity:.45}
+
+  .ev-tools{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:1px 2px 0}
+  .ev-tools-label{font-size:11px;font-weight:900;color:#9AA7B7;margin-right:2px;letter-spacing:-.02em}
+  .ev-tools .btn.mini{height:28px;font-size:11.5px}
+  .ev-tools .btn.warn{background:#FFF6E5;border-color:#F0DCA8;color:#9A7412}
+  .ev-tools .btn.armed{background:#FFE9A8;border-color:#E0A81C;color:#7A5B0A}
+  .ev-tools .btn.danger2{background:#FFF3F3;border-color:#F3CFCF;color:#C0392B;margin-left:auto}
+
   /* ================= responsive ================= */
   @media (max-width:1180px){
     .task{padding:34px 4px 7px}
@@ -345,6 +441,12 @@
     .today{grid-template-columns:repeat(2,minmax(0,1fr))}
     .hd-date{font-size:12.5px}
   }
+  @media (max-width:720px){
+    .ev-hero{flex-wrap:wrap;gap:10px}
+    .ev-toggle{width:100%;height:72px;flex-direction:row;gap:10px}
+    .ev-clock{font-size:clamp(38px,10vw,52px)}
+    .ev-day .ev-col{height:34px}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
@@ -371,6 +473,9 @@
     </div>
     <div class="hd-right">
       <div class="utils">
+        <button class="u-pill ev" id="evBtn" type="button" title="영어 영상 본 시간 (이번 주 10시간 목표)">
+          <span class="dot"></span><span class="ev-ico">📺</span> 영어 영상 <b id="evPillTime">0h 00m</b><span class="ev-cap">/ 10h</span>
+        </button>
         <button class="u-pill" id="dexBtn" type="button" title="포켓몬 스티커 도감">📖 도감 <b id="dexCount">0</b></button>
         <button class="u-pill" id="wakePill" type="button" title="화면 꺼짐 방지">
           <span class="dot"></span><span id="wakeText">화면 유지</span>
@@ -482,6 +587,51 @@
       <button class="btn danger" id="resetToday" type="button">오늘 기록 초기화</button>
       <button class="btn" id="settingsCancel" type="button">취소</button>
       <button class="btn primary" id="settingsSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 영어 영상 스탑워치 ================= -->
+<div class="modal" id="evModal" aria-hidden="true">
+  <div class="sheet ev-sheet" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+    <div class="sheet-head">
+      <h2 id="evTitle">📺 영어 영상</h2>
+      <span class="cnt" id="evHeadGoal">이번 주 목표 10시간</span>
+      <button class="x" id="evClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body ev-body">
+      <div class="ev-hero" id="evHero">
+        <div class="ev-timer-wrap">
+          <div class="ev-lab">오늘 본 시간</div>
+          <div class="ev-clock" id="evClock">00:00:00</div>
+          <div class="ev-state" id="evState"><i></i><span id="evStateTxt">멈춤 · 시작을 누르면 시간이 쌓여요</span></div>
+        </div>
+        <button class="ev-toggle" id="evToggle" type="button" aria-pressed="false">
+          <span class="ico" id="evToggleIco">▶</span><span id="evToggleTxt">시작</span>
+        </button>
+      </div>
+
+      <div class="ev-goal" id="evGoalCard">
+        <div class="ev-goal-top">
+          <div class="ev-goal-title">이번 주 본 시간 <b id="evWeekText">0시간 0분</b> <span>/ 10시간</span></div>
+          <div class="ev-pct" id="evPct">0%</div>
+        </div>
+        <div class="ev-bar" id="evBar"><div class="ev-fill" id="evFill"></div><div class="ev-pika" id="evPika"></div></div>
+        <div class="ev-goal-sub"><span id="evLeft">목표까지 10시간 남았어요</span><span class="ev-today">오늘 <b id="evTodayText">0분</b></span></div>
+      </div>
+
+      <div class="ev-week">
+        <div class="ev-week-head">요일별로 본 시간<span id="evWeekTotal2">합계 0시간 0분</span></div>
+        <div class="ev-days" id="evDays"></div>
+      </div>
+
+      <div class="ev-tools">
+        <span class="ev-tools-label">부모님 수정</span>
+        <button class="btn mini warn" type="button" data-ev="-300" title="오늘 기록에서 5분 빼기">−5분</button>
+        <button class="btn mini warn" type="button" data-ev="300" title="오늘 기록에 5분 더하기">+5분</button>
+        <button class="btn mini" type="button" data-ev="today" title="오늘 기록 0으로 (두 번 누르면 지워져요)">오늘 0으로</button>
+        <button class="btn mini danger2" type="button" data-ev="week" title="이번 주 기록 0으로 (두 번 누르면 지워져요)">이번 주 0으로</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1527,6 +1677,7 @@
       $('#dateText').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + SUN_KO[now.getDay()] + '요일';
       document.title = store.settings.childName + '의 오늘 할 일';
     }
+    evPaint();
   }
   function rollDay() {
     var k = dateKey(new Date());
@@ -1653,9 +1804,11 @@
       if (e.key === 'Escape') {
         closeSettings();
         $('#dexModal').classList.remove('open');
+        evClose();
       }
     });
     document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') evPaint();
       if (document.visibilityState === 'visible' && store.settings.wakeLock && !wakeLock) acquireWake();
     });
     var first = function () {
@@ -1664,6 +1817,265 @@
       document.removeEventListener('pointerdown', first);
     };
     document.addEventListener('pointerdown', first);
+  }
+
+  /* ---------------- 영어 영상 스탑워치 ---------------- */
+  var EV_KEY = 'kh_english_video_v1';
+  var EV_GOAL = 10 * 3600;              /* 이번 주 목표 36,000초 (10시간) */
+  var EV_MAX_DAY = 24 * 3600;
+  var ev = { days: {}, runningSince: null, settleAt: 0, rem: 0, celebrated: '', lastSave: 0 };
+  var evArm = { today: 0, week: 0 };
+  var evDaysSig = '';
+
+  function evLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(EV_KEY) || 'null'); } catch (e) { raw = null; }
+    ev = { days: {}, runningSince: null, settleAt: 0, rem: 0, celebrated: '', lastSave: 0 };
+    if (raw && typeof raw === 'object') {
+      if (raw.days && typeof raw.days === 'object') {
+        Object.keys(raw.days).forEach(function (k) {
+          var v = Math.round(Number(raw.days[k]) || 0);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v > 0) ev.days[k] = Math.min(EV_MAX_DAY, v);
+        });
+      }
+      var rs = Number(raw.runningSince);
+      if (rs > 0 && rs <= Date.now() + 60000) {
+        ev.runningSince = rs;
+        ev.settleAt = Math.max(rs, Math.min(Number(raw.settleAt) || rs, Date.now()));
+      }
+      ev.rem = Math.max(0, Math.min(999, Number(raw.rem) || 0));
+      if (typeof raw.celebrated === 'string') ev.celebrated = raw.celebrated;
+    }
+    /* 6주 넘은 기록은 버린다(이번 주 계산에는 영향 없음) */
+    var cut = new Date(); cut.setHours(0, 0, 0, 0); cut.setDate(cut.getDate() - 43);
+    var ck = dateKey(cut);
+    Object.keys(ev.days).forEach(function (k) { if (k < ck) delete ev.days[k]; });
+    evSettle(Date.now());
+    evSave();
+  }
+
+  function evSave() {
+    try {
+      localStorage.setItem(EV_KEY, JSON.stringify({
+        v: 1, days: ev.days, runningSince: ev.runningSince,
+        settleAt: ev.settleAt, rem: ev.rem, celebrated: ev.celebrated
+      }));
+    } catch (e) {}
+  }
+
+  /* 켜져 있는 동안의 경과 시간을 날짜별(자정 기준)로 나눠 실제 초로 쌓는다. */
+  function evSettle(now) {
+    if (ev.runningSince == null) { ev.settleAt = now; return; }
+    if (ev.settleAt < ev.runningSince) ev.settleAt = ev.runningSince;
+    var from = ev.settleAt;
+    if (!(now > from)) { if (now < from) ev.settleAt = now; return; }
+    var cur = from, guard = 0;
+    while (cur < now && guard++ < 500) {
+      var d = new Date(cur);
+      var nextMid = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+      var segEnd = Math.min(now, nextMid);
+      var ms = (segEnd - cur) + ev.rem;
+      var secs = Math.floor(ms / 1000);
+      ev.rem = ms - secs * 1000;
+      if (secs > 0) {
+        var k = dateKey(d);
+        ev.days[k] = Math.min(EV_MAX_DAY, (ev.days[k] || 0) + secs);
+      }
+      cur = segEnd;
+    }
+    ev.settleAt = now;
+  }
+
+  function evHMS(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return pad2(Math.floor(sec / 3600)) + ':' + pad2(Math.floor((sec % 3600) / 60)) + ':' + pad2(sec % 60);
+  }
+  function evHM(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    if (m === 60) { h += 1; m = 0; }
+    if (!h) return m + '분';
+    return h + '시간' + (m ? ' ' + m + '분' : '');
+  }
+  function evPill(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    return Math.floor(sec / 3600) + 'h ' + pad2(Math.floor((sec % 3600) / 60)) + 'm';
+  }
+  function evWeekSec() {
+    var s = 0;
+    weekDays().forEach(function (d) { s += ev.days[dateKey(d)] || 0; });
+    return s;
+  }
+  function evTodaySec() { return ev.days[dateKey(new Date())] || 0; }
+
+  function evPaintDays() {
+    var days = weekDays();
+    var tk = dateKey(new Date());
+    var vals = days.map(function (d) { return ev.days[dateKey(d)] || 0; });
+    var sig = tk + '|' + vals.join(',');
+    if (sig === evDaysSig) return;
+    evDaysSig = sig;
+    var maxv = 60;
+    vals.forEach(function (v) { if (v > maxv) maxv = v; });
+    var html = '';
+    days.forEach(function (d, i) {
+      var sec = vals[i];
+      var mins = Math.floor(sec / 60);
+      var h = sec > 0 ? Math.max(6, Math.round(38 * Math.min(1, sec / maxv))) : 0;
+      var k = dateKey(d);
+      var cls = 'ev-day' + (k === tk ? ' cur' : (k > tk ? ' future' : ''));
+      var label = sec <= 0 ? '–' : (mins >= 60 ? Math.floor(mins / 60) + '시간' + (mins % 60 ? ' ' + (mins % 60) + '분' : '') : (mins > 0 ? mins + '분' : '1분 미만'));
+      html += '<div class="' + cls + '"><div class="ev-mins">' + label + '</div>' +
+        '<div class="ev-col">' + (sec > 0 ? '<div class="ev-cbar" style="height:' + h + 'px"></div>' : '') + '</div>' +
+        '<div class="ev-dname">' + WEEK_KO[i] + '</div></div>';
+    });
+    $('#evDays').innerHTML = html;
+  }
+
+  function evPaint() {
+    var now = Date.now();
+    var live = ev.runningSince != null;
+    if (live) evSettle(now);
+    var wk = evWeekSec(), td = evTodaySec();
+    var goal = EV_GOAL;
+    var pct = Math.min(1, wk / goal);
+
+    var pill = $('#evBtn');
+    if (pill) {
+      pill.classList.toggle('live', live);
+      pill.classList.toggle('done', !live && wk >= goal);
+      var pt = $('#evPillTime');
+      if (pt) pt.textContent = evPill(wk);
+      pill.title = '영어 영상 · 이번 주 ' + evHM(wk) + ' / 목표 10시간' + (live ? ' · 재생 중' : '');
+    }
+
+    /* 10시간 달성은 한 주에 한 번만 축하 */
+    var wkk = weekKey(new Date());
+    if (wk >= goal && ev.celebrated !== wkk) {
+      ev.celebrated = wkk;
+      evSave();
+      fanfare();
+      toast('🎉 이번 주 영어 영상 10시간을 채웠어요!');
+    }
+
+    var modal = $('#evModal');
+    if (!modal || !modal.classList.contains('open')) return;
+
+    $('#evHero').classList.toggle('live', live);
+    var tg = $('#evToggle');
+    tg.classList.toggle('on', live);
+    tg.setAttribute('aria-pressed', live ? 'true' : 'false');
+    $('#evToggleIco').textContent = live ? '⏸' : '▶';
+    $('#evToggleTxt').textContent = live ? '정지' : '시작';
+    $('#evClock').textContent = evHMS(td);
+    $('#evStateTxt').textContent = live ? '지금 재생 중 · 시간이 쌓이고 있어요' : '멈춤 · 시작을 누르면 시간이 쌓여요';
+
+    $('#evWeekText').textContent = evHM(wk);
+    $('#evPct').textContent = Math.floor(pct * 100) + '%';
+    $('#evFill').style.width = (pct * 100).toFixed(1) + '%';
+    $('#evFill').classList.toggle('filled', wk >= goal);
+    $('#evPika').style.left = (3 + pct * 94).toFixed(2) + '%';
+    $('#evGoalCard').classList.toggle('done', wk >= goal);
+    $('#evHeadGoal').textContent = wk >= goal ? '🎉 목표 달성!' : '이번 주 목표 10시간';
+    var leftEl = $('#evLeft');
+    if (wk >= goal) leftEl.innerHTML = '<span class="ev-badge">🏅 10시간 목표 달성!</span> 정말 대단해요';
+    else leftEl.textContent = '목표까지 ' + evHM(goal - wk) + ' 남았어요';
+    $('#evTodayText').textContent = evHM(td);
+    $('#evWeekTotal2').textContent = '합계 ' + evHM(wk);
+    evPaintDays();
+
+    /* 재생 중에는 20초마다 저장해 둔다 */
+    if (live && now - ev.lastSave > 20000) { ev.lastSave = now; evSave(); }
+  }
+
+  function evStart() {
+    if (ev.runningSince != null) return;
+    ev.runningSince = Date.now();
+    ev.settleAt = ev.runningSince;
+    ev.lastSave = ev.runningSince;
+    evSave();
+    chime();
+    evPaint();
+    toast('영어 영상 시간을 재기 시작했어요');
+  }
+  function evStop() {
+    if (ev.runningSince == null) return;
+    evSettle(Date.now());
+    ev.runningSince = null;
+    evSave();
+    pop();
+    evPaint();
+    toast('정지! 오늘 ' + evHM(evTodaySec()) + ' 봤어요');
+  }
+  function evToggle() { if (ev.runningSince != null) evStop(); else evStart(); }
+
+  function evShift(sec) {
+    evSettle(Date.now());
+    var k = dateKey(new Date());
+    ev.days[k] = Math.max(0, Math.min(EV_MAX_DAY, (ev.days[k] || 0) + sec));
+    evSave();
+    evPaint();
+    toast(sec > 0 ? '오늘 기록에 ' + evHM(sec) + ' 더했어요' : '오늘 기록에서 ' + evHM(-sec) + ' 뺐어요');
+  }
+  function evClearToday() {
+    evSettle(Date.now());
+    ev.days[dateKey(new Date())] = 0;
+    evSave();
+    evPaint();
+    toast('오늘 기록을 0으로 했어요');
+  }
+  function evClearWeek() {
+    weekDays().forEach(function (d) { delete ev.days[dateKey(d)]; });
+    ev.celebrated = '';
+    evSave();
+    evPaint();
+    toast('이번 주 기록을 0으로 했어요');
+  }
+
+  /* 부모님 수정: 지우기는 4초 안에 두 번 눌러야 실행 */
+  function evTool(btn) {
+    var kind = btn.getAttribute('data-ev');
+    var now = Date.now();
+    if (kind === '-300') { evShift(-300); return; }
+    if (kind === '300') { evShift(300); return; }
+    var key = kind === 'week' ? 'week' : 'today';
+    if (evArm[key] && now - evArm[key] < 4000) {
+      evArm[key] = 0;
+      btn.classList.remove('armed');
+      if (key === 'week') evClearWeek(); else evClearToday();
+      return;
+    }
+    evArm[key] = now;
+    btn.classList.add('armed');
+    setTimeout(function () { btn.classList.remove('armed'); evArm[key] = 0; }, 4000);
+    toast(key === 'week' ? '한 번 더 누르면 이번 주 기록이 0이 돼요' : '한 번 더 누르면 오늘 기록이 0이 돼요');
+  }
+
+  function evOpen() {
+    evSettle(Date.now());
+    var m = $('#evModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    evDaysSig = '';
+    evPaint();
+  }
+  function evClose() {
+    evSettle(Date.now());
+    evSave();
+    var m = $('#evModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function evBind() {
+    $('#evBtn').addEventListener('click', evOpen);
+    $('#evClose').addEventListener('click', evClose);
+    $('#evModal').addEventListener('click', function (e) { if (e.target === this) evClose(); });
+    $('#evToggle').addEventListener('click', evToggle);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) {
+      b.addEventListener('click', function () { evTool(b); });
+    });
+    $('#evPika').innerHTML = A.mon('pikachu', 34);
   }
 
   /* ---------------- init ---------------- */
@@ -1678,8 +2090,10 @@
   function init() {
     store = loadStore();
     lastDate = store.day.date;
+    evLoad();
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
     bind();
+    evBind();
     bindHoldGear();
     renderAll();
     fsLabel();
@@ -1735,7 +2149,25 @@
     addWeek: addWeekItem,
     reset: resetToday,
     openSettings: openSettings,
-    closeSettings: closeSettings
+    closeSettings: closeSettings,
+    ev: {
+      state: function () { return { days: clone(ev.days), runningSince: ev.runningSince, week: evWeekSec(), today: evTodaySec(), celebrated: ev.celebrated }; },
+      open: evOpen,
+      close: evClose,
+      toggle: evToggle,
+      paint: evPaint,
+      add: evShift,
+      setToday: function (sec) {
+        ev.days[dateKey(new Date())] = Math.max(0, Math.min(EV_MAX_DAY, Math.round(sec)));
+        evSave(); evPaint();
+      },
+      setDay: function (k, sec) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+        ev.days[k] = Math.max(0, Math.min(EV_MAX_DAY, Math.round(sec)));
+        evDaysSig = ''; evSave(); evPaint();
+      },
+      clearWeek: evClearWeek
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
