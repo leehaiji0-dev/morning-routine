@@ -655,9 +655,9 @@
   var LAYOUTS = {
     wide: {
       key: "wide", W: 1000, H: 600,
-      start: { x: 96, y: 560 },
+      start: { x: 136, y: 556 },
       stops: [
-        { x: 196, y: 404 },
+        { x: 212, y: 402 },
         { x: 316, y: 486 },
         { x: 432, y: 352 },
         { x: 568, y: 436 },
@@ -800,16 +800,14 @@
 
   function drawCamp(){
     var s = LAYOUT.start;
-    var g = el("g", { transform:"translate(" + (s.x - 58) + "," + (s.y + 4) + ")" }, scenery);
+    var g = el("g", { transform:"translate(" + (s.x - 78) + "," + (s.y + 8) + ")" }, scenery);
     el("ellipse", { cx:0, cy:2, rx:34, ry:10, fill:"url(#gShadow)" }, g);
     el("path", { d:"M-26,0 L0,-34 L26,0 Z", fill:"#ff9a5c" }, g);
     el("path", { d:"M-2,0 L0,-34 L26,0 Z", fill:"#ffb37e" }, g);
     el("path", { d:"M0,-16 L8,0 L-8,0 Z", fill:"#7a4a2a", opacity:".85" }, g);
     el("rect", { x:-1.4, y:-54, width:2.8, height:20, rx:1.4, fill:"#8d7c62" }, g);
     el("path", { d:"M1.4,-54 L18,-49 L1.4,-44 Z", fill:"#ffcf3f" }, g);
-    var badge = el("g", { transform:"translate(0,-62)" }, g);
-    el("rect", { x:-23, y:-10.5, width:46, height:21, rx:10.5, fill:"#2f8f36" }, badge);
-    svgText(badge, { x:0, y:4.5, "text-anchor":"middle", "font-size":"11.5", "font-weight":"900", fill:"#fff", "font-family":"inherit" }, "출발");
+    el("path", { d:"M14,-14 l10,4 l-2,7 l-8,-4 z", fill:"#c9a36a" }, g);
   }
 
   var seed = 20261205;
