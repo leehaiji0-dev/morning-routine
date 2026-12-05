@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#6fbf46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>포켓몬고를 위한 여정</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#17361f;
+    --soft:#4a7355;
+    --leaf:#4fae4a;
+    --gold:#ffcf3f;
+    --pad:clamp(8px,1.1vw,16px);
+    --gap:clamp(7px,1vh,13px);
+  }
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(80% 60% at 88% 8%, rgba(255,240,170,.55) 0%, rgba(255,240,170,0) 60%),
+      radial-gradient(90% 70% at 10% 0%, #eafbe0 0%, #d6f2c6 42%, #c3e9d6 78%, #b6e4ea 100%);
+    -webkit-user-select:none;user-select:none;
+    touch-action:manipulation;
+  }
+  body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+  body::before{width:46vmax;height:46vmax;left:-16vmax;top:-18vmax;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 68%)}
+  body::after{width:40vmax;height:40vmax;right:-14vmax;bottom:-16vmax;background:radial-gradient(circle,rgba(126,200,245,.35),rgba(126,200,245,0) 70%)}
+
+  #app{
+    position:relative;z-index:1;height:100vh;height:100dvh;
+    display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad);
+    padding-top:max(var(--pad), env(safe-area-inset-top));
+    padding-bottom:max(var(--pad), env(safe-area-inset-bottom));
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);
+    background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(244,252,237,.96));
+    border:2px solid rgba(79,174,74,.32);border-radius:20px;
+    padding:clamp(6px,.9vh,9px) clamp(9px,1.3vw,16px);
+    box-shadow:0 10px 26px -18px rgba(24,80,40,.85), inset 0 1px 0 #fff;
+  }
+  .brand{display:flex;align-items:center;gap:clamp(6px,.8vw,11px);min-width:0;flex:1 1 auto}
+  .brand > div{min-width:0}
+  .brand h1{
+    margin:0;font-size:clamp(14px,1.6vw,22px);font-weight:900;letter-spacing:-.035em;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:linear-gradient(180deg,#37993f,#12532a 88%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand .sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:clamp(9.5px,.95vw,12px);font-weight:800;color:var(--soft);white-space:nowrap;min-width:0;overflow:hidden}
+  #subLine{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brand .sub .dot{width:4px;height:4px;border-radius:50%;background:#9dc79b}
+  .logo{width:clamp(30px,3.1vw,42px);height:clamp(30px,3.1vw,42px);flex:0 0 auto;filter:drop-shadow(0 3px 4px rgba(30,90,45,.25))}
+
+  .progress{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);flex:0 0 auto}
+  .balls{display:flex;gap:clamp(2px,.35vw,5px)}
+  .ball{
+    width:clamp(15px,1.55vw,23px);height:clamp(15px,1.55vw,23px);border-radius:50%;position:relative;
+    background:linear-gradient(180deg,#e4ebe0 0 46%,#c7d3c2 46% 55%,#f2f5ee 55% 100%);
+    box-shadow:inset 0 0 0 1.6px rgba(80,110,80,.35), 0 1px 2px rgba(30,70,40,.18);
+    transition:background .3s, box-shadow .3s, transform .3s;
+  }
+  .ball::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 1.2px rgba(60,90,60,.4)}
+  .ball.on{
+    background:linear-gradient(180deg,#ff6150 0 45%,#1d1d1d 45% 56%,#fbfbfb 56% 100%);
+    box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.85), 0 2px 6px -2px rgba(220,60,40,.65);
+  }
+  .ball.pop{animation:ballPop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes ballPop{0%{transform:scale(.6)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+
+  .counter{display:flex;align-items:baseline;gap:1px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:#1c5c2b;line-height:1}
+  .counter b{font-size:clamp(19px,2.1vw,27px)}
+  .counter i{font-style:normal;font-size:clamp(12px,1.25vw,16px);color:#7ea287}
+  .counter small{font-size:clamp(11px,1.15vw,14px);color:#7ea287;margin-left:2px;font-weight:800}
+
+  .bar{width:clamp(52px,7vw,120px);height:clamp(6px,.9vh,9px);border-radius:99px;background:#dfe9db;overflow:hidden;box-shadow:inset 0 1px 2px rgba(40,80,50,.18)}
+  .bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#8be06c,#ffd93b 85%,#ffb62e);transition:width .55s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 8px rgba(255,214,70,.8)}
+
+  .tools{display:flex;gap:clamp(4px,.5vw,7px);flex:0 0 auto}
+  .tool{
+    appearance:none;border:1.5px solid rgba(47,125,58,.26);background:#fff;color:#245a30;font:inherit;
+    font-weight:800;font-size:clamp(10.5px,1.02vw,13px);line-height:1;border-radius:11px;
+    padding:clamp(6px,.85vh,9px) clamp(7px,.9vw,12px);
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+    box-shadow:0 2px 0 rgba(31,86,40,.1);transition:transform .12s, background .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .tool:hover{background:#f6fff1;box-shadow:0 2px 0 rgba(31,86,40,.16)}
+  .tool:active{transform:translateY(1.5px);box-shadow:none}
+  .tool .ico{font-size:1.18em;line-height:1;filter:saturate(1.1)}
+  .tool.on{background:linear-gradient(180deg,#fff8d9,#ffe894);border-color:#e0b22c;color:#6a4a00;box-shadow:0 0 0 2px rgba(255,214,70,.35), 0 2px 0 rgba(160,110,0,.18)}
+
+  /* ---------- main ---------- */
+  main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(272px,26.5vw,376px);gap:var(--gap)}
+  #mapWrap{
+    position:relative;min-height:0;border-radius:26px;overflow:hidden;
+    background:linear-gradient(180deg,#a9e277,#74c34d 55%,#63b53f);
+    box-shadow:0 22px 45px -30px rgba(18,70,35,.85), inset 0 0 0 2.5px rgba(255,255,255,.65), inset 0 -20px 40px -30px rgba(10,60,25,.5);
+    isolation:isolate;
+  }
+  #map{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #mapWrap::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:radial-gradient(115% 95% at 50% 42%,rgba(0,0,0,0) 52%,rgba(18,62,26,.16) 100%);}
+  #map .ruffle{animation:ruffle 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes ruffle{0%,68%,100%{transform:rotate(0deg)}74%{transform:rotate(-7deg)}80%{transform:rotate(6deg)}86%{transform:rotate(-4deg)}92%{transform:rotate(2deg)}}
+
+  .hud{
+    position:absolute;z-index:5;display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1.5px solid rgba(255,255,255,.95);border-radius:99px;padding:5px 13px 5px 6px;
+    box-shadow:0 8px 22px -14px rgba(8,50,20,.95), 0 1px 0 #fff inset;
+    font-weight:800;font-size:clamp(10.5px,1.05vw,13.5px);color:#20522c;
+    max-width:min(78%,460px);
+  }
+  .hud.tl{top:clamp(8px,1.2vh,14px);left:clamp(8px,1.2vw,14px)}
+  .hud .num{
+    flex:0 0 auto;width:clamp(22px,2.3vw,29px);height:clamp(22px,2.3vw,29px);border-radius:50%;
+    display:grid;place-items:center;font-size:clamp(11px,1.1vw,14px);color:#fff;
+    background:radial-gradient(circle at 35% 28%,#7fd4ff,#2a8ccd 70%);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);
+  }
+  .hud .num svg{width:74%;height:74%;display:block}
+  .hud.done .num svg{display:none}
+  .hud .lbl{font-size:.82em;color:#7d9c84;font-weight:800;letter-spacing:-.01em}
+  .hud .val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;max-width:42ch}
+  .hud.done{background:linear-gradient(180deg,#fffbe2,#ffe79a);border-color:#f0c33d;cursor:pointer}
+  .hud.done .num{background:radial-gradient(circle at 35% 28%,#ffe98a,#eda41a 70%);color:#5b3d00}
+
+  /* ---------- quests ---------- */
+  #quests{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+  .quest{
+    position:relative;flex:1 1 0;min-height:0;
+    display:flex;align-items:center;gap:clamp(7px,.95vw,13px);
+    text-align:left;font:inherit;color:inherit;cursor:pointer;appearance:none;
+    background:linear-gradient(180deg,#ffffff,#f2faec);
+    border:2px solid rgba(79,174,74,.26);border-radius:18px;
+    padding:clamp(6px,1.1vh,13px) clamp(8px,1.1vw,15px);
+    box-shadow:0 4px 0 rgba(44,110,53,.09), 0 12px 24px -22px rgba(20,70,35,.9);
+    transition:transform .12s ease, box-shadow .22s, border-color .25s, background .35s;
+    overflow:hidden;
+  }
+  .quest::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);
+    transform:translateX(-120%);opacity:0;
+  }
+  .quest.flash::after{animation:sheen .7s ease}
+  @keyframes sheen{0%{transform:translateX(-120%);opacity:.9}100%{transform:translateX(120%);opacity:0}}
+  .quest:hover{background:linear-gradient(180deg,#ffffff,#eaf9df);border-color:rgba(79,174,74,.45)}
+  .quest:active{transform:scale(.985)}
+  .quest:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+  .quest .num{
+    flex:0 0 auto;width:clamp(27px,2.9vw,38px);height:clamp(27px,2.9vw,38px);border-radius:50%;
+    display:grid;place-items:center;font-weight:900;font-size:clamp(12.5px,1.35vw,17px);color:#fff;
+    background:radial-gradient(circle at 34% 28%,#8adcff,#2b8ed0 72%);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.18), 0 3px 7px -4px rgba(0,0,0,.5);
+    transition:background .3s, color .3s;
+  }
+  .quest .num svg{width:68%;height:68%;display:block;overflow:visible}
+  .quest .num svg *{vector-effect:non-scaling-stroke}
+  .quest .name{
+    flex:1 1 auto;min-width:0;font-weight:800;font-size:clamp(13px,1.42vw,18.5px);line-height:1.24;
+    letter-spacing:-.025em;color:#1b3d22;word-break:keep-all;transition:color .3s;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
+    max-height:2.6em;overflow:hidden;
+  }
+  .quest .check{
+    flex:0 0 auto;width:clamp(23px,2.55vw,32px);height:clamp(23px,2.55vw,32px);border-radius:50%;
+    border:2.5px solid #cfddc9;background:#fff;display:grid;place-items:center;
+    transition:background .25s, border-color .25s, transform .25s;
+  }
+  .quest .check svg{width:58%;height:58%;opacity:0;transform:scale(.3) rotate(-20deg);transition:all .28s cubic-bezier(.2,1.5,.4,1)}
+  .quest.done{background:linear-gradient(180deg,#fffdf0,#eaf9d7 70%,#e2f7c8);border-color:#8ed35f}
+  .quest.done .num{background:radial-gradient(circle at 34% 28%,#ffe98a,#eda41a 72%);color:#5b3d00}
+  .quest.done .check{background:linear-gradient(180deg,#7bdc62,#37a53a);border-color:#2f8f36;box-shadow:0 0 0 3px rgba(123,220,98,.22)}
+  .quest.done .check svg{opacity:1;transform:none}
+  .quest.done .name{color:#1c5a2a}
+  .quest.pop{animation:qPop .45s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes qPop{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+  /* ---------- 글자 수정 ---------- */
+  .tool.edit{background:linear-gradient(180deg,#fffdf4,#fdf0c9);border-color:rgba(210,164,38,.5);color:#7a5606}
+  .tool.edit:hover{background:linear-gradient(180deg,#fffdf4,#fbe9b4)}
+
+  #editDialog .ebox{
+    position:relative;z-index:2;width:min(760px,94vw);max-height:min(93dvh,880px);
+    display:flex;flex-direction:column;text-align:left;
+    background:
+      radial-gradient(circle at 50% -30%,rgba(255,232,140,.4),rgba(255,232,140,0) 62%),
+      linear-gradient(180deg,#ffffff,#f6fcef 62%,#eef8e2);
+    border-radius:26px;padding:clamp(13px,2vw,22px) clamp(13px,2vw,24px) clamp(11px,1.8vh,18px);
+    box-shadow:0 36px 74px -30px rgba(0,0,0,.62), inset 0 0 0 2px rgba(255,255,255,.92), inset 0 0 0 5px rgba(255,212,80,.16);
+    animation:boxPop .42s cubic-bezier(.2,1.4,.4,1);
+  }
+  #editDialog h3{margin:0 0 3px;font-size:clamp(16px,2.1vw,21px);font-weight:900;letter-spacing:-.03em;color:#1d4f2a}
+  #editDialog .ehint{margin:0 0 clamp(8px,1.3vh,13px);font-size:clamp(11px,1.25vw,13px);font-weight:700;color:#5b8264;line-height:1.45;word-break:keep-all}
+  #editDialog .ehint b{color:#2f8f36}
+  .escroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 5px 6px;margin:0 -5px}
+  .fields{display:grid;gap:clamp(6px,1vh,10px)}
+  .fields.two{grid-template-columns:1fr 1fr;margin-bottom:clamp(6px,1vh,10px)}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1vh,10px)}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.15vw,12px);font-weight:900;color:#3b7650;letter-spacing:-.01em}
+  .field label .n{
+    flex:0 0 auto;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+    font-size:10.5px;font-weight:900;color:#fff;background:radial-gradient(circle at 34% 28%,#8adcff,#2b8ed0 72%);
+  }
+  .field input{
+    width:100%;min-height:46px;border:2px solid #cfe3c6;border-radius:13px;background:#fff;
+    padding:9px 12px;font:inherit;font-weight:800;font-size:16px;line-height:1.3;color:#17361f;
+    letter-spacing:-.02em;-webkit-user-select:text;user-select:text;
+    box-shadow:inset 0 2px 3px rgba(40,80,50,.06);transition:border-color .18s, box-shadow .18s;
+  }
+  .field input:focus{outline:none;border-color:#4fae4a;box-shadow:0 0 0 3px rgba(79,174,74,.2)}
+  #editDialog .btnrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:clamp(9px,1.5vh,15px)}
+  #editDialog .btnrow .dbtn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  #editDialog .btnrow .ghost{margin-right:auto;background:#eef4ea;color:#3c6346}
+  #editDialog .btnrow .save{background:linear-gradient(180deg,#63c94d,#2f9437);color:#fff;box-shadow:0 4px 0 #236f2a;padding:11px 30px}
+  #editDialog .btnrow .save:active{box-shadow:0 1px 0 #236f2a}
+
+  /* 포켓스톱 이름표 */
+  #map .stop .lblBg{fill:rgba(255,255,255,.92);stroke:rgba(79,174,74,.5);stroke-width:1.6}
+  #map .stop .lblTxt{
+    font-family:inherit;font-weight:800;font-size:13px;letter-spacing:-.02em;
+    fill:#1c4a26;text-anchor:middle;
+  }
+  #map .stop.done .lblBg{fill:rgba(255,250,232,.95);stroke:rgba(232,164,26,.6)}
+  #map .stop.done .lblTxt{fill:#7a5606}
+
+  @media (max-width:620px){
+    #map .stop .stopLbl{display:none}
+  }
+  @media (max-width:560px){
+    .mgrid,.fields.two{grid-template-columns:1fr}
+    #editDialog .btnrow .ghost{margin-right:0;flex:1 1 auto}
+    #editDialog .btnrow .save{flex:1 1 auto}
+  }
+
+  /* ---------- small screens ---------- */
+  @media (max-width:520px){
+    main{display:flex;flex-direction:column}
+    #mapWrap{flex:0 0 auto;height:56vh;min-height:0}
+    #quests{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)}
+  }
+  @media (max-width:920px) and (orientation:portrait){
+    main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+    #quests{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .quest{min-height:clamp(46px,6.2vh,68px);padding:6px 9px;border-radius:14px;gap:7px}
+    .quest .num{width:25px;height:25px;font-size:12px}
+    .quest .name{font-size:clamp(11.5px,2.6vw,15px);line-height:1.2}
+    .quest .check{width:20px;height:20px;border-width:2px}
+  }
+  @media (max-width:700px){
+    .brand .sub{display:none}
+    .balls,.bar{display:none}
+    .tool .lbl{display:none}
+    .tool{padding:7px 9px}
+    .topbar{gap:6px;border-radius:16px;padding:6px 8px}
+    .counter b{font-size:19px}
+  }
+  @media (max-width:430px){
+    .brand h1{font-size:12.5px}
+    .logo{width:24px;height:24px}
+    #app{padding:7px}
+    #mapWrap{border-radius:18px}
+    .hud{font-size:10px;padding:4px 10px 4px 5px;max-width:86%}
+    .hud .lbl{display:none}
+  }
+  @media (max-height:520px){
+    .brand .sub{display:none}
+    .quest .name{font-size:clamp(11px,1.25vw,15px)}
+  }
+
+  /* ---------- map svg ---------- */
+  #map .routeShadow{fill:none;stroke:#2f6b2c;stroke-opacity:.15;stroke-width:54;stroke-linecap:round;stroke-linejoin:round}
+  #map .routeEdge{fill:none;stroke:#d9c68f;stroke-width:50;stroke-linecap:round;stroke-linejoin:round}
+  #map .routeBase{fill:none;stroke:#f6e9c4;stroke-width:42;stroke-linecap:round;stroke-linejoin:round}
+  #map .routeDash{fill:none;stroke:#fffdf2;stroke-width:3.6;stroke-linecap:round;stroke-dasharray:9 15;opacity:.9}
+  #map .routeGold{fill:none;stroke:#ffce3a;stroke-width:6.5;stroke-linecap:round;opacity:.95;filter:url(#goldGlow)}
+  #map .stop .pole{fill:#b3c2cf}
+  #map .stop .poleHi{fill:#dbe6ef}
+  #map .stop .cubTop{fill:#a6e6ff}
+  #map .stop .cubL{fill:#3ba6e6}
+  #map .stop .cubR{fill:#2379bd}
+  #map .stop .cubRing{stroke:#fff;stroke-opacity:.6}
+  #map .stop .cubCore{fill:#eafaff;opacity:.9}
+  #map .stop .stopShadow{fill:#1c4a24;opacity:.18}
+  #map .stop .badgeCircle{fill:#fff;stroke:#2a8ccd;stroke-width:2.4}
+  #map .stop .badgeText{fill:#fff;font-weight:900;font-size:17px;text-anchor:middle;font-family:inherit}
+  #map .stop .ballRed{fill:#ff5b4a}
+  #map .stop .ballBand{fill:#243b46}
+  #map .stop .ballCore{fill:#243b46}
+  #map .stop .ballCoreIn{fill:#fff}
+  #map .stop .stopRing{fill:none;stroke:#fff;stroke-width:2.6;opacity:0}
+  #map .stop .stopCheck path{fill:none;stroke:#2f8f36;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+  #map .stop .stopCheck{opacity:0}
+  #map .stop .halo{opacity:0}
+  #map .stop.open .halo{opacity:.3;animation:haloPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #map .stop.open .cube{animation:cubeBob 2.9s ease-in-out infinite}
+  #map .stop.open .badgeCircle{stroke:#2a8ccd}
+  #map .stop.done .cubTop{fill:#ffe27a}
+  #map .stop.done .cubL{fill:#f2b11c}
+  #map .stop.done .cubR{fill:#c98a0d}
+  #map .stop.done .cubCore{fill:#fff8d6}
+  #map .stop.done .halo{opacity:.4}
+  #map .stop.done .stopBadge{opacity:0}
+  #map .stop.done .stopCheck{animation:checkIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes pulseRing{0%{opacity:.85;r:20}70%{opacity:0;r:48}100%{opacity:0;r:48}}
+  @keyframes haloPulse{0%,100%{opacity:.32;transform:scale(.92)}50%{opacity:.6;transform:scale(1.06)}}
+  @keyframes cubeBob{0%,100%{transform:translate(0,-62px)}50%{transform:translate(0,-68px)}}
+  @keyframes checkIn{0%{opacity:0;transform:translate(0,-74px) scale(.2)}70%{opacity:1;transform:translate(0,-74px) scale(1.16)}100%{opacity:1;transform:translate(0,-74px) scale(1)}}
+  #map .stop .stopCheck{transform:translate(0,-74px)}
+
+  .heroInner{animation:heroBob 1.5s ease-in-out infinite}
+  @keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  #map .pikaHop{animation:pikaHop 1.5s ease-in-out infinite}
+  @keyframes pikaHop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+  #map .cloudDrift{animation:drift 90s linear infinite}
+  @keyframes drift{0%{transform:translateX(-380px)}100%{transform:translateX(1500px)}}
+  #map .star{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.15)}}
+  #map .pollen{animation:pollenUp linear infinite}
+  @keyframes pollenUp{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}100%{transform:translate(26px,-90px);opacity:0}}
+  #map .gymFlag{animation:flagWave 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+  @keyframes flagWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-5deg)}}
+
+  /* ---------- 야생 포켓몬 ---------- */
+  #map .wild{pointer-events:none}
+  #map .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
+  #map .pb-float{animation:pbFloat 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 60%}
+  @keyframes pbFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.2px) rotate(1.5deg)}}
+  #map .pb-sway{animation:pbSway 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbSway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+  #map .pb-fly{animation:pbFly 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pbFly{0%,100%{transform:translate(0,0)}25%{transform:translate(10px,-6px)}50%{transform:translate(20px,2px)}75%{transform:translate(7px,-5px)}}
+  #map .pb-flapL{animation:pbFlapL .64s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 45%}
+  @keyframes pbFlapL{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+  #map .pb-flapR{animation:pbFlapR .64s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 45%}
+  @keyframes pbFlapR{0%,100%{transform:rotate(0)}50%{transform:rotate(24deg)}}
+  #map .pb-flame{animation:pbFlame .55s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbFlame{0%,100%{transform:scale(1,1)}50%{transform:scale(.82,1.14)}}
+  #map .pb-ripple{animation:pbRipple 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pbRipple{0%{transform:scale(.72);opacity:.55}100%{transform:scale(1.4);opacity:0}}
+  #map .pb-zzz{animation:pbZzz 3.6s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+  @keyframes pbZzz{0%{transform:translate(0,0) scale(.8);opacity:0}25%{opacity:.85}100%{transform:translate(9px,-22px) scale(1.15);opacity:0}}
+
+  .flyball{
+    position:fixed;width:20px;height:20px;border-radius:50%;z-index:70;pointer-events:none;
+    background:linear-gradient(180deg,#ff6150 0 45%,#1d1d1d 45% 56%,#fff 56% 100%);
+    box-shadow:0 0 0 2px #fff, 0 6px 12px -4px rgba(0,0,0,.45);
+  }
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:16px}
+  .overlay.show{display:grid}
+  .overlay.dim{background:radial-gradient(circle at 50% 42%,rgba(16,48,26,.35),rgba(6,26,14,.74))}
+  .overlay.fade{animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+  .cbox{
+    position:relative;z-index:2;width:min(540px,94vw);max-height:92dvh;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% -20%,rgba(255,229,120,.55),rgba(255,229,120,0) 60%),
+      linear-gradient(180deg,#fffdf2,#f1fce3 65%,#e8f9cf);
+    border-radius:30px;padding:clamp(16px,3vw,30px) clamp(16px,3vw,34px) clamp(14px,2.4vw,24px);
+    text-align:center;
+    box-shadow:0 44px 90px -34px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.9), inset 0 0 0 5px rgba(255,212,80,.25);
+    animation:boxPop .55s cubic-bezier(.2,1.45,.35,1);
+  }
+  @keyframes boxPop{0%{transform:scale(.7) translateY(20px);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  .cbox .rays{
+    position:absolute;inset:-30% -10%;z-index:0;pointer-events:none;opacity:.3;
+    background:conic-gradient(from 0deg,#ffe17a 0 8deg,transparent 8deg 24deg,#ffd04a 24deg 32deg,transparent 32deg 48deg);
+    animation:spin 26s linear infinite;
+    -webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.9),transparent 62%);
+    mask-image:radial-gradient(circle,rgba(0,0,0,.9),transparent 62%);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cbox > *{position:relative;z-index:1}
+  .cbox .ctitle{
+    margin:0;font-weight:900;letter-spacing:-.055em;line-height:1.06;font-size:clamp(27px,5.2vw,44px);word-break:keep-all;text-wrap:balance;
+    background:linear-gradient(180deg,#ffd24a,#f0891a 60%,#d4690d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 8px 14px rgba(226,140,0,.25));
+  }
+  .cbox .csub{margin:0;font-weight:900;letter-spacing:-.045em;font-size:clamp(20px,4.1vw,32px);color:#206235}
+  .cbox .cdesc{margin:clamp(5px,1vh,10px) 0 0;font-size:clamp(11.5px,1.65vw,15px);color:#477a54;font-weight:700;line-height:1.5;word-break:keep-all}
+  .cbox .cballs{display:flex;justify-content:center;gap:clamp(4px,.9vw,8px);margin:clamp(7px,1.2vh,14px) 0 0}
+  .cbox .cballs .ball{width:clamp(17px,2.6vw,25px);height:clamp(17px,2.6vw,25px)}
+  .cbox .btnrow{display:flex;justify-content:center;gap:10px;margin-top:clamp(10px,1.6vh,18px)}
+  .bigbtn{
+    appearance:none;border:none;cursor:pointer;font:inherit;font-weight:900;font-size:clamp(14px,1.9vw,18px);
+    letter-spacing:-.02em;color:#fff;background:linear-gradient(180deg,#63c94d,#2f9437);
+    padding:clamp(9px,1.5vh,14px) clamp(26px,4.4vw,46px);border-radius:99px;
+    box-shadow:0 6px 0 #236f2a, 0 14px 26px -12px rgba(30,110,40,.85);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #236f2a}
+  .cdate{margin-top:clamp(5px,.9vh,9px);font-size:clamp(10px,1.2vw,12px);font-weight:800;color:#86a98c;letter-spacing:.02em}
+  .pikacheer{width:clamp(92px,15vw,132px);height:auto;margin:0 auto -2px;display:block;filter:drop-shadow(0 8px 10px rgba(30,80,40,.18));animation:pikaCheer 1.4s ease-in-out infinite}
+  @keyframes pikaCheer{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+  .cheerpair{display:flex;align-items:flex-end;justify-content:center;gap:clamp(0px,.7vw,10px);margin:0 auto -2px}
+  .cheerpair .pikacheer{width:clamp(76px,12.2vw,110px);margin:0}
+  .cheerpair .arceus{width:clamp(104px,18.5vw,158px);height:auto;display:block;filter:drop-shadow(0 8px 12px rgba(30,80,40,.16));animation:arcFloat 3.8s ease-in-out infinite}
+  @keyframes arcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .arcglow{animation:arcGlowPulse 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes arcGlowPulse{0%,100%{opacity:.5;transform:scale(.93)}50%{opacity:1;transform:scale(1.05)}}
+  .arc-spark{animation:arcSpark 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes arcSpark{0%,100%{opacity:.2;transform:scale(.65)}50%{opacity:1;transform:scale(1.2)}}
+
+  .dbox{
+    position:relative;z-index:2;width:min(420px,92vw);background:linear-gradient(180deg,#fff,#f3faee);
+    border-radius:24px;padding:clamp(18px,3vw,28px);text-align:center;
+    box-shadow:0 34px 70px -28px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.9);
+    animation:boxPop .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .dbox h3{margin:0 0 6px;font-size:clamp(17px,2.4vw,21px);font-weight:900;letter-spacing:-.03em;color:#1d4f2a}
+  .dbox p{margin:0 0 clamp(12px,2vh,18px);font-size:clamp(12px,1.6vw,14px);font-weight:700;color:#5b8264;line-height:1.5;word-break:keep-all}
+  .dbox .btnrow{display:flex;gap:8px;justify-content:center}
+  .dbtn{appearance:none;border:none;cursor:pointer;font:inherit;font-weight:900;font-size:clamp(13px,1.7vw,15px);border-radius:12px;padding:11px 18px;transition:transform .12s}
+  .dbtn.cancel{background:#eef4ea;color:#3c6346}
+  .dbtn.danger{background:linear-gradient(180deg,#ff7a63,#e8492f);color:#fff;box-shadow:0 4px 0 #b4321f}
+  .dbtn:active{transform:translateY(2px);box-shadow:none}
+
+  #toast{
+    position:fixed;left:50%;bottom:clamp(14px,3vh,30px);transform:translate(-50%,14px);
+    z-index:90;background:rgba(24,58,30,.94);color:#fff;font-weight:800;
+    font-size:clamp(12px,1.4vw,14px);padding:11px 18px;border-radius:99px;
+    box-shadow:0 16px 34px -18px rgba(0,0,0,.8);opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="lgTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a63"/><stop offset="1" stop-color="#e63b25"/></linearGradient>
+          <linearGradient id="lgBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6da"/></linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="url(#lgBot)" stroke="#22301f" stroke-width="4"/>
+        <path d="M4.5 30a27.5 27.5 0 0 1 55 0z" fill="url(#lgTop)"/>
+        <rect x="4" y="28.6" width="56" height="6.8" fill="#22301f"/>
+        <circle cx="32" cy="32" r="10.5" fill="#22301f"/>
+        <circle cx="32" cy="32" r="7" fill="#fff" stroke="#c9d4c5" stroke-width="1.6"/>
+        <circle cx="29.6" cy="29.4" r="2.1" fill="#fff" opacity=".95"/>
+      </svg>
+      <div>
+        <h1 id="pageTitle">포켓몬고를 위한 여정</h1>
+        <div class="sub"><span id="dateLine">12월 5일 토요일</span><span class="dot"></span><span id="subLine">경환 트레이너의 오늘</span></div>
+      </div>
+    </div>
+
+    <div class="progress" aria-live="polite">
+      <div class="balls" id="balls"></div>
+      <div class="counter"><b id="pnum">0</b><i>/</i><small id="ptotal">6</small></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+
+    <div class="tools">
+      <button class="tool edit" id="btnEdit" type="button" title="글자 수정"><span class="ico">✏️</span><span class="lbl">글자 수정</span></button>
+      <button class="tool" id="btnSound" type="button" title="소리 켜기/끄기"><span class="ico">🔊</span><span class="lbl">소리</span></button>
+      <button class="tool" id="btnWake" type="button" title="화면이 꺼지지 않게 유지"><span class="ico">💡</span><span class="lbl">화면 꺼짐 방지</span></button>
+      <button class="tool" id="btnFull" type="button" title="전체화면"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
+      <button class="tool" id="btnReset" type="button" title="오늘의 여정 처음부터"><span class="ico">↻</span><span class="lbl">다시 시작</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="mapWrap" aria-label="포켓몬고 여정 지도">
+      <svg id="map" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="포켓스톱 6곳을 지나는 여정 지도">
+        <defs>
+          <linearGradient id="gGrass" x1="0" y1="0" x2="0.15" y2="1">
+            <stop offset="0" stop-color="#b9ea8d"/>
+            <stop offset="0.42" stop-color="#97da69"/>
+            <stop offset="0.78" stop-color="#80cc53"/>
+            <stop offset="1" stop-color="#69bb44"/>
+          </linearGradient>
+          <linearGradient id="gWater" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" stop-color="#93e3f4"/><stop offset="0.6" stop-color="#56c2e9"/><stop offset="1" stop-color="#3aa9da"/>
+          </linearGradient>
+          <linearGradient id="gTree" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#74cd51"/><stop offset="1" stop-color="#409b35"/></linearGradient>
+          <linearGradient id="gTree2" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#8fdd64"/><stop offset="1" stop-color="#51b03e"/></linearGradient>
+          <linearGradient id="gGym" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3e0"/><stop offset="1" stop-color="#d9c6a4"/></linearGradient>
+          <linearGradient id="gDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dd93ff"/><stop offset="0.6" stop-color="#a54fd1"/><stop offset="1" stop-color="#7a2fa8"/></linearGradient>
+          <radialGradient id="gHalo"><stop offset="0" stop-color="#fff9c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe66d" stop-opacity=".45"/><stop offset="1" stop-color="#ffe66d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gShadow"><stop offset="0" stop-color="#1f4a22" stop-opacity=".45"/><stop offset="1" stop-color="#1f4a22" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gPatchL"><stop offset="0" stop-color="#bff08f" stop-opacity=".95"/><stop offset=".7" stop-color="#bff08f" stop-opacity=".35"/><stop offset="1" stop-color="#bff08f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gPatchD"><stop offset="0" stop-color="#5aa93c" stop-opacity=".75"/><stop offset=".7" stop-color="#5aa93c" stop-opacity=".28"/><stop offset="1" stop-color="#5aa93c" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gSun"><stop offset="0" stop-color="#fff8c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff8c9" stop-opacity="0"/></radialGradient>
+          <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+          <filter id="cloudBlur" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+        </defs>
+
+        <rect x="-1600" y="-1300" width="4400" height="3600" fill="url(#gGrass)"/>
+        <g id="patches"></g>
+        <g id="pond"></g>
+        <g id="scenery"></g>
+        <g id="routeLayer"></g>
+        <g id="wildLayer"></g>
+        <g id="stopLayer"></g>
+        <g id="fxLayer"></g>
+        <g id="heroLayer"></g>
+        <g id="cloudLayer"></g>
+        <g id="skyLayer"></g>
+      </svg>
+
+      <div class="hud tl" id="hud">
+        <span class="num" id="hudNum"></span>
+        <span class="lbl" id="hudLbl">남은 여정</span>
+        <span class="val" id="hudVal">아무거나 먼저 도전!</span>
+      </div>
+    </section>
+
+    <aside id="quests" aria-label="오늘의 여정 미션"></aside>
+  </main>
+</div>
+
+<div class="overlay dim" id="celebrate" aria-hidden="true">
+  <canvas id="confetti"></canvas>
+  <div class="cbox" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="rays"></div>
+    <div class="cheerpair">
+    <svg class="arceus" viewBox="0 0 168 140" aria-hidden="true">
+      <defs>
+        <radialGradient id="arcGlow" cx="50%" cy="52%" r="50%">
+          <stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/>
+          <stop offset="48%" stop-color="#ffe98a" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#ffe98a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="arcGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff0b8"/>
+          <stop offset="55%" stop-color="#f3cf62"/>
+          <stop offset="100%" stop-color="#dda31f"/>
+        </linearGradient>
+        <linearGradient id="arcBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#fbf7ec"/>
+          <stop offset="100%" stop-color="#e7e1d2"/>
+        </linearGradient>
+        <linearGradient id="arcGrey" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d9d5c8"/>
+          <stop offset="100%" stop-color="#b9b6ab"/>
+        </linearGradient>
+      </defs>
+      <circle class="arcglow" cx="75" cy="76" r="62" fill="url(#arcGlow)"/>
+      <!-- 수레바퀴 고리 (몸 뒤) -->
+      <ellipse cx="75" cy="78" rx="43" ry="32" fill="none" stroke="#f6e3a4" stroke-width="9" opacity=".55"/>
+      <ellipse cx="75" cy="78" rx="43" ry="32" fill="none" stroke="url(#arcGold)" stroke-width="4.6"/>
+      <ellipse cx="75" cy="78" rx="33" ry="24" fill="none" stroke="#fff3cd" stroke-width="1.5" opacity=".9"/>
+      <circle cx="75" cy="46" r="3.6" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
+      <circle cx="32" cy="78" r="3.4" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
+      <circle cx="118" cy="78" r="3.4" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
+      <!-- 꼬리 -->
+      <path d="M92,92 q14,-2 18,8 q-10,0 -14,6 q-3,-8 -8,-10 z" fill="#f2ede1"/>
+      <!-- 뒷다리 -->
+      <rect x="50" y="100" width="11" height="27" rx="5.5" fill="#e6e1d3"/>
+      <rect x="90" y="100" width="11" height="27" rx="5.5" fill="#e6e1d3"/>
+      <rect x="50" y="122" width="11" height="6.5" rx="3" fill="url(#arcGrey)"/>
+      <rect x="90" y="122" width="11" height="6.5" rx="3" fill="url(#arcGrey)"/>
+      <!-- 몸통 -->
+      <ellipse cx="75" cy="88" rx="26" ry="22" fill="url(#arcBody)" stroke="#e2dbc9" stroke-width="1.2"/>
+      <ellipse cx="75" cy="95" rx="16" ry="12" fill="#f1ecdf"/>
+      <!-- 앞다리 -->
+      <rect x="60" y="101" width="12" height="30" rx="6" fill="url(#arcBody)"/>
+      <rect x="79" y="101" width="12" height="30" rx="6" fill="url(#arcBody)"/>
+      <rect x="59.5" y="124" width="13" height="7" rx="3.2" fill="url(#arcGold)"/>
+      <rect x="78.5" y="124" width="13" height="7" rx="3.2" fill="url(#arcGold)"/>
+      <!-- 갈기 -->
+      <path d="M75,20 l6,9 l10,-6 l-2,11 l11,-2 l-7,9 l10,4 l-10,5 l7,8 l-11,-2 l2,10 l-10,-6
+               l-6,9 l-6,-9 l-10,6 l2,-10 l-11,2 l7,-8 l-10,-5 l10,-4 l-7,-9 l11,2 l-2,-11 l10,6 z"
+            fill="#ece6d6" opacity=".98"/>
+      <path d="M75,26 l4.6,7 l8,-4.6 l-1.6,8.4 l8.4,-1.6 l-5.4,7 l7.6,3 l-7.6,3.8 l5.4,6 l-8.4,-1.6
+               l1.6,8.4 l-8,-4.6 l-4.6,7 l-4.6,-7 l-8,4.6 l1.6,-8.4 l-8.4,1.6 l5.4,-6 l-7.6,-3.8 l7.6,-3
+               l-5.4,-7 l8.4,1.6 l-1.6,-8.4 l8,4.6 z"
+            fill="#f7f3e8"/>
+      <!-- 머리 -->
+      <ellipse cx="75" cy="48.5" rx="19.5" ry="17.5" fill="url(#arcBody)" stroke="#ded7c5" stroke-width="1.2"/>
+      <ellipse cx="75" cy="58" rx="11" ry="8.5" fill="#fdfaf2"/>
+      <ellipse cx="75" cy="54.4" rx="2.7" ry="1.9" fill="#d8d1c0"/>
+      <path d="M70.6,62.6 q4.4,3.6 8.8,0" fill="none" stroke="#c3b9a2" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- 볏 -->
+      <path d="M66,36 l-5,-14 l8,7 l1,-14 l6,13 l6,-9 l0,16 z" fill="url(#arcGold)" stroke="#c99217" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M70,35 l-2,-8 l4,5 l1,-7 l2.6,6.4 l2.6,-4 l-.6,8 z" fill="#fff6d0"/>
+      <!-- 눈 -->
+      <circle cx="67.4" cy="45.6" r="5.6" fill="#fffdf4"/>
+      <circle cx="82.6" cy="45.6" r="5.6" fill="#fffdf4"/>
+      <circle cx="67.4" cy="45.6" r="4.1" fill="#6fdd82"/>
+      <circle cx="82.6" cy="45.6" r="4.1" fill="#6fdd82"/>
+      <circle cx="67.9" cy="46.1" r="2.2" fill="#1f4a34"/>
+      <circle cx="82.1" cy="46.1" r="2.2" fill="#1f4a34"/>
+      <circle cx="68.6" cy="45" r="1" fill="#fff"/>
+      <circle cx="82.8" cy="45" r="1" fill="#fff"/>
+      <circle cx="67.4" cy="45.6" r="5.6" fill="none" stroke="#e0b64e" stroke-width="1.1"/>
+      <circle cx="82.6" cy="45.6" r="5.6" fill="none" stroke="#e0b64e" stroke-width="1.1"/>
+      <path d="M72.6,37.4 h4.8 v3.6 h3.6 v4.6 h-3.6 v3.6 h-4.8 v-3.6 h-3.6 v-4.6 h3.6 z" fill="url(#arcGold)" stroke="#c99217" stroke-width=".7" stroke-linejoin="round"/>
+      <!-- 몸 앞으로 지나는 고리 -->
+      <path d="M32,78 C34,97 52,110 75,110 C98,110 116,97 118,78" fill="none" stroke="url(#arcGold)" stroke-width="4.6" stroke-linecap="round"/>
+      <ellipse cx="75" cy="133" rx="30" ry="5" fill="#2c6b33" opacity=".1"/>
+      <circle cx="75" cy="110" r="3.6" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
+      <!-- 반짝임 -->
+      <g fill="#fff6c0">
+        <path class="arc-spark" d="M140,16 l2.4,6 6,2.4 -6,2.4 -2.4,6 -2.4,-6 -6,-2.4 6,-2.4z" style="animation-delay:-.2s"/>
+        <path class="arc-spark" d="M28,44 l1.8,4.6 4.6,1.8 -4.6,1.8 -1.8,4.6 -1.8,-4.6 -4.6,-1.8 4.6,-1.8z" style="animation-delay:-1s"/>
+        <path class="arc-spark" d="M150,84 l1.5,3.8 3.8,1.5 -3.8,1.5 -1.5,3.8 -1.5,-3.8 -3.8,-1.5 3.8,-1.5z" style="animation-delay:-1.7s"/>
+        <path class="arc-spark" d="M34,106 l1.2,3 3,1.2 -3,1.2 -1.2,3 -1.2,-3 -3,-1.2 3,-1.2z" style="animation-delay:-.6s"/>
+      </g>
+    </svg>
+    <svg class="pikacheer" viewBox="0 0 140 132" aria-hidden="true">
+      <ellipse cx="70" cy="122" rx="34" ry="6" fill="#2c6b33" opacity=".16"/>
+      <path d="M92,92 L116,50 L110,78 L128,72 L100,110 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M110,78 L116,50 L113,72 Z" fill="#b98a12"/>
+      <ellipse cx="70" cy="92" rx="29" ry="27" fill="#ffd93b"/>
+      <ellipse cx="70" cy="97" rx="18" ry="16" fill="#ffe98a"/>
+      <ellipse cx="56" cy="117" rx="9" ry="6" fill="#f2c225"/>
+      <ellipse cx="84" cy="117" rx="9" ry="6" fill="#f2c225"/>
+      <path d="M52,37 L33,-2 L45,-4 L67,30 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M33,-2 L45,-4 L47,9 L38,11 Z" fill="#3a3324"/>
+      <path d="M88,37 L107,-2 L119,0 L95,30 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M107,-2 L119,0 L115,12 L106,9 Z" fill="#3a3324"/>
+      <circle cx="70" cy="57" r="27" fill="#ffd93b"/>
+      <ellipse cx="36" cy="85" rx="9" ry="12.5" fill="#ffd93b" transform="rotate(-28 36 85)"/>
+      <ellipse cx="104" cy="85" rx="9" ry="12.5" fill="#ffd93b" transform="rotate(28 104 85)"/>
+      <circle cx="60" cy="53" r="6.4" fill="#3a3324"/><circle cx="58" cy="50.6" r="2.2" fill="#fff"/>
+      <circle cx="80" cy="53" r="6.4" fill="#3a3324"/><circle cx="78" cy="50.6" r="2.2" fill="#fff"/>
+      <ellipse cx="70" cy="62" rx="2" ry="1.6" fill="#8a6a1c"/>
+      <path d="M65,67 q5,5 10,0" fill="none" stroke="#8a6a1c" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="48" cy="63" r="7.6" fill="#ff6b6b" opacity=".85"/>
+      <circle cx="92" cy="63" r="7.6" fill="#ff6b6b" opacity=".85"/>
+      <g fill="#ffe66d">
+        <path d="M16,44 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" opacity=".95"/>
+        <path d="M120,100 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8z" opacity=".75"/>
+        <path d="M24,100 l1.5 3.8 3.8 1.5 -3.8 1.5 -1.5 3.8 -1.5 -3.8 -3.8 -1.5 3.8 -1.5z" opacity=".6"/>
+      </g>
+    </svg>
+    </div>
+    <h2 class="ctitle" id="cTitle">최고! 이제 포켓몬고하러 출발!</h2>
+    <p class="csub">체육관 도착!</p>
+    <p class="cdesc" id="cDesc">6개의 여정을 모두 마쳤어요.<br>경환 트레이너, 오늘 정말 멋졌어요!</p>
+    <div class="cballs" id="cBalls"></div>
+    <div class="btnrow"><button class="bigbtn" id="btnCelebrateOk" type="button">확인</button></div>
+    <div class="cdate" id="cDate"></div>
+  </div>
+</div>
+
+<div class="overlay dim fade" id="resetDialog" aria-hidden="true">
+  <div class="dbox" role="dialog" aria-modal="true">
+    <h3>오늘의 여정을 처음부터?</h3>
+    <p>체크한 미션이 모두 지워지고, 트레이너가 출발 지점으로 돌아가요.</p>
+    <div class="btnrow">
+      <button class="dbtn cancel" id="cancelReset" type="button">취소</button>
+      <button class="dbtn danger" id="confirmReset" type="button">다시 시작</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay dim fade" id="editDialog" aria-hidden="true">
+  <div class="ebox" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+    <h3 id="editHeading">✏️ 글자 수정</h3>
+    <p class="ehint">바꿀 칸을 눌러 고치고 <b>저장</b>을 누르면 바로 적용돼요. 비워 둔 칸은 원래 문구로 채워집니다.</p>
+    <div class="escroll">
+      <div class="fields two">
+        <div class="field">
+          <label for="edTitle">여정 제목</label>
+          <input id="edTitle" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label for="edSub">제목 밑 인사말</label>
+          <input id="edSub" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+      </div>
+      <div class="mgrid">
+        <div class="field"><label for="edM0"><span class="n">1</span>미션</label><input id="edM0" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM1"><span class="n">2</span>미션</label><input id="edM1" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM2"><span class="n">3</span>미션</label><input id="edM2" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM3"><span class="n">4</span>미션</label><input id="edM3" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM4"><span class="n">5</span>미션</label><input id="edM4" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM5"><span class="n">6</span>미션</label><input id="edM5" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="dbtn ghost" id="restoreEdit" type="button">기본값으로 되돌리기</button>
+      <button class="dbtn cancel" id="cancelEdit" type="button">취소</button>
+      <button class="dbtn save" id="saveEdit" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 데이터 ================= */
+  var DEFAULT_MISSIONS = [
+    "구몬 국어 끝내기",
+    "구몬 한자 끝내기",
+    "재능 수학 끝내기",
+    "재능 피자 끝내기",
+    "한자 15개 학습",
+    "ABC egg 드라이빙테스트 레벨7까지 완료"
+  ];
+  var MISSIONS = DEFAULT_MISSIONS.slice();
+  var MISSION_ICONS = [
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C9.9 4.9 7.3 4.4 4.2 5.1v13c3.1-.7 5.7-.2 7.8 1.3 2.1-1.5 4.7-2 7.8-1.3v-13c-3.1-.7-5.7-.2-7.8 1.3z"/><path d="M12 6.4v13"/></svg>',
+    '<svg viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="15.5" font-weight="900" fill="currentColor" font-family="inherit">한</text></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3.2"/><rect x="7.4" y="5.6" width="9.2" height="4" rx="1.2" fill="currentColor" stroke="none"/><circle cx="8.4" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.6" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="8.4" cy="16.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="16.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.6" cy="16.8" r="1.15" fill="currentColor" stroke="none"/></svg>',
+    '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.3,7.4 c2.5,1.3 5.1,1.9 7.7,1.9 s5.2,-0.6 7.7,-1.9 L12,20.9 Z M9.8,11.35 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5 M14.2,11.35 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5 M12,15.15 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5"/><path d="M4.3,7.4 c2.5,1.3 5.1,1.9 7.7,1.9 s5.2,-0.6 7.7,-1.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3.6l5.2 5.2"/><path d="M13.2 5.6l5.2 5.2-8.1 8.1-6 1.5 1.5-6z"/><path d="M4.3 20.9c1.9.3 3.5-.2 4.5-1.2"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3.6 10.6h16.8M12 14.4v6.2"/></svg>'
+  ];
+  var BALL_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#243b46" stroke-width="2"/><path d="M2.6 12a9.4 9.4 0 0 1 18.8 0z" fill="#ff5b4a"/><rect x="2.6" y="10.9" width="18.8" height="2.2" fill="#243b46"/><circle cx="12" cy="12" r="3.4" fill="#243b46"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>';
+  var TOTAL = MISSIONS.length;
+  var STORE_KEY = "kh_pokemongo_quest_v1";
+  var SOUND_KEY = "kh_pokemongo_quest_v1_sound";
+  var LABEL_KEY = "kh_pokemongo_quest_v1_labels";
+  var DEFAULT_TITLE = "포켓몬고를 위한 여정";
+  var DEFAULT_SUB = "경환 트레이너의 오늘";
+  var labels = { title: DEFAULT_TITLE, sub: DEFAULT_SUB, missions: MISSIONS.slice() };
+
+  var questsEl = document.getElementById("quests");
+  var ballsEl = document.getElementById("balls");
+  var pnumEl = document.getElementById("pnum");
+  var barEl = document.getElementById("barFill");
+  var hudEl = document.getElementById("hud");
+  var hudNum = document.getElementById("hudNum");
+  var hudLbl = document.getElementById("hudLbl");
+  var hudVal = document.getElementById("hudVal");
+  var svg = document.getElementById("map");
+  var mapWrap = document.getElementById("mapWrap");
+
+  var routeLayer = document.getElementById("routeLayer");
+  var wildLayer = document.getElementById("wildLayer");
+  var stopLayer = document.getElementById("stopLayer");
+  var heroLayer = document.getElementById("heroLayer");
+  var scenery = document.getElementById("scenery");
+  var patches = document.getElementById("patches");
+  var pondLayer = document.getElementById("pond");
+  var fxLayer = document.getElementById("fxLayer");
+  var cloudLayer = document.getElementById("cloudLayer");
+  var skyLayer = document.getElementById("skyLayer");
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(SVGNS, tag);
+    if(attrs){ for(var k in attrs){ if(attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]); } }
+    if(parent) parent.appendChild(n);
+    return n;
+  }
+  function svgText(parent, attrs, text){
+    var t = el("text", attrs, parent);
+    t.textContent = text;
+    return t;
+  }
+
+  /* ================= 날짜 ================= */
+  var WEEK = ["일","월","화","수","목","금","토"];
+  function todayKey(d){
+    d = d || new Date();
+    var m = d.getMonth()+1, day = d.getDate();
+    return d.getFullYear() + "-" + (m<10?"0":"") + m + "-" + (day<10?"0":"") + day;
+  }
+  function prettyDate(d){
+    d = d || new Date();
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + WEEK[d.getDay()] + "요일";
+  }
+
+  /* ================= 상태 ================= */
+  var state = { date: todayKey(), done: [], celebrated: false };
+  var soundOn = true;
+  var curProgress = 0, targetProgress = 0;
+  var rafId = null, lastTs = 0, lastPassed = 0;
+  var celebrating = false;
+
+  function freshDone(){ var a=[]; for(var i=0;i<TOTAL;i++) a.push(false); return a; }
+
+  function loadState(){
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch(e){}
+    var data = null;
+    if(raw){ try { data = JSON.parse(raw); } catch(e){} }
+    if(data && data.date === todayKey() && data.done && data.done.length === TOTAL){
+      state.date = data.date;
+      state.done = data.done.map(function(v){ return !!v; });
+      state.celebrated = !!data.celebrated;
+    } else {
+      state.date = todayKey();
+      state.done = freshDone();
+      state.celebrated = false;
+      saveState();
+    }
+    try { if(localStorage.getItem(SOUND_KEY) === "off") soundOn = false; } catch(e){}
+  }
+  function saveState(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function countDone(){
+    var n=0; for(var i=0;i<TOTAL;i++) if(state.done[i]) n++;
+    return n;
+  }
+
+  /* ================= 글자(제목·미션 이름) ================= */
+  function loadLabels(){
+    var raw = null;
+    try { raw = localStorage.getItem(LABEL_KEY); } catch(e){}
+    var d = null;
+    if(raw){ try { d = JSON.parse(raw); } catch(e){} }
+    if(d && typeof d === "object"){
+      if(typeof d.title === "string" && d.title.trim()) labels.title = d.title.trim();
+      if(typeof d.sub === "string" && d.sub.trim()) labels.sub = d.sub.trim();
+      if(Object.prototype.toString.call(d.missions) === "[object Array]"){
+        for(var i=0;i<TOTAL;i++){
+          var v = d.missions[i];
+          if(typeof v === "string" && v.trim()) labels.missions[i] = v.trim();
+        }
+      }
+    }
+    MISSIONS = labels.missions;
+  }
+  function saveLabels(){
+    try {
+      localStorage.setItem(LABEL_KEY, JSON.stringify({
+        title: labels.title, sub: labels.sub, missions: labels.missions
+      }));
+    } catch(e){}
+  }
+  function applyLabels(){
+    var h1 = document.getElementById("pageTitle");
+    h1.textContent = labels.title;
+    h1.title = labels.title;
+    document.title = labels.title;
+    var sub = document.getElementById("subLine");
+    sub.textContent = labels.sub;
+    sub.title = labels.sub;
+    var names = questsEl.querySelectorAll(".quest .name");
+    for(var i=0;i<names.length && i<TOTAL;i++){
+      names[i].textContent = labels.missions[i];
+      names[i].title = labels.missions[i];
+    }
+    updateStopLabels();
+  }
+
+  /* ================= 소리 ================= */
+  var actx = null;
+  function audioCtx(){
+    if(!soundOn) return null;
+    try{
+      if(!actx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        actx = new AC();
+      }
+      if(actx.state === "suspended") actx.resume();
+      return actx;
+    }catch(e){ return null; }
+  }
+  function tone(freq, when, dur, type, vol){
+    var a = audioCtx(); if(!a) return;
+    var t0 = a.currentTime + when;
+    var osc = a.createOscillator(), g = a.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.09, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(a.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  }
+  function sfxCheck(){ tone(784,0,0.12,"triangle",0.07); tone(1175,0.075,0.16,"triangle",0.06); }
+  function sfxUncheck(){ tone(523,0,0.1,"sine",0.05); tone(392,0.07,0.14,"sine",0.045); }
+  function sfxWin(){
+    var notes = [523.25,659.25,783.99,1046.5,1318.5,1567.98];
+    for(var i=0;i<notes.length;i++) tone(notes[i], i*0.1, 0.34, "triangle", 0.07);
+    tone(2093,0.62,0.5,"sine",0.045);
+    tone(1567.98,0.72,0.55,"sine",0.035);
+  }
+
+  /* ================= 카드 ================= */
+  function buildCards(){
+    var frag = document.createDocumentFragment();
+    for(var i=0;i<TOTAL;i++){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "quest";
+      b.dataset.i = String(i);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML =
+        '<span class="num" aria-hidden="true">' + MISSION_ICONS[i] + '</span>' +
+        '<span class="name"></span>' +
+        '<span class="check" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24"><path d="M4.5 12.6l5 5L19.5 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</span>';
+      b.querySelector(".name").textContent = MISSIONS[i];
+      frag.appendChild(b);
+    }
+    questsEl.appendChild(frag);
+
+    for(var j=0;j<TOTAL;j++){
+      var ball = document.createElement("span");
+      ball.className = "ball";
+      ballsEl.appendChild(ball);
+    }
+    var cBalls = document.getElementById("cBalls");
+    for(var k=0;k<TOTAL;k++){
+      var cb = document.createElement("span");
+      cb.className = "ball on";
+      cBalls.appendChild(cb);
+    }
+  }
+
+  /* ================= 지도 레이아웃 ================= */
+  var LAYOUTS = {
+    wide: {
+      key: "wide", W: 1000, H: 600,
+      start: { x: 136, y: 556 },
+      stops: [
+        { x: 212, y: 402 },
+        { x: 316, y: 486 },
+        { x: 432, y: 352 },
+        { x: 568, y: 436 },
+        { x: 692, y: 304 },
+        { x: 850, y: 238 }
+      ],
+      gym: { x: 918, y: 118 },
+      door: { x: 886, y: 176 },
+      pond: { x: 150, y: 148, rx: 118, ry: 50 },
+      bounds: { x0: -430, x1: 1430, y0: -400, y1: 930 },
+      heroScale: 1, stopScale: 1,
+      wild: [
+        { t:"gyarados", x:62, y:168, s:1 },
+        { t:"magikarp", x:108, y:150, s:1.1 },
+        { t:"squirtle", x:243, y:192, s:1.15 },
+        { t:"bulbasaur", x:345, y:262, s:1.15 },
+        { t:"eevee", x:735, y:172, s:1.1 },
+        { t:"charmander", x:610, y:588, s:1.15 },
+        { t:"jigglypuff", x:790, y:500, s:1.1 },
+        { t:"snorlax", x:885, y:420, s:1.05 },
+        { t:"pidgey", x:455, y:62, s:1 },
+        { t:"butterfree", x:295, y:72, s:1 }
+      ]
+    },
+    tall: {
+      key: "tall", W: 700, H: 860,
+      start: { x: 150, y: 808 },
+      stops: [
+        { x: 172, y: 706 },
+        { x: 520, y: 634 },
+        { x: 196, y: 526 },
+        { x: 540, y: 450 },
+        { x: 214, y: 338 },
+        { x: 418, y: 250 }
+      ],
+      gym: { x: 524, y: 138 },
+      door: { x: 492, y: 196 },
+      pond: { x: 118, y: 236, rx: 80, ry: 34 },
+      bounds: { x0: -260, x1: 960, y0: -220, y1: 1090 },
+      heroScale: 1.08, stopScale: 1.14,
+      wild: [
+        { t:"gyarados", x:64, y:252, s:1 },
+        { t:"magikarp", x:92, y:238, s:1.2 },
+        { t:"squirtle", x:140, y:194, s:1.2 },
+        { t:"bulbasaur", x:60, y:470, s:1.2 },
+        { t:"eevee", x:640, y:520, s:1.2 },
+        { t:"charmander", x:430, y:790, s:1.2 },
+        { t:"jigglypuff", x:590, y:350, s:1.15 },
+        { t:"snorlax", x:620, y:700, s:1.2 },
+        { t:"pidgey", x:300, y:95, s:1.1 },
+        { t:"butterfree", x:440, y:58, s:1.1 }
+      ]
+    }
+  };
+  var LAYOUT = null;
+  var segPaths = [], goldPaths = [], stopNodes = [], stopLabelNodes = [], routeSamples = [];
+
+  function curveD(a, b, idx){
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx*dx + dy*dy) || 1;
+    var nx = -dy/len, ny = dx/len;
+    var amp = len * 0.15 * (idx % 2 ? -1 : 1);
+    var c1x = a.x + dx*0.33 + nx*amp, c1y = a.y + dy*0.33 + ny*amp;
+    var c2x = a.x + dx*0.67 - nx*amp*0.72, c2y = a.y + dy*0.67 - ny*amp*0.72;
+    return "M" + a.x + "," + a.y + " C" + c1x.toFixed(1) + "," + c1y.toFixed(1) + " " + c2x.toFixed(1) + "," + c2y.toFixed(1) + " " + b.x + "," + b.y;
+  }
+
+  function buildSegments(){
+    var pts = [LAYOUT.start].concat(LAYOUT.stops);
+    var out = [];
+    for(var i=0;i<TOTAL;i++){
+      out.push(curveD(pts[i], pts[i+1], i));
+    }
+    // 마지막 포켓스톱을 지나 체육관 문 앞까지 이어지는 마무리 구간
+    if(LAYOUT.door){
+      out[out.length-1] += " " + curveD(pts[pts.length-1], LAYOUT.door, TOTAL);
+    }
+    return out;
+  }
+
+  function buildRoute(){
+    var segs = buildSegments();
+    segs.forEach(function(d){ el("path", { d:d, class:"routeShadow" }, routeLayer); });
+    segs.forEach(function(d){ el("path", { d:d, class:"routeEdge" }, routeLayer); });
+    segs.forEach(function(d){ el("path", { d:d, class:"routeBase" }, routeLayer); });
+    segs.forEach(function(d){ el("path", { d:d, class:"routeDash" }, routeLayer); });
+    segs.forEach(function(d){
+      goldPaths.push(el("path", { d:d, class:"routeGold", pathLength:1, "stroke-dasharray":"1 1", "stroke-dashoffset":1, opacity:0 }, routeLayer));
+    });
+    segPaths = Array.prototype.slice.call(routeLayer.querySelectorAll(".routeBase"));
+    routeSamples = [];
+    for(var i=0;i<segPaths.length;i++){
+      var p = segPaths[i], len = p.getTotalLength();
+      for(var d=0; d<=len; d+=16){
+        var pt = p.getPointAtLength(d);
+        routeSamples.push(pt.x, pt.y);
+      }
+    }
+  }
+  function nearRoute(x, y, dist){
+    var d2 = dist*dist;
+    for(var i=0;i<routeSamples.length;i+=2){
+      var dx = routeSamples[i]-x, dy = routeSamples[i+1]-y;
+      if(dx*dx+dy*dy < d2) return true;
+    }
+    return false;
+  }
+
+  function tree(x, y, s, alt){
+    var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + s.toFixed(2) + ")" }, scenery);
+    el("ellipse", { cx:0, cy:2, rx:26, ry:8, fill:"url(#gShadow)" }, g);
+    el("rect", { x:-4, y:-26, width:8, height:28, rx:3, fill:"#8a6a41" }, g);
+    el("ellipse", { cx:0, cy:-44, rx:25, ry:22, fill: alt ? "url(#gTree2)" : "url(#gTree)" }, g);
+    el("ellipse", { cx:-14, cy:-36, rx:16, ry:14, fill: alt ? "#9ce072" : "#7ed35a" }, g);
+    el("ellipse", { cx:13, cy:-34, rx:14, ry:12, fill: alt ? "#7cc957" : "#63bf48" }, g);
+    el("ellipse", { cx:2, cy:-52, rx:14, ry:11, fill:"#b0ed8d", opacity:.5 }, g);
+  }
+  function bush(x, y, s, ruffle){
+    var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + s.toFixed(2) + ")" + (ruffle ? "" : "") }, scenery);
+    if(ruffle) g.setAttribute("class", "ruffle");
+    el("ellipse", { cx:0, cy:1, rx:15, ry:4, fill:"#1f4a22", opacity:.13 }, g);
+    el("circle", { cx:-7, cy:-7, r:10, fill:"#5cb544" }, g);
+    el("circle", { cx:6, cy:-8, r:11, fill:"#6cc64f" }, g);
+    el("circle", { cx:0, cy:-13, r:9, fill:"#83d963" }, g);
+    el("path", { d:"M-13,-6 l3,-6", stroke:"#3f8f2f", "stroke-width":2, "stroke-linecap":"round", fill:"none", opacity:.6 }, g);
+    return g;
+  }
+  function tuft(x, y, s){
+    var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + s.toFixed(2) + ")", opacity:.85 }, scenery);
+    var blades = [[-6,-1,-9,-12],[-2,0,-3,-14],[2,0,4,-13],[6,-1,9,-10],[0,0,0,-11]];
+    blades.forEach(function(b){
+      el("path", { d:"M" + b[0] + "," + b[1] + " Q" + ((b[0]+b[2])/2 + 2) + "," + ((b[1]+b[3])/2) + " " + b[2] + "," + b[3],
+        fill:"none", stroke:"#4fa435", "stroke-width":2, "stroke-linecap":"round" }, g);
+    });
+  }
+  function flower(x, y, color){
+    var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")" }, scenery);
+    for(var i=0;i<5;i++){
+      var a = (Math.PI*2/5)*i;
+      el("circle", { cx:(Math.cos(a)*2.6).toFixed(2), cy:(Math.sin(a)*2.6).toFixed(2), r:2.1, fill:color, opacity:.92 }, g);
+    }
+    el("circle", { cx:0, cy:0, r:1.5, fill:"#fff6b0" }, g);
+  }
+  function rock(x, y, s){
+    var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + s.toFixed(2) + ")" }, scenery);
+    el("ellipse", { cx:0, cy:0, rx:12, ry:4, fill:"#1f4a22", opacity:.12 }, g);
+    el("path", { d:"M-10,0 L-7,-9 L2,-12 L10,-5 L9,1 Z", fill:"#bcc7b4" }, g);
+    el("path", { d:"M-7,-9 L2,-12 L4,-6 L-6,-4 Z", fill:"#d6dfcd" }, g);
+  }
+
+  function drawGym(x, y){
+    var g = el("g", { transform:"translate(" + x + "," + y + ")" }, scenery);
+    el("ellipse", { cx:0, cy:4, rx:52, ry:14, fill:"url(#gShadow)" }, g);
+    el("circle", { cx:0, cy:-64, r:78, fill:"url(#gHalo)", opacity:.32 }, g);
+    el("rect", { x:-40, y:-52, width:15, height:56, rx:6, fill:"#e9dabb" }, g);
+    el("rect", { x:25, y:-52, width:15, height:56, rx:6, fill:"#dccaa8" }, g);
+    el("path", { d:"M-42,-52 L-31,-70 L-20,-52 Z", fill:"#b48ad0" }, g);
+    el("path", { d:"M23,-52 L34,-70 L45,-52 Z", fill:"#a074c4" }, g);
+    el("rect", { x:-22, y:-80, width:44, height:84, rx:10, fill:"url(#gGym)", stroke:"#c3ae88", "stroke-width":2 }, g);
+    el("rect", { x:-13, y:-36, width:26, height:40, rx:11, fill:"#8a6f4a" }, g);
+    el("rect", { x:-9, y:-30, width:18, height:30, rx:8, fill:"#6b5435" }, g);
+    el("rect", { x:-14, y:-72, width:12, height:16, rx:5, fill:"#bfe6ff", stroke:"#8fb8cf" }, g);
+    el("rect", { x:4, y:-72, width:12, height:16, rx:5, fill:"#bfe6ff", stroke:"#8fb8cf" }, g);
+    el("path", { d:"M-30,-78 q30,-40 60,0 z", fill:"url(#gDome)" }, g);
+    el("ellipse", { cx:0, cy:-78, rx:30, ry:7, fill:"#e6b6ff" }, g);
+    el("circle", { cx:0, cy:-104, r:5.5, fill:"#ffd93b", stroke:"#c98a0d", "stroke-width":1.5 }, g);
+    el("rect", { x:-1.6, y:-136, width:3.2, height:32, rx:1.6, fill:"#8d7c62" }, g);
+    el("path", { class:"gymFlag", d:"M2,-136 L28,-128 L2,-119 Z", fill:"#ff6b57" }, g);
+    var badge = el("g", { transform:"translate(0,-154)" }, g);
+    el("rect", { x:-31, y:-11.5, width:62, height:23, rx:11.5, fill:"#7a2fa8", opacity:".94" }, badge);
+    svgText(badge, { x:0, y:5, "text-anchor":"middle", "font-size":"12.5", "font-weight":"900", fill:"#fff", "font-family":"inherit" }, "체육관");
+  }
+
+  function drawCamp(){
+    var s = LAYOUT.start;
+    var g = el("g", { transform:"translate(" + (s.x - 78) + "," + (s.y + 8) + ")" }, scenery);
+    el("ellipse", { cx:0, cy:2, rx:34, ry:10, fill:"url(#gShadow)" }, g);
+    el("path", { d:"M-26,0 L0,-34 L26,0 Z", fill:"#ff9a5c" }, g);
+    el("path", { d:"M-2,0 L0,-34 L26,0 Z", fill:"#ffb37e" }, g);
+    el("path", { d:"M0,-16 L8,0 L-8,0 Z", fill:"#7a4a2a", opacity:".85" }, g);
+    el("rect", { x:-1.4, y:-54, width:2.8, height:20, rx:1.4, fill:"#8d7c62" }, g);
+    el("path", { d:"M1.4,-54 L18,-49 L1.4,-44 Z", fill:"#ffcf3f" }, g);
+    el("path", { d:"M14,-14 l10,4 l-2,7 l-8,-4 z", fill:"#c9a36a" }, g);
+  }
+
+  var seed = 20261205;
+  function rnd(){
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+
+  function buildScenery(){
+    var b = LAYOUT.bounds;
+    var cx = (b.x0+b.x1)/2, cy = (b.y0+b.y1)/2;
+    var spanX = b.x1-b.x0, spanY = b.y1-b.y0;
+
+    // 큰 빛/그늘 얼룩
+    for(var i=0;i<34;i++){
+      var x = b.x0 + rnd()*spanX, y = b.y0 + rnd()*spanY;
+      var rx = 90 + rnd()*190, ry = 34 + rnd()*60;
+      el("ellipse", { cx:x.toFixed(0), cy:y.toFixed(0), rx:rx.toFixed(0), ry:ry.toFixed(0),
+        fill: rnd() > .45 ? "url(#gPatchL)" : "url(#gPatchD)", opacity:(0.5 + rnd()*0.4).toFixed(2) }, patches);
+    }
+    // 먼 언덕
+    el("ellipse", { cx:cx + spanX*0.18, cy:b.y0 + spanY*0.1, rx:spanX*0.55, ry:spanY*0.11, fill:"#c8f0a3", opacity:.5 }, scenery);
+    el("ellipse", { cx:cx - spanX*0.24, cy:b.y0 + spanY*0.06, rx:spanX*0.4, ry:spanY*0.08, fill:"#d3f2ac", opacity:.42 }, scenery);
+    // 햇살
+    el("circle", { cx:b.x1 - spanX*0.12, cy:b.y0 + spanY*0.06, r:spanX*0.3, fill:"url(#gSun)", opacity:.5 }, skyLayer);
+
+    // 연못
+    var p = LAYOUT.pond;
+    var pg = el("g", { transform:"translate(" + p.x + "," + p.y + ")" }, pondLayer);
+    el("ellipse", { cx:0, cy:0, rx:p.rx+14, ry:p.ry+10, fill:"#c6e9a6", opacity:.7 }, pg);
+    el("ellipse", { cx:0, cy:0, rx:p.rx, ry:p.ry, fill:"url(#gWater)" }, pg);
+    el("ellipse", { cx:-p.rx*0.24, cy:-p.ry*0.28, rx:p.rx*0.32, ry:p.ry*0.18, fill:"#eafcff", opacity:.5 }, pg);
+    el("ellipse", { cx:p.rx*0.3, cy:p.ry*0.2, rx:p.rx*0.2, ry:p.ry*0.1, fill:"#eafcff", opacity:.32 }, pg);
+    el("ellipse", { cx:p.rx*0.56, cy:-p.ry*0.34, rx:p.rx*0.12, ry:p.ry*0.08, fill:"#8fd8ef", opacity:.85 }, pg);
+
+    // 나무 — 숲 덩어리 + 흩어진 나무
+    function plantTree(tx, ty){
+      if(tx < b.x0 || tx > b.x1 || ty < b.y0 || ty > b.y1) return;
+      if(nearRoute(tx, ty, 94)) return;
+      if(Math.abs(tx - LAYOUT.gym.x) < 115 && Math.abs(ty - LAYOUT.gym.y) < 105) return;
+      if(Math.abs(tx - p.x) < p.rx + 55 && Math.abs(ty - p.y) < p.ry + 55) return;
+      var depth = (ty - b.y0) / spanY;
+      tree(tx, ty, 0.55 + depth * 0.8, rnd() > .5);
+    }
+    var clusterTries = 0, clusters = LAYOUT.key === "wide" ? 10 : 7;
+    while(clusters > 0 && clusterTries < 90){
+      clusterTries++;
+      var ccx = b.x0 + 60 + rnd()*(spanX-120), ccy = b.y0 + 60 + rnd()*(spanY-120);
+      if(nearRoute(ccx, ccy, 160)) continue;
+      if(Math.abs(ccx - LAYOUT.gym.x) < 160 && Math.abs(ccy - LAYOUT.gym.y) < 150) continue;
+      var n = 4 + Math.floor(rnd()*4);
+      for(var k=0;k<n;k++){
+        var ang = rnd()*Math.PI*2, rad = 26 + rnd()*72;
+        plantTree(ccx + Math.cos(ang)*rad, ccy + Math.sin(ang)*rad*0.72);
+      }
+      clusters--;
+    }
+    for(var t=0;t<16;t++) plantTree(b.x0 + rnd()*spanX, b.y0 + rnd()*spanY);
+    // 덤불·풀·꽃·돌
+    for(var u=0;u<30;u++){
+      var bx = b.x0 + rnd()*spanX, by = b.y0 + rnd()*spanY;
+      if(nearRoute(bx, by, 76)) continue;
+      bush(bx, by, 0.7 + rnd()*0.8, u % 6 === 2);
+    }
+    for(var g2=0;g2<60;g2++){
+      var gx = b.x0 + rnd()*spanX, gy = b.y0 + rnd()*spanY;
+      if(nearRoute(gx, gy, 64)) continue;
+      tuft(gx, gy, 0.8 + rnd()*0.9);
+    }
+    var cols = ["#fff3a6","#ffd1e3","#ffb3b3","#ffffff","#c9b6ff"];
+    for(var f=0;f<80;f++){
+      var fx = b.x0 + rnd()*spanX, fy = b.y0 + rnd()*spanY;
+      if(nearRoute(fx, fy, 60)) continue;
+      flower(fx, fy, cols[Math.floor(rnd()*cols.length)]);
+    }
+    for(var r=0;r<14;r++){
+      var rx2 = b.x0 + rnd()*spanX, ry2 = b.y0 + rnd()*spanY;
+      if(nearRoute(rx2, ry2, 80)) continue;
+      rock(rx2, ry2, 0.6 + rnd()*0.7);
+    }
+
+    drawCamp();
+    drawGym(LAYOUT.gym.x, LAYOUT.gym.y);
+  }
+
+  /* 포켓스톱 이름표 — 수정한 미션 이름을 맵 위에도 보여 줍니다 */
+  var STOP_LBL_FS = 13, STOP_LBL_MAX = 126;
+  function charWidth(ch, fs){
+    var c = ch.charCodeAt(0);
+    if(c === 32) return fs * 0.34;
+    if(c >= 0xD800 && c <= 0xDFFF) return fs * 0.9;
+    if(c >= 0x1100 && c <= 0x11FF) return fs;
+    if(c >= 0x2E80 && c <= 0x303F) return fs;
+    if(c >= 0x3040 && c <= 0xD7A3) return fs;
+    if(c === 46 || c === 44 || c === 39) return fs * 0.3;
+    if(c >= 65 && c <= 90) return fs * 0.7;
+    return fs * 0.57;
+  }
+  function fitStopText(str){
+    var w = 0, out = "";
+    for(var i=0;i<str.length;i++){
+      var cw = charWidth(str.charAt(i), STOP_LBL_FS);
+      if(w + cw > STOP_LBL_MAX - STOP_LBL_FS){
+        return out.replace(/\s+$/, "") + "\u2026";
+      }
+      w += cw; out += str.charAt(i);
+    }
+    return str;
+  }
+  function setStopLabel(i){
+    var node = stopLabelNodes[i];
+    if(!node) return;
+    var txt = fitStopText(labels.missions[i] || "");
+    node.txt.textContent = txt;
+    var w = 0;
+    for(var k=0;k<txt.length;k++) w += charWidth(txt.charAt(k), STOP_LBL_FS);
+    var bw = Math.max(34, Math.min(STOP_LBL_MAX, w) + 24);
+    node.bg.setAttribute("x", (-bw/2).toFixed(1));
+    node.bg.setAttribute("width", bw.toFixed(1));
+  }
+  function updateStopLabels(){
+    for(var i=0;i<TOTAL;i++) setStopLabel(i);
+  }
+
+  function buildStops(){
+    for(var i=0;i<TOTAL;i++){
+      var s = LAYOUT.stops[i];
+      var g = el("g", { class:"stop", transform:"translate(" + s.x + "," + s.y + ") scale(" + (LAYOUT.stopScale || 1) + ")" }, stopLayer);
+      var halo = el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
+      halo.style.animationDelay = (-(i*0.62)).toFixed(2) + "s";
+      el("ellipse", { class:"stopShadow", cx:0, cy:5, rx:26, ry:8 }, g);
+      el("rect", { class:"pole", x:-3.6, y:-42, width:7.2, height:47, rx:3.6 }, g);
+      el("rect", { class:"poleHi", x:-3.6, y:-42, width:2.8, height:47, rx:1.4 }, g);
+      var cube = el("g", { class:"cube", transform:"translate(0,-62)" }, g);
+      cube.style.animationDelay = (-(i*0.45)).toFixed(2) + "s";
+      el("polygon", { class:"cubTop", points:"0,-19 23,-7 0,5 -23,-7" }, cube);
+      el("polygon", { class:"cubL", points:"-23,-7 0,5 0,27 -23,15" }, cube);
+      el("polygon", { class:"cubR", points:"23,-7 0,5 0,27 23,15" }, cube);
+      el("ellipse", { class:"cubRing", cx:0, cy:-7, rx:12.5, ry:6.2, fill:"none", "stroke-width":1.7 }, cube);
+      el("circle", { class:"cubCore", cx:0, cy:-7, r:3.6 }, cube);
+      el("circle", { class:"stopRing", cx:0, cy:-62, r:22 }, g);
+
+      var badge = el("g", { class:"stopBadge", transform:"translate(0,-108)" }, g);
+      el("circle", { class:"badgeCircle", r:15.2 }, badge);
+      el("path", { class:"ballRed", d:"M-9,0 a9,9 0 0 1 18,0 z" }, badge);
+      el("rect", { class:"ballBand", x:-9, y:-1.3, width:18, height:2.6 }, badge);
+      el("circle", { class:"ballCore", r:3.6 }, badge);
+      el("circle", { class:"ballCoreIn", r:2.1 }, badge);
+
+      var check = el("g", { class:"stopCheck", transform:"translate(0,-74)" }, g);
+      el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
+      el("path", { d:"M-6,0.5 L-1.6,5 L6.4,-5" }, check);
+
+      var lblG = el("g", { class:"stopLbl", transform:"translate(0,24)" }, g);
+      var lblBg = el("rect", { class:"lblBg", x:-60, y:0, width:120, height:23, rx:11.5 }, lblG);
+      var lblTx = el("text", { class:"lblTxt", x:0, y:16 }, lblG);
+      stopLabelNodes[i] = { bg:lblBg, txt:lblTx };
+      setStopLabel(i);
+
+      g.dataset.i = String(i);
+      stopNodes.push(g);
+    }
+  }
+
+  var heroG = null;
+  function buildHero(){
+    var g = el("g", { id:"hero", class:"hero" }, heroLayer);
+    g.innerHTML =
+      '<g class="heroInner">' +
+        '<ellipse cx="0" cy="2" rx="32" ry="9" fill="url(#gShadow)"/>' +
+        '<g class="trainer">' +
+          '<rect x="-14" y="-36" width="12" height="36" rx="6" fill="#2c4a63"/>' +
+          '<rect x="2" y="-36" width="12" height="36" rx="6" fill="#37607c"/>' +
+          '<rect x="-18" y="-9" width="18" height="9" rx="4.5" fill="#1d3547"/>' +
+          '<rect x="-1" y="-9" width="19" height="9" rx="4.5" fill="#24405a"/>' +
+          '<rect x="-31" y="-80" width="15" height="36" rx="7" fill="#f59a3c"/>' +
+          '<rect x="-31" y="-70" width="15" height="6" rx="3" fill="#d9822b"/>' +
+          '<rect x="-20" y="-80" width="40" height="50" rx="17" fill="#3f86c9"/>' +
+          '<rect x="-14" y="-75" width="27" height="15" rx="7.5" fill="#74b8ee"/>' +
+          '<rect x="-19" y="-42" width="38" height="7" rx="3.5" fill="#2e6da8" opacity=".55"/>' +
+          '<rect x="15" y="-72" width="11" height="26" rx="5.5" fill="#3579b8"/>' +
+          '<circle cx="20.5" cy="-46" r="5.6" fill="#ffd7ae"/>' +
+          '<circle cx="2" cy="-92" r="16" fill="#ffd7ae"/>' +
+          '<circle cx="18" cy="-90" r="3.6" fill="#ffd7ae"/>' +
+          '<path d="M-14.5,-94 a16.5,15.5 0 0 1 33,0 z" fill="#ff5b4a"/>' +
+          '<rect x="11" y="-97" width="21" height="6.5" rx="3.2" fill="#ff5b4a"/>' +
+          '<circle cx="2" cy="-108" r="2.4" fill="#ff8d7a"/>' +
+          '<path d="M-15,-92 q-3,6 1,9" fill="none" stroke="#7a5a3a" stroke-width="2" stroke-linecap="round"/>' +
+          '<circle cx="7" cy="-91" r="2.5" fill="#2b2b2b"/><circle cx="-3" cy="-91" r="2.5" fill="#2b2b2b"/>' +
+          '<circle cx="7.8" cy="-91.8" r="0.9" fill="#fff"/><circle cx="-2.2" cy="-91.8" r="0.9" fill="#fff"/>' +
+          '<path d="M1,-85 q3.4,3 6.6,0" fill="none" stroke="#c98a5e" stroke-width="1.7" stroke-linecap="round"/>' +
+          '<circle cx="-7" cy="-87" r="3" fill="#ff9a8a" opacity=".45"/>' +
+        '</g>' +
+        '<g class="pika pikaHop" transform="translate(30,2)">' +
+          '<ellipse cx="0" cy="1" rx="15" ry="4.6" fill="url(#gShadow)"/>' +
+          '<path d="M11,-20 L26,-56 L20,-28 L33,-20 L12,-3 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<ellipse cx="-1" cy="-20" rx="14" ry="17.5" fill="#ffd93b"/>' +
+          '<ellipse cx="-2" cy="-15" rx="9.6" ry="11" fill="#ffe98a"/>' +
+          '<path d="M-11,-34 L-18,-58 L-3,-40 Z" fill="#ffd93b"/>' +
+          '<path d="M-13,-46 L-17,-58 L-9,-44 Z" fill="#3a3324"/>' +
+          '<path d="M6,-35 L11,-59 L-2,-41 Z" fill="#ffd93b"/>' +
+          '<path d="M8,-47 L10,-58 L4,-45 Z" fill="#3a3324"/>' +
+          '<circle cx="-6.6" cy="-24" r="2.8" fill="#2b2b2b"/><circle cx="-5.7" cy="-25" r="1" fill="#fff"/>' +
+          '<circle cx="2.6" cy="-24" r="2.8" fill="#2b2b2b"/><circle cx="3.5" cy="-25" r="1" fill="#fff"/>' +
+          '<circle cx="-10" cy="-18" r="3.6" fill="#ff6b6b" opacity=".9"/>' +
+          '<circle cx="6" cy="-18" r="3.6" fill="#ff6b6b" opacity=".9"/>' +
+          '<path d="M-2.6,-16 q2.8,2.8 5.2,0" fill="none" stroke="#9a7715" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<rect x="-11" y="-10" width="7" height="9" rx="3.2" fill="#f2c225"/>' +
+          '<rect x="3" y="-10" width="7" height="9" rx="3.2" fill="#f2c225"/>' +
+        '</g>' +
+      '</g>';
+    return g;
+  }
+
+  function buildClouds(){
+    var specs = [
+      { x:120, y:96, s:1.0, dur:110, delay:-30, o:.8 },
+      { x:560, y:58, s:0.72, dur:135, delay:-80, o:.62 },
+      { x:380, y:150, s:0.58, dur:90, delay:-15, o:.5 },
+      { x:760, y:110, s:0.86, dur:150, delay:-110, o:.55 }
+    ];
+    specs.forEach(function(c){
+      var outer = el("g", { transform:"translate(" + c.x + "," + c.y + ") scale(" + c.s + ")", opacity:c.o, filter:"url(#cloudBlur)" }, cloudLayer);
+      var inner = el("g", { class:"cloudDrift" }, outer);
+      inner.style.animationDuration = c.dur + "s";
+      inner.style.animationDelay = c.delay + "s";
+      el("ellipse", { cx:0, cy:0, rx:62, ry:24, fill:"#fff" }, inner);
+      el("ellipse", { cx:-36, cy:6, rx:34, ry:17, fill:"#fff" }, inner);
+      el("ellipse", { cx:34, cy:5, rx:30, ry:16, fill:"#fff" }, inner);
+      el("ellipse", { cx:2, cy:-14, rx:32, ry:18, fill:"#fff" }, inner);
+    });
+    var sh = el("g", { opacity:.1 }, cloudLayer);
+    for(var i=0;i<3;i++){
+      el("ellipse", { cx: 180 + i*330, cy: 300 + i*40, rx: 120, ry: 34, fill:"#2f6b2c", filter:"url(#softBlur)" }, sh);
+    }
+  }
+
+  function buildSparkles(){
+    var colors = ["#ffffff", "#fff6b0", "#e6fbff"];
+    for(var i=0;i<30;i++){
+      var x = -420 + rnd()*1900, y = -240 + rnd()*1300;
+      var s = 0.5 + rnd()*1.1;
+      var col = colors[Math.floor(rnd()*colors.length)];
+      var g = el("g", { transform:"translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + s.toFixed(2) + ")" }, skyLayer);
+      var p = el("path", { class:"star", d:"M0,-7 L1.9,-1.9 L7,0 L1.9,1.9 L0,7 L-1.9,1.9 L-7,0 L-1.9,-1.9 Z", fill:col }, g);
+      p.style.animationDelay = (-rnd()*3).toFixed(2) + "s";
+      p.style.animationDuration = (2.2 + rnd()*2.4).toFixed(2) + "s";
+    }
+    for(var j=0;j<14;j++){
+      var px = -300 + rnd()*1700, py = 60 + rnd()*900;
+      var c = el("circle", { class:"pollen", cx:px, cy:py, r:1.6 + rnd()*1.4, fill:"#fffbe0", opacity:0 }, skyLayer);
+      c.style.animationDuration = (7 + rnd()*7).toFixed(1) + "s";
+      c.style.animationDelay = (-rnd()*10).toFixed(1) + "s";
+    }
+  }
+
+  /* ================= 야생 포켓몬 ================= */
+  function wildShadow(g, rx, ry){ el("ellipse", { cx:0, cy:1, rx:rx || 17, ry:ry || 5, fill:"url(#gShadow)" }, g); }
+  function wildRoot(g, cls, d){
+    var w = el("g", { class: cls }, g);
+    if(d) w.style.animationDelay = (-d).toFixed(2) + "s";
+    return w;
+  }
+
+  var PAINTERS = {
+    squirtle: function(g, d){
+      wildShadow(g, 20, 6);
+      var r = wildRoot(g, "pb-bob", d);
+      el("path", { d:"M-13,-13 q-10,-1 -10,7 q0,7 7,6 q4,-1 3,-5", fill:"none", stroke:"#8fd2e6", "stroke-width":5, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:-7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
+      el("ellipse", { cx:7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
+      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"#c98a52" }, r);
+      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"none", stroke:"#a4682f", "stroke-width":2.2 }, r);
+      el("path", { d:"M-9.5,-27 L0,-23 L9.5,-27 M-12.5,-19 L0,-15 L12.5,-19 M-9,-11.5 L0,-15 L9,-11.5", fill:"none", stroke:"#a4682f", "stroke-width":1.7, "stroke-linejoin":"round" }, r);
+      el("ellipse", { cx:0, cy:-14.5, rx:8.6, ry:6, fill:"#f2e4bb", opacity:".92" }, r);
+      el("ellipse", { cx:-14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(20 -14.2 -22)" }, r);
+      el("ellipse", { cx:14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(-20 14.2 -22)" }, r);
+      el("circle", { cx:0, cy:-38, r:14.5, fill:"#a9e2f4" }, r);
+      el("ellipse", { cx:0, cy:-31, rx:9, ry:6.5, fill:"#eaf9fe" }, r);
+      el("circle", { cx:-5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
+      el("circle", { cx:5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
+      el("circle", { cx:-4.3, cy:-41.4, r:1.3, fill:"#fff" }, r);
+      el("circle", { cx:6.5, cy:-41.4, r:1.3, fill:"#fff" }, r);
+      el("path", { d:"M-3.4,-33.4 q3.4,3 6.8,0", fill:"none", stroke:"#4f8fa3", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+    },
+    gyarados: function(g, d){
+      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-2, rx:30, ry:10, fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".5" }, g);
+      rp.style.animationDelay = (-d*0.6).toFixed(2) + "s";
+      var r = wildRoot(g, "pb-sway", d);
+      el("path", { d:"M-4,1 q-16,2 -22,-9 q13,-3 22,3 z", fill:"#ffd24d", stroke:"#e6a91a", "stroke-width":1.2, "stroke-linejoin":"round" }, r);
+      el("path", { d:"M2,2 C-18,-6 -26,-24 -12,-36 C2,-48 10,-60 4,-72", fill:"none", stroke:"#3f8bdc", "stroke-width":19, "stroke-linecap":"round" }, r);
+      el("path", { d:"M7,1 C-11,-8 -19,-24 -6,-36 C8,-48 14,-60 8,-71", fill:"none", stroke:"#ffe6a8", "stroke-width":6.5, "stroke-linecap":"round", opacity:".95" }, r);
+      el("path", { d:"M-14,-19 l-11,-4 l8,10 z", fill:"#ffd24d" }, r);
+      el("path", { d:"M-8,-32 l-12,-2 l9,9 z", fill:"#ffd24d" }, r);
+      el("path", { d:"M-1,-45 l-12,1 l10,7 z", fill:"#ffd24d" }, r);
+      var h = el("g", { transform:"translate(3,-77) scale(1.12)" }, r);
+      el("path", { d:"M-11,0 q-14,-7 -18,2 q10,6 18,2 z", fill:"#ff6b57", "stroke-linejoin":"round" }, h);
+      el("ellipse", { cx:-2, cy:0, rx:12.5, ry:12, fill:"#3f8bdc" }, h);
+      el("path", { d:"M-9,-9 l-3,-11 l4.4,3.2 l1.2,-9.4 l4,8.4 l4.2,-5.6 l1.4,12 z", fill:"#ffd24d", "stroke-linejoin":"round" }, h);
+      el("path", { d:"M-10,-9 q-5,-8 -12,-9 q5,6 5,10 z", fill:"#ffc20f", "stroke-linejoin":"round" }, h);
+      el("path", { d:"M-7,1 q13,-1 19,3 q-2,7 -11,7 q-10,0 -9,-10 z", fill:"#3578c9" }, h);
+      el("path", { d:"M-6,-9 q15,-5 23,1 q1,3 -3,4 q-10,1 -21,-1 z", fill:"#3f8bdc" }, h);
+      el("path", { d:"M-4,-4 q17,-1 20,3 q-2,7 -10,7 q-11,0 -11,-10 z", fill:"#8f2534" }, h);
+      el("path", { d:"M1,-4 l2.6,5 l2.6,-5 z M9,-3.4 l2.6,5 l2.6,-5 z", fill:"#fffbe8" }, h);
+      el("path", { d:"M4,4.4 l2,-4.4 l2.6,4.4 z", fill:"#fffbe8" }, h);
+      el("circle", { cx:-1.5, cy:-6.5, r:3.6, fill:"#fffbe8" }, h);
+      el("circle", { cx:-0.6, cy:-6.5, r:2.1, fill:"#e0472e" }, h);
+      el("circle", { cx:0, cy:-7.4, r:.8, fill:"#fff" }, h);
+      el("path", { d:"M-6.5,-10.5 q5,-2 8,1.6", fill:"none", stroke:"#2f6fbd", "stroke-width":2.3, "stroke-linecap":"round" }, h);
+      el("path", { d:"M14,4 q10,4 12,12", fill:"none", stroke:"#ffd24d", "stroke-width":2.8, "stroke-linecap":"round" }, h);
+      el("path", { d:"M10,6.4 q7,6 7,14", fill:"none", stroke:"#ffe066", "stroke-width":2.4, "stroke-linecap":"round" }, h);
+    },
+    magikarp: function(g, d){
+      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-4, rx:24, ry:8, fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".55" }, g);
+      rp.style.animationDelay = (-d*0.7).toFixed(2) + "s";
+      var r = wildRoot(g, "pb-float", d);
+      el("path", { d:"M-13,-11 q-11,-9 -15,1 q5,5 15,2 z", fill:"#f2913f" }, r);
+      el("ellipse", { cx:2, cy:-11, rx:17, ry:11, fill:"#f59a45" }, r);
+      el("ellipse", { cx:3, cy:-6, rx:12, ry:5, fill:"#ffd79a" }, r);
+      el("path", { d:"M-3,-20 q3,-8 6,0 q3,-8 6,0 z", fill:"#f7b25f" }, r);
+      el("path", { d:"M-5,-7 q-5,4 1,6 q4,-1 2,-5 z", fill:"#f7b25f" }, r);
+      el("ellipse", { cx:17.5, cy:-11, rx:3.4, ry:3.8, fill:"#ffb56a" }, r);
+      el("ellipse", { cx:18, cy:-7.4, rx:3, ry:3.2, fill:"#ffc287" }, r);
+      el("circle", { cx:10, cy:-14, r:4.2, fill:"#fdf6d8" }, r);
+      el("circle", { cx:10.6, cy:-14, r:2.3, fill:"#2b3a40" }, r);
+      el("circle", { cx:11.3, cy:-14.9, r:.8, fill:"#fff" }, r);
+      el("path", { d:"M18,-14 q7,-2 9,3 M18,-9 q7,2 8,6", fill:"none", stroke:"#e0782c", "stroke-width":1.5, "stroke-linecap":"round" }, r);
+    },
+    bulbasaur: function(g, d){
+      wildShadow(g, 19, 5.6);
+      var r = wildRoot(g, "pb-sway", d);
+      el("circle", { cx:-1, cy:-44, r:12, fill:"#6cbf4a" }, r);
+      el("path", { d:"M-1,-56 q-3,8 0,12 M-11,-40 q7,-3 10,1 M9,-40 q-6,-3 -9,1", fill:"none", stroke:"#4e9f34", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:0, cy:-17, rx:16, ry:14, fill:"#7fd0b4" }, r);
+      el("ellipse", { cx:-8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
+      el("ellipse", { cx:8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
+      el("circle", { cx:-10.5, cy:-12, r:2, fill:"#5fb79c", opacity:".8" }, r);
+      el("circle", { cx:10.5, cy:-14, r:1.7, fill:"#5fb79c", opacity:".8" }, r);
+      el("circle", { cx:0, cy:-35, r:13.5, fill:"#8ad8bd" }, r);
+      el("path", { d:"M-11.5,-42 l-2.5,-7 l6.5,3 z", fill:"#8ad8bd" }, r);
+      el("path", { d:"M11.5,-42 l2.5,-7 l-6.5,3 z", fill:"#8ad8bd" }, r);
+      el("ellipse", { cx:-5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
+      el("ellipse", { cx:5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
+      el("ellipse", { cx:-5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
+      el("ellipse", { cx:5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
+      el("circle", { cx:-5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:-4.5, cy:-37.1, r:.5, fill:"#fff" }, r);
+      el("circle", { cx:6.3, cy:-37.1, r:.5, fill:"#fff" }, r);
+      el("path", { d:"M-3.6,-30.6 q3.6,3 7.2,0", fill:"none", stroke:"#4f9b80", "stroke-width":1.7, "stroke-linecap":"round" }, r);
+    },
+    eevee: function(g, d){
+      wildShadow(g, 19, 5.6);
+      var r = wildRoot(g, "pb-bob", d);
+      el("ellipse", { cx:15, cy:-16, rx:9, ry:10, fill:"#a9754a", transform:"rotate(24 15 -16)" }, r);
+      el("ellipse", { cx:20, cy:-23, rx:7.5, ry:8, fill:"#f6e3bf", transform:"rotate(24 20 -23)" }, r);
+      el("ellipse", { cx:-7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
+      el("ellipse", { cx:7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
+      el("ellipse", { cx:0, cy:-16, rx:14, ry:12.5, fill:"#b8834f" }, r);
+      el("ellipse", { cx:0, cy:-27, rx:11, ry:6.2, fill:"#f6e3bf" }, r);
+      el("circle", { cx:0, cy:-34, r:12.6, fill:"#b8834f" }, r);
+      el("path", { d:"M-10,-41 L-15,-58 L-3,-46 Z", fill:"#b8834f" }, r);
+      el("path", { d:"M10,-41 L15,-58 L3,-46 Z", fill:"#b8834f" }, r);
+      el("path", { d:"M-9.4,-43 L-12.6,-53 L-5,-46 Z", fill:"#e8b48c" }, r);
+      el("path", { d:"M9.4,-43 L12.6,-53 L5,-46 Z", fill:"#e8b48c" }, r);
+      el("circle", { cx:-4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
+      el("circle", { cx:4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
+      el("circle", { cx:-3.8, cy:-36, r:1.1, fill:"#fff" }, r);
+      el("circle", { cx:5.4, cy:-36, r:1.1, fill:"#fff" }, r);
+      el("path", { d:"M-1.4,-30.4 h2.8 l-1.4,1.6 z", fill:"#5b4330" }, r);
+      el("path", { d:"M0,-28.8 q-1.6,2 -3.2,.6 M0,-28.8 q1.6,2 3.2,.6", fill:"none", stroke:"#5b4330", "stroke-width":1.2, "stroke-linecap":"round" }, r);
+      el("circle", { cx:-8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
+      el("circle", { cx:8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
+    },
+    charmander: function(g, d){
+      wildShadow(g, 17, 5.2);
+      var r = wildRoot(g, "pb-bob", d);
+      el("path", { d:"M-10,-12 q-12,1 -14,-8", fill:"none", stroke:"#f5913f", "stroke-width":6, "stroke-linecap":"round" }, r);
+      var fl = el("g", { class:"pb-flame" }, r);
+      fl.style.animationDelay = (-d*0.4).toFixed(2) + "s";
+      el("path", { d:"M-24,-19 q-5,-9 1,-15 q1,6 4,7 q-2,-7 2,-11 q4,6 1,12 q4,-2 5,-5 q2,9 -5,13 z", fill:"#ff9a2e" }, fl);
+      el("path", { d:"M-23,-20 q-3,-6 1,-10 q1,4 3,5 q-1,-5 2,-7 q2,5 0,8 q3,-1 3,-3 q1,5 -4,8 z", fill:"#ffe066" }, fl);
+      el("ellipse", { cx:-6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
+      el("ellipse", { cx:6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
+      el("ellipse", { cx:0, cy:-15, rx:13, ry:12, fill:"#f5913f" }, r);
+      el("ellipse", { cx:0, cy:-12.5, rx:8.6, ry:8, fill:"#ffe0a6" }, r);
+      el("ellipse", { cx:-12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(24 -12.5 -17)" }, r);
+      el("ellipse", { cx:12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(-24 12.5 -17)" }, r);
+      el("circle", { cx:0, cy:-32, r:13, fill:"#f5913f" }, r);
+      el("circle", { cx:-4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
+      el("circle", { cx:4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
+      el("circle", { cx:-4, cy:-35, r:1.2, fill:"#fff" }, r);
+      el("circle", { cx:5.6, cy:-35, r:1.2, fill:"#fff" }, r);
+      el("path", { d:"M-4,-28.6 q4,3.2 8,0", fill:"none", stroke:"#b45f24", "stroke-width":1.7, "stroke-linecap":"round" }, r);
+    },
+    jigglypuff: function(g, d){
+      wildShadow(g, 18, 5.4);
+      var r = wildRoot(g, "pb-bob", d);
+      el("ellipse", { cx:-9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
+      el("ellipse", { cx:9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
+      el("path", { d:"M-13,-33 L-19,-45 L-8,-37 Z", fill:"#ffb6cf" }, r);
+      el("path", { d:"M13,-33 L19,-45 L8,-37 Z", fill:"#ffb6cf" }, r);
+      el("circle", { cx:0, cy:-21, r:17.5, fill:"#ffb6cf" }, r);
+      el("path", { d:"M-1,-38.5 q5,-4 7,0 q1.6,3 -2,3", fill:"none", stroke:"#f48fb6", "stroke-width":2.2, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:-16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(28 -16 -18)" }, r);
+      el("ellipse", { cx:16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(-28 16 -18)" }, r);
+      el("ellipse", { cx:-5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
+      el("ellipse", { cx:5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
+      el("circle", { cx:-4.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
+      el("circle", { cx:6.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
+      el("path", { d:"M-2.6,-17.4 q2.6,2.6 5.2,0", fill:"none", stroke:"#d4597f", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("circle", { cx:-11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
+      el("circle", { cx:11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
+    },
+    snorlax: function(g, d){
+      wildShadow(g, 33, 8.5);
+      var r = wildRoot(g, "pb-bob", d);
+      r.style.animationDuration = "5.4s";
+      el("ellipse", { cx:-14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
+      el("ellipse", { cx:14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
+      el("ellipse", { cx:-14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:0, cy:-24, rx:27, ry:21, fill:"#4e7f8d" }, r);
+      el("ellipse", { cx:0, cy:-19, rx:18.5, ry:14.5, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:-25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(-14 -25 -26)" }, r);
+      el("ellipse", { cx:25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(14 25 -26)" }, r);
+      el("path", { d:"M-9,-55 l-2.5,-6.5 l5.5,1.5 z", fill:"#4e7f8d" }, r);
+      el("path", { d:"M9,-55 l2.5,-6.5 l-5.5,1.5 z", fill:"#4e7f8d" }, r);
+      el("circle", { cx:0, cy:-47, r:13, fill:"#4e7f8d" }, r);
+      el("ellipse", { cx:0, cy:-42, rx:8, ry:5.2, fill:"#efe6c8" }, r);
+      el("path", { d:"M-7.6,-48.5 q2.4,-2.2 4.8,0 M2.8,-48.5 q2.4,-2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.9, "stroke-linecap":"round" }, r);
+      el("path", { d:"M-2.4,-40.4 q2.4,2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.5, "stroke-linecap":"round" }, r);
+      var z = el("g", { class:"pb-zzz" }, r);
+      z.style.animationDelay = (-d*0.6).toFixed(2) + "s";
+      svgText(z, { x:15, y:-60, "font-size":"12.5", "font-weight":"900", fill:"#8fb6c2", "font-family":"inherit" }, "Z");
+    },
+    pidgey: function(g, d){
+      var r = wildRoot(g, "pb-fly", d);
+      var wl = el("g", { class:"pb-flapL" }, r);
+      el("path", { d:"M-8,-10 q-14,-6 -18,4 q10,6 18,0 z", fill:"#cf9a5c" }, wl);
+      var wr = el("g", { class:"pb-flapR" }, r);
+      el("path", { d:"M8,-10 q14,-6 18,4 q-10,6 -18,0 z", fill:"#cf9a5c" }, wr);
+      el("path", { d:"M-8,-6 l-12,5 l3,-8 z", fill:"#a87a44" }, r);
+      el("ellipse", { cx:0, cy:-9, rx:11, ry:9, fill:"#c9a06a" }, r);
+      el("ellipse", { cx:1, cy:-6, rx:7.4, ry:5, fill:"#f6e6c4" }, r);
+      el("circle", { cx:2, cy:-19, r:7.6, fill:"#c9a06a" }, r);
+      el("path", { d:"M0,-26 q-2,-6 3,-7 q6,-1 4,5 z", fill:"#a87a44" }, r);
+      el("path", { d:"M9,-18 l6,1.4 l-6,2.6 z", fill:"#f0b352" }, r);
+      el("circle", { cx:4.6, cy:-20, r:2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:5.2, cy:-20.7, r:.7, fill:"#fff" }, r);
+      el("path", { d:"M-2,-1 l-2,3 M2,-1 l2,3", stroke:"#e0a83f", "stroke-width":1.8, fill:"none", "stroke-linecap":"round" }, r);
+    },
+    butterfree: function(g, d){
+      var r = wildRoot(g, "pb-float", d);
+      var wl = el("g", { class:"pb-flapL" }, r);
+      el("ellipse", { cx:-13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(-18 -13 -24)" }, wl);
+      el("ellipse", { cx:-10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(14 -10 -8)" }, wl);
+      el("circle", { cx:-15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wl);
+      var wr = el("g", { class:"pb-flapR" }, r);
+      el("ellipse", { cx:13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(18 13 -24)" }, wr);
+      el("ellipse", { cx:10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(-14 10 -8)" }, wr);
+      el("circle", { cx:15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wr);
+      el("ellipse", { cx:0, cy:-14, rx:5.4, ry:13, fill:"#8c6fc4" }, r);
+      el("ellipse", { cx:0, cy:-16, rx:3, ry:10, fill:"#b9a5e2", opacity:".65" }, r);
+      el("circle", { cx:0, cy:-30, r:6.4, fill:"#8c6fc4" }, r);
+      el("circle", { cx:-2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
+      el("circle", { cx:2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
+      el("path", { d:"M-2,-36 q-4,-6 -6,-5 M2,-36 q4,-6 6,-5", fill:"none", stroke:"#7a5fb0", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("path", { d:"M-3,-5 l-4,4 M0,-5 v5 M3,-5 l4,4", stroke:"#8c6fc4", "stroke-width":2, fill:"none", "stroke-linecap":"round" }, r);
+    }
+  };
+
+  function buildWild(){
+    var list = LAYOUT.wild || [];
+    for(var i=0;i<list.length;i++){
+      var w = list[i];
+      var g = el("g", { class:"wild", "data-name":w.t, "data-x":w.x, "data-y":w.y,
+        transform:"translate(" + w.x + "," + w.y + ") scale(" + (w.s || 1) + ")" }, wildLayer);
+      if(PAINTERS[w.t]) PAINTERS[w.t](g, i * 0.55);
+    }
+  }
+
+  /* ================= 지도 맞춤 ================= */
+  function fitMap(){
+    if(!LAYOUT) return;
+    var r = mapWrap.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    var a = r.width / r.height;
+    var W = LAYOUT.W, H = LAYOUT.H;
+    var w = W, h = H;
+    if(a > W / H){ w = H * a; } else { h = W / a; }
+    svg.setAttribute("viewBox", (W - w)/2 + " " + (H - h)/2 + " " + w + " " + h);
+  }
+
+  function clearLayer(g){ while(g.firstChild) g.removeChild(g.firstChild); }
+
+  function buildMap(layout){
+    clearLayer(routeLayer); clearLayer(stopLayer); clearLayer(scenery);
+    clearLayer(patches); clearLayer(pondLayer); clearLayer(heroLayer); clearLayer(wildLayer);
+    segPaths = []; goldPaths = []; stopNodes = []; stopLabelNodes = [];
+    LAYOUT = layout;
+    seed = layout.key === "wide" ? 20261205 : 77120531;
+    buildRoute();
+    buildScenery();
+    buildWild();
+    buildStops();
+    heroG = buildHero();
+    fitMap();
+    setHero();
+    updateRouteVisual();
+  }
+
+  /* ================= 진행 애니메이션 ================= */
+  function heroPoint(p){
+    if(p <= 0) return { x:LAYOUT.start.x, y:LAYOUT.start.y };
+    if(p > TOTAL) p = TOTAL;
+    var i = Math.min(TOTAL-1, Math.floor(p));
+    var f = p - i;
+    var path = segPaths[i];
+    if(!path) return LAYOUT.door || LAYOUT.stops[TOTAL-1];
+    var len = path.getTotalLength();
+    return path.getPointAtLength(len * Math.max(0, Math.min(1, f)));
+  }
+
+  function setHero(){
+    if(!heroG) return;
+    var pt = heroPoint(curProgress);
+    heroG.setAttribute("transform", "translate(" + (pt.x - 24).toFixed(1) + "," + (pt.y + 9).toFixed(1) + ") scale(" + LAYOUT.heroScale + ")");
+    var back = Math.max(0, curProgress - 0.2);
+    var pt2 = heroPoint(back);
+    var pika = heroG.querySelector(".pika");
+    if(pika){
+      var dx = pt.x - pt2.x, dy = pt.y - pt2.y;
+      var ox = 30 + Math.max(-8, Math.min(8, dx * 0.5));
+      var oy = 2 + Math.max(-6, Math.min(6, dy * 0.35));
+      pika.setAttribute("transform", "translate(" + ox.toFixed(1) + "," + oy.toFixed(1) + ")");
+    }
+  }
+
+  function updateRouteVisual(){
+    for(var i=0;i<goldPaths.length;i++){
+      var f = Math.max(0, Math.min(1, curProgress - i));
+      goldPaths[i].setAttribute("stroke-dashoffset", (1 - f).toFixed(4));
+      goldPaths[i].setAttribute("opacity", f > 0.004 ? 1 : 0);
+    }
+    for(var s=0;s<stopNodes.length;s++){
+      var node = stopNodes[s];
+      var done = !!state.done[s];
+      node.classList.toggle("done", done);
+      node.classList.toggle("open", !done);
+    }
+  }
+
+  function applyProgressInstant(){
+    targetProgress = countDone();
+    curProgress = targetProgress;
+    lastPassed = Math.floor(targetProgress + 0.999);
+    setHero();
+    updateRouteVisual();
+  }
+
+  function animateProgress(){
+    if(rafId) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(step);
+  }
+  function step(ts){
+    if(!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    var diff = targetProgress - curProgress;
+    if(Math.abs(diff) < 0.0015){
+      curProgress = targetProgress;
+      setHero(); updateRouteVisual();
+      rafId = null;
+      onProgressSettled();
+      return;
+    }
+    curProgress += diff * (1 - Math.exp(-dt * 5.4));
+    setHero();
+    updateRouteVisual();
+    rafId = requestAnimationFrame(step);
+  }
+  function onProgressSettled(){
+    if(countDone() === TOTAL && !state.celebrated && !celebrating){
+      state.celebrated = true;
+      saveState();
+      openCelebration();
+    }
+  }
+
+  function sparkleAt(pt, delay){
+    if(!pt) return;
+    var g = el("g", { transform:"translate(" + pt.x + "," + (pt.y - 58) + ")" }, fxLayer);
+    for(var i=0;i<12;i++){
+      var a = (Math.PI*2/12)*i + Math.random()*0.4;
+      var r = 16 + Math.random()*22;
+      var c = el("circle", { cx:0, cy:0, r: 1.8 + Math.random()*2.2,
+        fill: i%3===0 ? "#fff6b0" : (i%3===1 ? "#ffffff" : "#ffd93b") }, g);
+      c.style.transition = "transform .75s cubic-bezier(.15,.9,.3,1), opacity .75s ease";
+      c.style.transformOrigin = "0 0";
+      c.style.opacity = "1";
+      (function(node, xx, yy, d){
+        setTimeout(function(){
+          node.style.transform = "translate(" + xx + "px," + yy + "px) scale(.2)";
+          node.style.opacity = "0";
+        }, d);
+      })(c, Math.cos(a)*r, Math.sin(a)*r, delay + i*18);
+    }
+    setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); }, 1300);
+  }
+
+  /* ================= 포켓볼 비행 ================= */
+  function svgPointToScreen(pt){
+    try{
+      var p = svg.createSVGPoint();
+      p.x = pt.x; p.y = pt.y;
+      var m = svg.getScreenCTM();
+      if(!m) return null;
+      var s = p.matrixTransform(m);
+      return { x:s.x, y:s.y };
+    }catch(e){ return null; }
+  }
+  function flyBall(fromEl, stop, done){
+    if(!fromEl || !fromEl.animate) { if(done) setTimeout(function(){ sparkleAt(stop, 0); }, 260); return; }
+    var target = svgPointToScreen({ x:stop.x, y:stop.y - 66 });
+    if(!target){ if(done) sparkleAt(stop, 260); return; }
+    var r = fromEl.getBoundingClientRect();
+    var bx = r.left + r.width*0.72, by = r.top + r.height/2;
+    var ball = document.createElement("div");
+    ball.className = "flyball";
+    ball.style.left = (bx - 10) + "px";
+    ball.style.top = (by - 10) + "px";
+    document.body.appendChild(ball);
+    var dx = target.x - bx, dy = target.y - by;
+    var anim = ball.animate([
+      { transform:"translate(0px,0px) scale(.7)", opacity:.4, offset:0 },
+      { transform:"translate(" + (dx*0.5) + "px," + (dy*0.5 - 70) + "px) scale(1.15)", opacity:1, offset:.55 },
+      { transform:"translate(" + dx + "px," + dy + "px) scale(.55)", opacity:.95, offset:1 }
+    ], { duration: 460, easing: "cubic-bezier(.3,.1,.6,1)" });
+    anim.onfinish = function(){
+      if(ball.parentNode) ball.parentNode.removeChild(ball);
+      if(done) sparkleAt(stop, 0);
+      tone(1046, 0, 0.14, "sine", 0.05);
+    };
+    anim.oncancel = function(){ if(ball.parentNode) ball.parentNode.removeChild(ball); };
+  }
+
+  /* ================= UI 렌더 ================= */
+  function renderChrome(popIndex){
+    var n = countDone();
+    pnumEl.textContent = String(n);
+    barEl.style.width = Math.round(n / TOTAL * 100) + "%";
+    var balls = ballsEl.children;
+    for(var i=0;i<balls.length;i++){
+      var on = !!state.done[i];
+      var had = balls[i].classList.contains("on");
+      balls[i].classList.toggle("on", on);
+      if(on && !had && popIndex === i){
+        balls[i].classList.add("pop");
+        (function(b){ setTimeout(function(){ b.classList.remove("pop"); }, 520); })(balls[i]);
+      }
+    }
+    var cards = questsEl.children;
+    for(var j=0;j<cards.length;j++){
+      cards[j].classList.toggle("done", !!state.done[j]);
+      cards[j].setAttribute("aria-pressed", state.done[j] ? "true" : "false");
+    }
+    document.getElementById("ptotal").textContent = String(TOTAL);
+
+    if(n >= TOTAL){
+      hudEl.classList.add("done");
+      hudNum.textContent = "★";
+      hudLbl.textContent = "여정";
+      hudVal.textContent = "체육관 도착! 최고! 이제 포켓몬고하러 출발!";
+    } else {
+      hudEl.classList.remove("done");
+      hudNum.innerHTML = BALL_MARK;
+      hudLbl.textContent = "남은 여정";
+      hudVal.textContent = (TOTAL - n) + "개 · 아무거나 먼저 도전!";
+    }
+  }
+
+  function toggleQuest(i){
+    if(i < 0 || i >= TOTAL) return;
+    var wasDone = state.done[i];
+    state.done[i] = !state.done[i];
+    if(!state.done[i]) state.celebrated = false;
+    saveState();
+    renderChrome(i);
+    targetProgress = countDone();
+
+    var card = questsEl.children[i];
+    card.classList.remove("pop");
+    void card.offsetWidth;
+    card.classList.add("pop");
+    card.classList.add("flash");
+    setTimeout(function(){ card.classList.remove("flash"); }, 760);
+
+    if(state.done[i]){
+      sfxCheck();
+      flyBall(card, LAYOUT.stops[i], true);
+      bumpHud();
+    } else {
+      sfxUncheck();
+    }
+    animateProgress();
+  }
+
+  function bumpHud(){
+    hudEl.style.transition = "transform .18s ease";
+    hudEl.style.transform = "scale(1.06)";
+    setTimeout(function(){ hudEl.style.transform = "scale(1)"; }, 190);
+  }
+
+  /* ================= 축하 ================= */
+  var celebrateEl = document.getElementById("celebrate");
+  var confettiCanvas = document.getElementById("confetti");
+  var confettiRaf = null, confettiParts = [], confettiStart = 0;
+
+  function openCelebration(){
+    celebrating = true;
+    document.getElementById("cDate").textContent = prettyDate() + " · 경환 트레이너의 기록";
+    celebrateEl.classList.add("show");
+    celebrateEl.setAttribute("aria-hidden", "false");
+    sfxWin();
+    confettiBurst(0);
+    setTimeout(function(){ confettiBurst(1); }, 550);
+    setTimeout(function(){ confettiBurst(2); }, 1150);
+    var ok = document.getElementById("btnCelebrateOk");
+    setTimeout(function(){ try{ ok.focus({ preventScroll:true }); }catch(e){ ok.focus(); } }, 120);
+  }
+  function closeCelebration(){
+    celebrateEl.classList.remove("show");
+    celebrateEl.setAttribute("aria-hidden", "true");
+    celebrating = false;
+  }
+
+  function confettiBurst(kind){
+    var c = confettiCanvas;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = window.innerWidth, H = window.innerHeight;
+    if(c.width !== Math.round(W*dpr) || c.height !== Math.round(H*dpr)){
+      c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
+    }
+    var ctx = c.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    var colors = ["#ff5b4a","#ffd93b","#4fc3f7","#7bdc62","#ff8ac4","#ffffff","#b388ff","#ff9f43"];
+    var cx = W*0.5, cy = H*0.44;
+    var count = kind === 0 ? 150 : 70;
+    for(var i=0;i<count;i++){
+      var ang = -Math.PI/2 + (Math.random()-0.5) * (kind===0 ? Math.PI*1.9 : Math.PI*1.4);
+      var sp = (kind===0 ? 7 : 5) + Math.random()*8;
+      confettiParts.push({
+        x: cx + (Math.random()-0.5)*W*0.25,
+        y: cy + (Math.random()-0.5)*40,
+        vx: Math.cos(ang)*sp + (Math.random()-0.5)*3,
+        vy: Math.sin(ang)*sp,
+        g: 0.26 + Math.random()*0.12,
+        w: 5 + Math.random()*7,
+        h: 8 + Math.random()*8,
+        rot: Math.random()*Math.PI*2,
+        vr: (Math.random()-0.5)*0.34,
+        color: colors[(Math.random()*colors.length)|0],
+        shape: Math.random() > 0.72 ? 1 : 0
+      });
+    }
+    if(confettiParts.length > 560) confettiParts = confettiParts.slice(-560);
+    if(!confettiRaf) confettiRaf = requestAnimationFrame(confettiFrame);
+  }
+  function confettiFrame(ts){
+    if(!confettiStart) confettiStart = ts;
+    var c = confettiCanvas;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = c.width/dpr, H = c.height/dpr;
+    var ctx = c.getContext("2d");
+    ctx.clearRect(0,0,W,H);
+    for(var i=confettiParts.length-1;i>=0;i--){
+      var p = confettiParts[i];
+      p.vy += p.g; p.vx *= 0.995;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if(p.y > H + 40){ confettiParts.splice(i,1); continue; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if(p.shape === 1){ ctx.beginPath(); ctx.arc(0,0,p.w*0.45,0,Math.PI*2); ctx.fill(); }
+      else { ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h * (0.55 + Math.abs(Math.cos(p.rot))*0.45)); }
+      ctx.restore();
+    }
+    if(confettiParts.length > 0){ confettiRaf = requestAnimationFrame(confettiFrame); }
+    else { confettiRaf = null; confettiStart = 0; ctx.clearRect(0,0,W,H); }
+  }
+
+  /* ================= 버튼들 ================= */
+  var wakeLock = null, wakeWanted = false;
+  var btnWake = document.getElementById("btnWake");
+  var btnFull = document.getElementById("btnFull");
+  var btnSound = document.getElementById("btnSound");
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  function wakeLabel(on){
+    btnWake.classList.toggle("on", on);
+    btnWake.querySelector(".lbl").textContent = on ? "화면 켜둠" : "화면 꺼짐 방지";
+    btnWake.querySelector(".ico").textContent = on ? "🔆" : "💡";
+  }
+
+  function enableWake(){
+    if(!("wakeLock" in navigator)){
+      toast("이 브라우저는 화면 꺼짐 방지를 지원하지 않아요");
+      return;
+    }
+    wakeWanted = true;
+    navigator.wakeLock.request("screen").then(function(lock){
+      wakeLock = lock;
+      wakeLabel(true);
+      toast("화면이 꺼지지 않게 했어요");
+      lock.addEventListener("release", function(){
+        wakeLock = null;
+        if(wakeWanted) setTimeout(function(){ if(wakeWanted && !wakeLock) enableWake(); }, 900);
+        else wakeLabel(false);
+      });
+    }).catch(function(){
+      wakeWanted = false;
+      wakeLabel(false);
+      toast("화면 꺼짐 방지를 켜지 못했어요");
+    });
+  }
+  function disableWake(){
+    wakeWanted = false;
+    if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
+    wakeLabel(false);
+    toast("화면 꺼짐 방지를 껐어요");
+  }
+  btnWake.addEventListener("click", function(){
+    if(wakeWanted) disableWake(); else enableWake();
+  });
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && wakeWanted && !wakeLock) enableWake();
+  });
+
+  btnFull.addEventListener("click", function(){
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      var req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if(req){
+        var p = req.call(document.documentElement);
+        if(p && p.catch) p.catch(function(){ toast("전체화면을 켤 수 없어요"); });
+      } else toast("이 브라우저는 전체화면을 지원하지 않아요");
+    } else {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if(ex) ex.call(document);
+    }
+  });
+  function syncFullBtn(){
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    btnFull.classList.toggle("on", !!fsEl);
+    btnFull.querySelector(".lbl").textContent = fsEl ? "나가기" : "전체화면";
+    btnFull.querySelector(".ico").textContent = fsEl ? "⤡" : "⛶";
+    setTimeout(fitMap, 60);
+    setTimeout(fitMap, 300);
+  }
+  document.addEventListener("fullscreenchange", syncFullBtn);
+  document.addEventListener("webkitfullscreenchange", syncFullBtn);
+
+  function syncSoundBtn(){
+    btnSound.classList.toggle("on", soundOn);
+    btnSound.querySelector(".ico").textContent = soundOn ? "🔊" : "🔇";
+    btnSound.querySelector(".lbl").textContent = soundOn ? "소리" : "무음";
+  }
+  btnSound.addEventListener("click", function(){
+    soundOn = !soundOn;
+    try{ localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); }catch(e){}
+    syncSoundBtn();
+    if(soundOn) sfxCheck();
+  });
+
+  var resetDialog = document.getElementById("resetDialog");
+  function openReset(){
+    resetDialog.classList.add("show");
+    resetDialog.setAttribute("aria-hidden", "false");
+  }
+  function closeReset(){
+    resetDialog.classList.remove("show");
+    resetDialog.setAttribute("aria-hidden", "true");
+  }
+  document.getElementById("btnReset").addEventListener("click", function(){
+    if(countDone() === 0){ toast("아직 체크한 미션이 없어요"); return; }
+    openReset();
+  });
+  document.getElementById("cancelReset").addEventListener("click", closeReset);
+  document.getElementById("confirmReset").addEventListener("click", function(){
+    closeReset();
+    state.done = freshDone();
+    state.date = todayKey();
+    state.celebrated = false;
+    saveState();
+    closeCelebration();
+    confettiParts = [];
+    renderChrome();
+    applyProgressInstant();
+    toast("여정을 처음부터 다시 시작해요");
+    sfxUncheck();
+  });
+  resetDialog.addEventListener("click", function(e){ if(e.target === resetDialog) closeReset(); });
+
+  /* ================= 글자 수정 모달 ================= */
+  var editDialog = document.getElementById("editDialog");
+  var edTitle = document.getElementById("edTitle");
+  var edSub = document.getElementById("edSub");
+  var edMissionInputs = [];
+  for(var ei=0; ei<TOTAL; ei++){
+    var ein = document.getElementById("edM" + ei);
+    if(ein) edMissionInputs.push(ein);
+  }
+
+  function fillEditForm(){
+    edTitle.value = labels.title;
+    edSub.value = labels.sub;
+    for(var i=0;i<TOTAL;i++){
+      if(edMissionInputs[i]) edMissionInputs[i].value = labels.missions[i];
+    }
+  }
+  function openEdit(){
+    closeCelebration();
+    closeReset();
+    fillEditForm();
+    editDialog.classList.add("show");
+    editDialog.setAttribute("aria-hidden", "false");
+    var scroll = editDialog.querySelector(".escroll");
+    if(scroll) scroll.scrollTop = 0;
+  }
+  function closeEdit(){
+    editDialog.classList.remove("show");
+    editDialog.setAttribute("aria-hidden", "true");
+  }
+  function restoreEditDefaults(){
+    edTitle.value = DEFAULT_TITLE;
+    edSub.value = DEFAULT_SUB;
+    for(var i=0;i<TOTAL;i++){
+      if(edMissionInputs[i]) edMissionInputs[i].value = DEFAULT_MISSIONS[i];
+    }
+    toast("원래 문구로 채웠어요 · 저장을 누르면 적용돼요");
+    try{ edTitle.blur(); }catch(e){}
+  }
+  function saveEditForm(){
+    var t = (edTitle.value || "").replace(/\s+/g, " ").trim();
+    var s = (edSub.value || "").replace(/\s+/g, " ").trim();
+    var next = [], filled = 0;
+    for(var i=0;i<TOTAL;i++){
+      var v = (edMissionInputs[i] ? edMissionInputs[i].value : "").replace(/\s+/g, " ").trim();
+      if(!v){ v = DEFAULT_MISSIONS[i]; filled++; }
+      next[i] = v;
+    }
+    labels.title = t || DEFAULT_TITLE;
+    labels.sub = s || DEFAULT_SUB;
+    labels.missions = next;
+    MISSIONS = next;
+    saveLabels();
+    applyLabels();
+    closeEdit();
+    sfxCheck();
+    toast(filled ? "저장했어요 (비운 " + filled + "칸은 원래 문구로)" : "글자를 저장했어요");
+  }
+  document.getElementById("btnEdit").addEventListener("click", openEdit);
+  document.getElementById("cancelEdit").addEventListener("click", closeEdit);
+  document.getElementById("restoreEdit").addEventListener("click", restoreEditDefaults);
+  document.getElementById("saveEdit").addEventListener("click", saveEditForm);
+  editDialog.addEventListener("click", function(e){ if(e.target === editDialog) closeEdit(); });
+  editDialog.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target && e.target.tagName === "INPUT"){
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
+  document.getElementById("btnCelebrateOk").addEventListener("click", closeCelebration);
+  hudEl.addEventListener("click", function(){
+    if(countDone() === TOTAL){ state.celebrated = true; saveState(); openCelebration(); }
+  });
+  document.querySelector(".cbox").addEventListener("click", function(e){ e.stopPropagation(); });
+
+  questsEl.addEventListener("click", function(e){
+    var card = e.target.closest(".quest");
+    if(!card) return;
+    toggleQuest(parseInt(card.dataset.i, 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target && e.target.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
+      (e.target && e.target.isContentEditable);
+    if(e.key === "Escape"){
+      if(typing){
+        if(editDialog.classList.contains("show")) e.target.blur();
+        return;
+      }
+      if(editDialog.classList.contains("show")){ closeEdit(); return; }
+      if(celebrateEl.classList.contains("show")){ closeCelebration(); return; }
+      if(resetDialog.classList.contains("show")){ closeReset(); return; }
+      if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      return;
+    }
+    if(typing) return;
+    if(e.key >= "1" && e.key <= "9"){
+      var idx = parseInt(e.key, 10) - 1;
+      if(idx < TOTAL && !celebrating && !resetDialog.classList.contains("show") && !editDialog.classList.contains("show")) toggleQuest(idx);
+    }
+  });
+
+  /* 날짜 바뀌면 자동 초기화 */
+  function checkDate(){
+    if(state.date !== todayKey()){
+      state.date = todayKey();
+      state.done = freshDone();
+      state.celebrated = false;
+      saveState();
+      closeCelebration();
+      renderChrome();
+      applyProgressInstant();
+      document.getElementById("dateLine").textContent = prettyDate();
+      toast("새로운 날이 시작됐어요! 여정을 새로 시작해요");
+    }
+  }
+
+  /* ================= 레이아웃 전환 ================= */
+  var MAP_WIDE = LAYOUTS.wide, MAP_TALL = LAYOUTS.tall;
+  var rebuildTimer = null;
+
+  function pickLayout(){
+    var r = mapWrap.getBoundingClientRect();
+    var a = r.width / Math.max(1, r.height);
+    if(a < 0.9) return MAP_TALL;
+    return MAP_WIDE;
+  }
+  function ensureLayout(){
+    var want = pickLayout();
+    if(!LAYOUT || want.key !== LAYOUT.key){
+      buildMap(want);
+    } else {
+      fitMap();
+      setHero();
+    }
+  }
+  function scheduleLayout(){
+    if(rebuildTimer) clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(ensureLayout, 90);
+  }
+
+  /* ================= 시작 ================= */
+  function boot(){
+    loadState();
+    loadLabels();
+    document.getElementById("dateLine").textContent = prettyDate();
+    syncSoundBtn();
+    buildCards();
+    applyLabels();
+    buildSparkles();
+    buildClouds();
+    ensureLayout();
+    renderChrome();
+    applyProgressInstant();
+    window.addEventListener("resize", scheduleLayout);
+    if(window.ResizeObserver){ new ResizeObserver(scheduleLayout).observe(mapWrap); }
+    window.addEventListener("orientationchange", function(){
+      setTimeout(ensureLayout, 160); setTimeout(ensureLayout, 460);
+    });
+    setInterval(checkDate, 20000);
+    if(document.fonts && document.fonts.ready){
+      document.fonts.ready.then(function(){ fitMap(); setHero(); });
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
