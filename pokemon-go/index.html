@@ -439,6 +439,9 @@
     transition:opacity .25s, transform .25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
   }
   #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* 글자 수정 모달이 열려 있을 때는 토스트를 위쪽에 띄워 버튼을 가리지 않게 */
+  #editDialog.show ~ #toast{bottom:auto;top:max(12px, env(safe-area-inset-top));transform:translate(-50%,-14px)}
+  #editDialog.show ~ #toast.show{transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
