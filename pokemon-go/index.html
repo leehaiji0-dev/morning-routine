@@ -53,7 +53,8 @@
     background:linear-gradient(180deg,#37993f,#12532a 88%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .brand .sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:clamp(9.5px,.95vw,12px);font-weight:800;color:var(--soft);white-space:nowrap}
+  .brand .sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:clamp(9.5px,.95vw,12px);font-weight:800;color:var(--soft);white-space:nowrap;min-width:0;overflow:hidden}
+  #subLine{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand .sub .dot{width:4px;height:4px;border-radius:50%;background:#9dc79b}
   .logo{width:clamp(30px,3.1vw,42px);height:clamp(30px,3.1vw,42px);flex:0 0 auto;filter:drop-shadow(0 3px 4px rgba(30,90,45,.25))}
 
@@ -164,7 +165,12 @@
   }
   .quest .num svg{width:68%;height:68%;display:block;overflow:visible}
   .quest .num svg *{vector-effect:non-scaling-stroke}
-  .quest .name{flex:1 1 auto;font-weight:800;font-size:clamp(13px,1.42vw,18.5px);line-height:1.24;letter-spacing:-.025em;color:#1b3d22;word-break:keep-all;transition:color .3s}
+  .quest .name{
+    flex:1 1 auto;min-width:0;font-weight:800;font-size:clamp(13px,1.42vw,18.5px);line-height:1.24;
+    letter-spacing:-.025em;color:#1b3d22;word-break:keep-all;transition:color .3s;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
+    max-height:2.6em;overflow:hidden;
+  }
   .quest .check{
     flex:0 0 auto;width:clamp(23px,2.55vw,32px);height:clamp(23px,2.55vw,32px);border-radius:50%;
     border:2.5px solid #cfddc9;background:#fff;display:grid;place-items:center;
@@ -178,6 +184,64 @@
   .quest.done .name{color:#1c5a2a}
   .quest.pop{animation:qPop .45s cubic-bezier(.2,1.5,.4,1)}
   @keyframes qPop{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+  /* ---------- 글자 수정 ---------- */
+  .tool.edit{background:linear-gradient(180deg,#fffdf4,#fdf0c9);border-color:rgba(210,164,38,.5);color:#7a5606}
+  .tool.edit:hover{background:linear-gradient(180deg,#fffdf4,#fbe9b4)}
+
+  #editDialog .ebox{
+    position:relative;z-index:2;width:min(760px,94vw);max-height:min(93dvh,880px);
+    display:flex;flex-direction:column;text-align:left;
+    background:
+      radial-gradient(circle at 50% -30%,rgba(255,232,140,.4),rgba(255,232,140,0) 62%),
+      linear-gradient(180deg,#ffffff,#f6fcef 62%,#eef8e2);
+    border-radius:26px;padding:clamp(13px,2vw,22px) clamp(13px,2vw,24px) clamp(11px,1.8vh,18px);
+    box-shadow:0 36px 74px -30px rgba(0,0,0,.62), inset 0 0 0 2px rgba(255,255,255,.92), inset 0 0 0 5px rgba(255,212,80,.16);
+    animation:boxPop .42s cubic-bezier(.2,1.4,.4,1);
+  }
+  #editDialog h3{margin:0 0 3px;font-size:clamp(16px,2.1vw,21px);font-weight:900;letter-spacing:-.03em;color:#1d4f2a}
+  #editDialog .ehint{margin:0 0 clamp(8px,1.3vh,13px);font-size:clamp(11px,1.25vw,13px);font-weight:700;color:#5b8264;line-height:1.45;word-break:keep-all}
+  #editDialog .ehint b{color:#2f8f36}
+  .escroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 5px 6px;margin:0 -5px}
+  .fields{display:grid;gap:clamp(6px,1vh,10px)}
+  .fields.two{grid-template-columns:1fr 1fr;margin-bottom:clamp(6px,1vh,10px)}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1vh,10px)}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.15vw,12px);font-weight:900;color:#3b7650;letter-spacing:-.01em}
+  .field label .n{
+    flex:0 0 auto;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+    font-size:10.5px;font-weight:900;color:#fff;background:radial-gradient(circle at 34% 28%,#8adcff,#2b8ed0 72%);
+  }
+  .field input{
+    width:100%;min-height:46px;border:2px solid #cfe3c6;border-radius:13px;background:#fff;
+    padding:9px 12px;font:inherit;font-weight:800;font-size:16px;line-height:1.3;color:#17361f;
+    letter-spacing:-.02em;-webkit-user-select:text;user-select:text;
+    box-shadow:inset 0 2px 3px rgba(40,80,50,.06);transition:border-color .18s, box-shadow .18s;
+  }
+  .field input:focus{outline:none;border-color:#4fae4a;box-shadow:0 0 0 3px rgba(79,174,74,.2)}
+  #editDialog .btnrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:clamp(9px,1.5vh,15px)}
+  #editDialog .btnrow .dbtn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  #editDialog .btnrow .ghost{margin-right:auto;background:#eef4ea;color:#3c6346}
+  #editDialog .btnrow .save{background:linear-gradient(180deg,#63c94d,#2f9437);color:#fff;box-shadow:0 4px 0 #236f2a;padding:11px 30px}
+  #editDialog .btnrow .save:active{box-shadow:0 1px 0 #236f2a}
+
+  /* 포켓스톱 이름표 */
+  #map .stop .lblBg{fill:rgba(255,255,255,.92);stroke:rgba(79,174,74,.5);stroke-width:1.6}
+  #map .stop .lblTxt{
+    font-family:inherit;font-weight:800;font-size:13px;letter-spacing:-.02em;
+    fill:#1c4a26;text-anchor:middle;
+  }
+  #map .stop.done .lblBg{fill:rgba(255,250,232,.95);stroke:rgba(232,164,26,.6)}
+  #map .stop.done .lblTxt{fill:#7a5606}
+
+  @media (max-width:620px){
+    #map .stop .stopLbl{display:none}
+  }
+  @media (max-width:560px){
+    .mgrid,.fields.two{grid-template-columns:1fr}
+    #editDialog .btnrow .ghost{margin-right:0;flex:1 1 auto}
+    #editDialog .btnrow .save{flex:1 1 auto}
+  }
 
   /* ---------- small screens ---------- */
   @media (max-width:520px){
@@ -398,7 +462,7 @@
         <circle cx="29.6" cy="29.4" r="2.1" fill="#fff" opacity=".95"/>
       </svg>
       <div>
-        <h1>포켓몬고를 위한 여정</h1>
+        <h1 id="pageTitle">포켓몬고를 위한 여정</h1>
         <div class="sub"><span id="dateLine">12월 5일 토요일</span><span class="dot"></span><span id="subLine">경환 트레이너의 오늘</span></div>
       </div>
     </div>
@@ -410,6 +474,7 @@
     </div>
 
     <div class="tools">
+      <button class="tool edit" id="btnEdit" type="button" title="글자 수정"><span class="ico">✏️</span><span class="lbl">글자 수정</span></button>
       <button class="tool" id="btnSound" type="button" title="소리 켜기/끄기"><span class="ico">🔊</span><span class="lbl">소리</span></button>
       <button class="tool" id="btnWake" type="button" title="화면이 꺼지지 않게 유지"><span class="ico">💡</span><span class="lbl">화면 꺼짐 방지</span></button>
       <button class="tool" id="btnFull" type="button" title="전체화면"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
@@ -608,6 +673,38 @@
   </div>
 </div>
 
+<div class="overlay dim fade" id="editDialog" aria-hidden="true">
+  <div class="ebox" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+    <h3 id="editHeading">✏️ 글자 수정</h3>
+    <p class="ehint">바꿀 칸을 눌러 고치고 <b>저장</b>을 누르면 바로 적용돼요. 비워 둔 칸은 원래 문구로 채워집니다.</p>
+    <div class="escroll">
+      <div class="fields two">
+        <div class="field">
+          <label for="edTitle">여정 제목</label>
+          <input id="edTitle" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+        <div class="field">
+          <label for="edSub">제목 밑 인사말</label>
+          <input id="edSub" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        </div>
+      </div>
+      <div class="mgrid">
+        <div class="field"><label for="edM0"><span class="n">1</span>미션</label><input id="edM0" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM1"><span class="n">2</span>미션</label><input id="edM1" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM2"><span class="n">3</span>미션</label><input id="edM2" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM3"><span class="n">4</span>미션</label><input id="edM3" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM4"><span class="n">5</span>미션</label><input id="edM4" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <div class="field"><label for="edM5"><span class="n">6</span>미션</label><input id="edM5" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="dbtn ghost" id="restoreEdit" type="button">기본값으로 되돌리기</button>
+      <button class="dbtn cancel" id="cancelEdit" type="button">취소</button>
+      <button class="dbtn save" id="saveEdit" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -615,7 +712,7 @@
   "use strict";
 
   /* ================= 데이터 ================= */
-  var MISSIONS = [
+  var DEFAULT_MISSIONS = [
     "구몬 국어 끝내기",
     "구몬 한자 끝내기",
     "재능 수학 끝내기",
@@ -623,6 +720,7 @@
     "한자 15개 학습",
     "ABC egg 드라이빙테스트 레벨7까지 완료"
   ];
+  var MISSIONS = DEFAULT_MISSIONS.slice();
   var MISSION_ICONS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C9.9 4.9 7.3 4.4 4.2 5.1v13c3.1-.7 5.7-.2 7.8 1.3 2.1-1.5 4.7-2 7.8-1.3v-13c-3.1-.7-5.7-.2-7.8 1.3z"/><path d="M12 6.4v13"/></svg>',
     '<svg viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="15.5" font-weight="900" fill="currentColor" font-family="inherit">한</text></svg>',
@@ -635,6 +733,10 @@
   var TOTAL = MISSIONS.length;
   var STORE_KEY = "kh_pokemongo_quest_v1";
   var SOUND_KEY = "kh_pokemongo_quest_v1_sound";
+  var LABEL_KEY = "kh_pokemongo_quest_v1_labels";
+  var DEFAULT_TITLE = "포켓몬고를 위한 여정";
+  var DEFAULT_SUB = "경환 트레이너의 오늘";
+  var labels = { title: DEFAULT_TITLE, sub: DEFAULT_SUB, missions: MISSIONS.slice() };
 
   var questsEl = document.getElementById("quests");
   var ballsEl = document.getElementById("balls");
@@ -715,6 +817,47 @@
   function countDone(){
     var n=0; for(var i=0;i<TOTAL;i++) if(state.done[i]) n++;
     return n;
+  }
+
+  /* ================= 글자(제목·미션 이름) ================= */
+  function loadLabels(){
+    var raw = null;
+    try { raw = localStorage.getItem(LABEL_KEY); } catch(e){}
+    var d = null;
+    if(raw){ try { d = JSON.parse(raw); } catch(e){} }
+    if(d && typeof d === "object"){
+      if(typeof d.title === "string" && d.title.trim()) labels.title = d.title.trim();
+      if(typeof d.sub === "string" && d.sub.trim()) labels.sub = d.sub.trim();
+      if(Object.prototype.toString.call(d.missions) === "[object Array]"){
+        for(var i=0;i<TOTAL;i++){
+          var v = d.missions[i];
+          if(typeof v === "string" && v.trim()) labels.missions[i] = v.trim();
+        }
+      }
+    }
+    MISSIONS = labels.missions;
+  }
+  function saveLabels(){
+    try {
+      localStorage.setItem(LABEL_KEY, JSON.stringify({
+        title: labels.title, sub: labels.sub, missions: labels.missions
+      }));
+    } catch(e){}
+  }
+  function applyLabels(){
+    var h1 = document.getElementById("pageTitle");
+    h1.textContent = labels.title;
+    h1.title = labels.title;
+    document.title = labels.title;
+    var sub = document.getElementById("subLine");
+    sub.textContent = labels.sub;
+    sub.title = labels.sub;
+    var names = questsEl.querySelectorAll(".quest .name");
+    for(var i=0;i<names.length && i<TOTAL;i++){
+      names[i].textContent = labels.missions[i];
+      names[i].title = labels.missions[i];
+    }
+    updateStopLabels();
   }
 
   /* ================= 소리 ================= */
@@ -847,7 +990,7 @@
     }
   };
   var LAYOUT = null;
-  var segPaths = [], goldPaths = [], stopNodes = [], routeSamples = [];
+  var segPaths = [], goldPaths = [], stopNodes = [], stopLabelNodes = [], routeSamples = [];
 
   function curveD(a, b, idx){
     var dx = b.x - a.x, dy = b.y - a.y;
@@ -1060,6 +1203,47 @@
     drawGym(LAYOUT.gym.x, LAYOUT.gym.y);
   }
 
+  /* 포켓스톱 이름표 — 수정한 미션 이름을 맵 위에도 보여 줍니다 */
+  var STOP_LBL_FS = 13, STOP_LBL_MAX = 118;
+  function charWidth(ch, fs){
+    var c = ch.charCodeAt(0);
+    if(c === 32) return fs * 0.34;
+    if(c >= 0xD800 && c <= 0xDFFF) return fs * 0.9;
+    if(c >= 0x1100 && c <= 0x11FF) return fs;
+    if(c >= 0x2E80 && c <= 0x303F) return fs;
+    if(c >= 0x3040 && c <= 0xD7A3) return fs;
+    if(c === 46 || c === 44 || c === 39) return fs * 0.3;
+    if(c >= 65 && c <= 90) return fs * 0.7;
+    return fs * 0.57;
+  }
+  function stopTextWidth(node, txt){
+    var w = 0;
+    try { if(node.getComputedTextLength) w = node.getComputedTextLength(); } catch(e){ w = 0; }
+    if(!w || !isFinite(w)){
+      w = 0;
+      for(var i=0;i<txt.length;i++) w += charWidth(txt.charAt(i), STOP_LBL_FS);
+    }
+    return w;
+  }
+  function setStopLabel(i){
+    var node = stopLabelNodes[i];
+    if(!node) return;
+    var txt = labels.missions[i] || "";
+    node.txt.textContent = txt;
+    var w = stopTextWidth(node, txt);
+    while(txt.length > 1 && w > STOP_LBL_MAX){
+      txt = txt.slice(0, -1);
+      node.txt.textContent = txt.replace(/\s+$/, "") + "\u2026";
+      w = stopTextWidth(node, txt);
+    }
+    var bw = Math.max(30, Math.min(STOP_LBL_MAX, w) + 22);
+    node.bg.setAttribute("x", (-bw/2).toFixed(1));
+    node.bg.setAttribute("width", bw.toFixed(1));
+  }
+  function updateStopLabels(){
+    for(var i=0;i<TOTAL;i++) setStopLabel(i);
+  }
+
   function buildStops(){
     for(var i=0;i<TOTAL;i++){
       var s = LAYOUT.stops[i];
@@ -1088,6 +1272,13 @@
       var check = el("g", { class:"stopCheck", transform:"translate(0,-74)" }, g);
       el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
       el("path", { d:"M-6,0.5 L-1.6,5 L6.4,-5" }, check);
+
+      var lblG = el("g", { class:"stopLbl", transform:"translate(0,24)" }, g);
+      var lblBg = el("rect", { class:"lblBg", x:-60, y:0, width:120, height:23, rx:11.5 }, lblG);
+      var lblTx = el("text", { class:"lblTxt", x:0, y:16 }, lblG);
+      stopLabelNodes[i] = { bg:lblBg, txt:lblTx };
+      setStopLabel(i);
+
       g.dataset.i = String(i);
       stopNodes.push(g);
     }
@@ -1428,7 +1619,7 @@
   function buildMap(layout){
     clearLayer(routeLayer); clearLayer(stopLayer); clearLayer(scenery);
     clearLayer(patches); clearLayer(pondLayer); clearLayer(heroLayer); clearLayer(wildLayer);
-    segPaths = []; goldPaths = []; stopNodes = [];
+    segPaths = []; goldPaths = []; stopNodes = []; stopLabelNodes = [];
     LAYOUT = layout;
     seed = layout.key === "wide" ? 20261205 : 77120531;
     buildRoute();
@@ -1845,6 +2036,76 @@
   });
   resetDialog.addEventListener("click", function(e){ if(e.target === resetDialog) closeReset(); });
 
+  /* ================= 글자 수정 모달 ================= */
+  var editDialog = document.getElementById("editDialog");
+  var edTitle = document.getElementById("edTitle");
+  var edSub = document.getElementById("edSub");
+  var edMissionInputs = [];
+  for(var ei=0; ei<TOTAL; ei++){
+    var ein = document.getElementById("edM" + ei);
+    if(ein) edMissionInputs.push(ein);
+  }
+
+  function fillEditForm(){
+    edTitle.value = labels.title;
+    edSub.value = labels.sub;
+    for(var i=0;i<TOTAL;i++){
+      if(edMissionInputs[i]) edMissionInputs[i].value = labels.missions[i];
+    }
+  }
+  function openEdit(){
+    closeCelebration();
+    closeReset();
+    fillEditForm();
+    editDialog.classList.add("show");
+    editDialog.setAttribute("aria-hidden", "false");
+    var scroll = editDialog.querySelector(".escroll");
+    if(scroll) scroll.scrollTop = 0;
+  }
+  function closeEdit(){
+    editDialog.classList.remove("show");
+    editDialog.setAttribute("aria-hidden", "true");
+  }
+  function restoreEditDefaults(){
+    edTitle.value = DEFAULT_TITLE;
+    edSub.value = DEFAULT_SUB;
+    for(var i=0;i<TOTAL;i++){
+      if(edMissionInputs[i]) edMissionInputs[i].value = DEFAULT_MISSIONS[i];
+    }
+    toast("원래 문구로 채웠어요 · 저장을 누르면 적용돼요");
+    try{ edTitle.blur(); }catch(e){}
+  }
+  function saveEditForm(){
+    var t = (edTitle.value || "").replace(/\s+/g, " ").trim();
+    var s = (edSub.value || "").replace(/\s+/g, " ").trim();
+    var next = [], filled = 0;
+    for(var i=0;i<TOTAL;i++){
+      var v = (edMissionInputs[i] ? edMissionInputs[i].value : "").replace(/\s+/g, " ").trim();
+      if(!v){ v = DEFAULT_MISSIONS[i]; filled++; }
+      next[i] = v;
+    }
+    labels.title = t || DEFAULT_TITLE;
+    labels.sub = s || DEFAULT_SUB;
+    labels.missions = next;
+    MISSIONS = next;
+    saveLabels();
+    applyLabels();
+    closeEdit();
+    sfxCheck();
+    toast(filled ? "저장했어요 (비운 " + filled + "칸은 원래 문구로)" : "글자를 저장했어요");
+  }
+  document.getElementById("btnEdit").addEventListener("click", openEdit);
+  document.getElementById("cancelEdit").addEventListener("click", closeEdit);
+  document.getElementById("restoreEdit").addEventListener("click", restoreEditDefaults);
+  document.getElementById("saveEdit").addEventListener("click", saveEditForm);
+  editDialog.addEventListener("click", function(e){ if(e.target === editDialog) closeEdit(); });
+  editDialog.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target && e.target.tagName === "INPUT"){
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
   document.getElementById("btnCelebrateOk").addEventListener("click", closeCelebration);
   hudEl.addEventListener("click", function(){
     if(countDone() === TOTAL){ state.celebrated = true; saveState(); openCelebration(); }
@@ -1858,15 +2119,24 @@
   });
 
   document.addEventListener("keydown", function(e){
+    var tag = (e.target && e.target.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
+      (e.target && e.target.isContentEditable);
     if(e.key === "Escape"){
+      if(typing){
+        if(editDialog.classList.contains("show")) e.target.blur();
+        return;
+      }
+      if(editDialog.classList.contains("show")){ closeEdit(); return; }
       if(celebrateEl.classList.contains("show")){ closeCelebration(); return; }
       if(resetDialog.classList.contains("show")){ closeReset(); return; }
       if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
       return;
     }
+    if(typing) return;
     if(e.key >= "1" && e.key <= "9"){
       var idx = parseInt(e.key, 10) - 1;
-      if(idx < TOTAL && !celebrating && !resetDialog.classList.contains("show")) toggleQuest(idx);
+      if(idx < TOTAL && !celebrating && !resetDialog.classList.contains("show") && !editDialog.classList.contains("show")) toggleQuest(idx);
     }
   });
 
@@ -1902,6 +2172,7 @@
     } else {
       fitMap();
       setHero();
+      updateStopLabels();
     }
   }
   function scheduleLayout(){
@@ -1912,9 +2183,11 @@
   /* ================= 시작 ================= */
   function boot(){
     loadState();
+    loadLabels();
     document.getElementById("dateLine").textContent = prettyDate();
     syncSoundBtn();
     buildCards();
+    applyLabels();
     buildSparkles();
     buildClouds();
     ensureLayout();
@@ -1927,7 +2200,7 @@
     });
     setInterval(checkDate, 20000);
     if(document.fonts && document.fonts.ready){
-      document.fonts.ready.then(function(){ fitMap(); setHero(); });
+      document.fonts.ready.then(function(){ fitMap(); setHero(); updateStopLabels(); });
     }
   }
 

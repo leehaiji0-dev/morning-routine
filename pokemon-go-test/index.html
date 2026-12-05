@@ -1204,7 +1204,7 @@
   }
 
   /* 포켓스톱 이름표 — 수정한 미션 이름을 맵 위에도 보여 줍니다 */
-  var STOP_LBL_FS = 13, STOP_LBL_MAX = 126;
+  var STOP_LBL_FS = 13, STOP_LBL_MAX = 118;
   function charWidth(ch, fs){
     var c = ch.charCodeAt(0);
     if(c === 32) return fs * 0.34;
@@ -1216,25 +1216,27 @@
     if(c >= 65 && c <= 90) return fs * 0.7;
     return fs * 0.57;
   }
-  function fitStopText(str){
-    var w = 0, out = "";
-    for(var i=0;i<str.length;i++){
-      var cw = charWidth(str.charAt(i), STOP_LBL_FS);
-      if(w + cw > STOP_LBL_MAX - STOP_LBL_FS){
-        return out.replace(/\s+$/, "") + "\u2026";
-      }
-      w += cw; out += str.charAt(i);
+  function stopTextWidth(node, txt){
+    var w = 0;
+    try { if(node.getComputedTextLength) w = node.getComputedTextLength(); } catch(e){ w = 0; }
+    if(!w || !isFinite(w)){
+      w = 0;
+      for(var i=0;i<txt.length;i++) w += charWidth(txt.charAt(i), STOP_LBL_FS);
     }
-    return str;
+    return w;
   }
   function setStopLabel(i){
     var node = stopLabelNodes[i];
     if(!node) return;
-    var txt = fitStopText(labels.missions[i] || "");
+    var txt = labels.missions[i] || "";
     node.txt.textContent = txt;
-    var w = 0;
-    for(var k=0;k<txt.length;k++) w += charWidth(txt.charAt(k), STOP_LBL_FS);
-    var bw = Math.max(34, Math.min(STOP_LBL_MAX, w) + 24);
+    var w = stopTextWidth(node, txt);
+    while(txt.length > 1 && w > STOP_LBL_MAX){
+      txt = txt.slice(0, -1);
+      node.txt.textContent = txt.replace(/\s+$/, "") + "\u2026";
+      w = stopTextWidth(node, txt);
+    }
+    var bw = Math.max(30, Math.min(STOP_LBL_MAX, w) + 22);
     node.bg.setAttribute("x", (-bw/2).toFixed(1));
     node.bg.setAttribute("width", bw.toFixed(1));
   }
@@ -2170,6 +2172,7 @@
     } else {
       fitMap();
       setHero();
+      updateStopLabels();
     }
   }
   function scheduleLayout(){
@@ -2197,7 +2200,7 @@
     });
     setInterval(checkDate, 20000);
     if(document.fonts && document.fonts.ready){
-      document.fonts.ready.then(function(){ fitMap(); setHero(); });
+      document.fonts.ready.then(function(){ fitMap(); setHero(); updateStopLabels(); });
     }
   }
 
