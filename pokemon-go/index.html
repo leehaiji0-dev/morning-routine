@@ -125,6 +125,8 @@
     background:radial-gradient(circle at 35% 28%,#7fd4ff,#2a8ccd 70%);
     box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);
   }
+  .hud .num svg{width:74%;height:74%;display:block}
+  .hud.done .num svg{display:none}
   .hud .lbl{font-size:.82em;color:#7d9c84;font-weight:800;letter-spacing:-.01em}
   .hud .val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;max-width:34ch}
   .hud.done{background:linear-gradient(180deg,#fffbe2,#ffe79a);border-color:#f0c33d;cursor:pointer}
@@ -160,6 +162,8 @@
     box-shadow:inset 0 -2px 0 rgba(0,0,0,.18), 0 3px 7px -4px rgba(0,0,0,.5);
     transition:background .3s, color .3s;
   }
+  .quest .num svg{width:68%;height:68%;display:block;overflow:visible}
+  .quest .num svg *{vector-effect:non-scaling-stroke}
   .quest .name{flex:1 1 auto;font-weight:800;font-size:clamp(13px,1.42vw,18.5px);line-height:1.24;letter-spacing:-.025em;color:#1b3d22;word-break:keep-all;transition:color .3s}
   .quest .check{
     flex:0 0 auto;width:clamp(23px,2.55vw,32px);height:clamp(23px,2.55vw,32px);border-radius:50%;
@@ -224,17 +228,19 @@
   #map .stop .cubRing{stroke:#fff;stroke-opacity:.6}
   #map .stop .cubCore{fill:#eafaff;opacity:.9}
   #map .stop .stopShadow{fill:#1c4a24;opacity:.18}
-  #map .stop .badgeCircle{fill:#2a8ccd;stroke:#fff;stroke-width:2.6}
+  #map .stop .badgeCircle{fill:#fff;stroke:#2a8ccd;stroke-width:2.4}
   #map .stop .badgeText{fill:#fff;font-weight:900;font-size:17px;text-anchor:middle;font-family:inherit}
+  #map .stop .ballRed{fill:#ff5b4a}
+  #map .stop .ballBand{fill:#243b46}
+  #map .stop .ballCore{fill:#243b46}
+  #map .stop .ballCoreIn{fill:#fff}
   #map .stop .stopRing{fill:none;stroke:#fff;stroke-width:2.6;opacity:0}
   #map .stop .stopCheck path{fill:none;stroke:#2f8f36;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
   #map .stop .stopCheck{opacity:0}
   #map .stop .halo{opacity:0}
-  #map .stop.current .stopRing{animation:pulseRing 1.9s ease-out infinite}
-  #map .stop.current .badgeCircle{fill:#ffcf3f;stroke:#fff}
-  #map .stop.current .badgeText{fill:#5b3d00}
-  #map .stop.current .halo{opacity:.55;animation:haloPulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  #map .stop.current .cube{animation:cubeBob 2.6s ease-in-out infinite}
+  #map .stop.open .halo{opacity:.3;animation:haloPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #map .stop.open .cube{animation:cubeBob 2.9s ease-in-out infinite}
+  #map .stop.open .badgeCircle{stroke:#2a8ccd}
   #map .stop.done .cubTop{fill:#ffe27a}
   #map .stop.done .cubL{fill:#f2b11c}
   #map .stop.done .cubR{fill:#c98a0d}
@@ -260,6 +266,27 @@
   @keyframes pollenUp{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}100%{transform:translate(26px,-90px);opacity:0}}
   #map .gymFlag{animation:flagWave 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
   @keyframes flagWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-5deg)}}
+
+  /* ---------- 야생 포켓몬 ---------- */
+  #map .wild{pointer-events:none}
+  #map .pb-bob{animation:pbBob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
+  #map .pb-float{animation:pbFloat 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 60%}
+  @keyframes pbFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.2px) rotate(1.5deg)}}
+  #map .pb-sway{animation:pbSway 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbSway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+  #map .pb-fly{animation:pbFly 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pbFly{0%,100%{transform:translate(0,0)}25%{transform:translate(10px,-6px)}50%{transform:translate(20px,2px)}75%{transform:translate(7px,-5px)}}
+  #map .pb-flapL{animation:pbFlapL .64s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 45%}
+  @keyframes pbFlapL{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+  #map .pb-flapR{animation:pbFlapR .64s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 45%}
+  @keyframes pbFlapR{0%,100%{transform:rotate(0)}50%{transform:rotate(24deg)}}
+  #map .pb-flame{animation:pbFlame .55s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes pbFlame{0%,100%{transform:scale(1,1)}50%{transform:scale(.82,1.14)}}
+  #map .pb-ripple{animation:pbRipple 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pbRipple{0%{transform:scale(.72);opacity:.55}100%{transform:scale(1.4);opacity:0}}
+  #map .pb-zzz{animation:pbZzz 3.6s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+  @keyframes pbZzz{0%{transform:translate(0,0) scale(.8);opacity:0}25%{opacity:.85}100%{transform:translate(9px,-22px) scale(1.15);opacity:0}}
 
   .flyball{
     position:fixed;width:20px;height:20px;border-radius:50%;z-index:70;pointer-events:none;
@@ -416,6 +443,7 @@
         <g id="pond"></g>
         <g id="scenery"></g>
         <g id="routeLayer"></g>
+        <g id="wildLayer"></g>
         <g id="stopLayer"></g>
         <g id="fxLayer"></g>
         <g id="heroLayer"></g>
@@ -424,9 +452,9 @@
       </svg>
 
       <div class="hud tl" id="hud">
-        <span class="num" id="hudNum">1</span>
-        <span class="lbl">다음</span>
-        <span class="val" id="hudVal">구몬 국어 끝내기</span>
+        <span class="num" id="hudNum"></span>
+        <span class="lbl" id="hudLbl">남은 여정</span>
+        <span class="val" id="hudVal">아무거나 먼저 도전!</span>
       </div>
     </section>
 
@@ -500,6 +528,15 @@
     "한자 15개 학습",
     "ABC egg 드라이빙 테스트 8까지 완료"
   ];
+  var MISSION_ICONS = [
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C9.9 4.9 7.3 4.4 4.2 5.1v13c3.1-.7 5.7-.2 7.8 1.3 2.1-1.5 4.7-2 7.8-1.3v-13c-3.1-.7-5.7-.2-7.8 1.3z"/><path d="M12 6.4v13"/></svg>',
+    '<svg viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="15.5" font-weight="900" fill="currentColor" font-family="inherit">한</text></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3.2"/><rect x="7.4" y="5.6" width="9.2" height="4" rx="1.2" fill="currentColor" stroke="none"/><circle cx="8.4" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.6" cy="13" r="1.15" fill="currentColor" stroke="none"/><circle cx="8.4" cy="16.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="16.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.6" cy="16.8" r="1.15" fill="currentColor" stroke="none"/></svg>',
+    '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.3,7.4 c2.5,1.3 5.1,1.9 7.7,1.9 s5.2,-0.6 7.7,-1.9 L12,20.9 Z M9.8,11.35 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5 M14.2,11.35 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5 M12,15.15 a1.25,1.25 0 1,0 0,2.5 a1.25,1.25 0 1,0 0,-2.5"/><path d="M4.3,7.4 c2.5,1.3 5.1,1.9 7.7,1.9 s5.2,-0.6 7.7,-1.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3.6l5.2 5.2"/><path d="M13.2 5.6l5.2 5.2-8.1 8.1-6 1.5 1.5-6z"/><path d="M4.3 20.9c1.9.3 3.5-.2 4.5-1.2"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3.6 10.6h16.8M12 14.4v6.2"/></svg>'
+  ];
+  var BALL_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#243b46" stroke-width="2"/><path d="M2.6 12a9.4 9.4 0 0 1 18.8 0z" fill="#ff5b4a"/><rect x="2.6" y="10.9" width="18.8" height="2.2" fill="#243b46"/><circle cx="12" cy="12" r="3.4" fill="#243b46"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>';
   var TOTAL = MISSIONS.length;
   var STORE_KEY = "kh_pokemongo_quest_v1";
   var SOUND_KEY = "kh_pokemongo_quest_v1_sound";
@@ -510,11 +547,13 @@
   var barEl = document.getElementById("barFill");
   var hudEl = document.getElementById("hud");
   var hudNum = document.getElementById("hudNum");
+  var hudLbl = document.getElementById("hudLbl");
   var hudVal = document.getElementById("hudVal");
   var svg = document.getElementById("map");
   var mapWrap = document.getElementById("mapWrap");
 
   var routeLayer = document.getElementById("routeLayer");
+  var wildLayer = document.getElementById("wildLayer");
   var stopLayer = document.getElementById("stopLayer");
   var heroLayer = document.getElementById("heroLayer");
   var scenery = document.getElementById("scenery");
@@ -628,7 +667,7 @@
       b.dataset.i = String(i);
       b.setAttribute("aria-pressed", "false");
       b.innerHTML =
-        '<span class="num">' + (i+1) + '</span>' +
+        '<span class="num" aria-hidden="true">' + MISSION_ICONS[i] + '</span>' +
         '<span class="name"></span>' +
         '<span class="check" aria-hidden="true">' +
           '<svg viewBox="0 0 24 24"><path d="M4.5 12.6l5 5L19.5 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
@@ -667,7 +706,18 @@
       gym: { x: 918, y: 118 },
       pond: { x: 150, y: 148, rx: 118, ry: 50 },
       bounds: { x0: -430, x1: 1430, y0: -400, y1: 930 },
-      heroScale: 1, stopScale: 1
+      heroScale: 1, stopScale: 1,
+      wild: [
+        { t:"magikarp", x:108, y:150, s:1.1 },
+        { t:"squirtle", x:243, y:192, s:1.15 },
+        { t:"bulbasaur", x:345, y:262, s:1.15 },
+        { t:"eevee", x:735, y:172, s:1.1 },
+        { t:"charmander", x:610, y:588, s:1.15 },
+        { t:"jigglypuff", x:790, y:500, s:1.1 },
+        { t:"snorlax", x:885, y:420, s:1.05 },
+        { t:"pidgey", x:455, y:62, s:1 },
+        { t:"butterfree", x:295, y:72, s:1 }
+      ]
     },
     tall: {
       key: "tall", W: 700, H: 860,
@@ -683,7 +733,18 @@
       gym: { x: 524, y: 138 },
       pond: { x: 118, y: 236, rx: 80, ry: 34 },
       bounds: { x0: -260, x1: 960, y0: -220, y1: 1090 },
-      heroScale: 1.08, stopScale: 1.14
+      heroScale: 1.08, stopScale: 1.14,
+      wild: [
+        { t:"magikarp", x:92, y:238, s:1.2 },
+        { t:"squirtle", x:140, y:194, s:1.2 },
+        { t:"bulbasaur", x:60, y:470, s:1.2 },
+        { t:"eevee", x:640, y:520, s:1.2 },
+        { t:"charmander", x:430, y:790, s:1.2 },
+        { t:"jigglypuff", x:590, y:350, s:1.15 },
+        { t:"snorlax", x:620, y:700, s:1.2 },
+        { t:"pidgey", x:300, y:95, s:1.1 },
+        { t:"butterfree", x:440, y:58, s:1.1 }
+      ]
     }
   };
   var LAYOUT = null;
@@ -897,11 +958,13 @@
     for(var i=0;i<TOTAL;i++){
       var s = LAYOUT.stops[i];
       var g = el("g", { class:"stop", transform:"translate(" + s.x + "," + s.y + ") scale(" + (LAYOUT.stopScale || 1) + ")" }, stopLayer);
-      el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
+      var halo = el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
+      halo.style.animationDelay = (-(i*0.62)).toFixed(2) + "s";
       el("ellipse", { class:"stopShadow", cx:0, cy:5, rx:26, ry:8 }, g);
       el("rect", { class:"pole", x:-3.6, y:-42, width:7.2, height:47, rx:3.6 }, g);
       el("rect", { class:"poleHi", x:-3.6, y:-42, width:2.8, height:47, rx:1.4 }, g);
       var cube = el("g", { class:"cube", transform:"translate(0,-62)" }, g);
+      cube.style.animationDelay = (-(i*0.45)).toFixed(2) + "s";
       el("polygon", { class:"cubTop", points:"0,-19 23,-7 0,5 -23,-7" }, cube);
       el("polygon", { class:"cubL", points:"-23,-7 0,5 0,27 -23,15" }, cube);
       el("polygon", { class:"cubR", points:"23,-7 0,5 0,27 23,15" }, cube);
@@ -911,7 +974,10 @@
 
       var badge = el("g", { class:"stopBadge", transform:"translate(0,-108)" }, g);
       el("circle", { class:"badgeCircle", r:15.2 }, badge);
-      svgText(badge, { class:"badgeText", y:5 }, String(i+1));
+      el("path", { class:"ballRed", d:"M-9,0 a9,9 0 0 1 18,0 z" }, badge);
+      el("rect", { class:"ballBand", x:-9, y:-1.3, width:18, height:2.6 }, badge);
+      el("circle", { class:"ballCore", r:3.6 }, badge);
+      el("circle", { class:"ballCoreIn", r:2.1 }, badge);
 
       var check = el("g", { class:"stopCheck", transform:"translate(0,-74)" }, g);
       el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
@@ -1013,6 +1079,205 @@
     }
   }
 
+  /* ================= 야생 포켓몬 ================= */
+  function wildShadow(g, rx, ry){ el("ellipse", { cx:0, cy:1, rx:rx || 17, ry:ry || 5, fill:"url(#gShadow)" }, g); }
+  function wildRoot(g, cls, d){
+    var w = el("g", { class: cls }, g);
+    if(d) w.style.animationDelay = (-d).toFixed(2) + "s";
+    return w;
+  }
+
+  var PAINTERS = {
+    squirtle: function(g, d){
+      wildShadow(g, 20, 6);
+      var r = wildRoot(g, "pb-bob", d);
+      el("path", { d:"M-13,-13 q-10,-1 -10,7 q0,7 7,6 q4,-1 3,-5", fill:"none", stroke:"#8fd2e6", "stroke-width":5, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:-7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
+      el("ellipse", { cx:7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
+      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"#c98a52" }, r);
+      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"none", stroke:"#a4682f", "stroke-width":2.2 }, r);
+      el("path", { d:"M-9.5,-27 L0,-23 L9.5,-27 M-12.5,-19 L0,-15 L12.5,-19 M-9,-11.5 L0,-15 L9,-11.5", fill:"none", stroke:"#a4682f", "stroke-width":1.7, "stroke-linejoin":"round" }, r);
+      el("ellipse", { cx:0, cy:-14.5, rx:8.6, ry:6, fill:"#f2e4bb", opacity:".92" }, r);
+      el("ellipse", { cx:-14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(20 -14.2 -22)" }, r);
+      el("ellipse", { cx:14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(-20 14.2 -22)" }, r);
+      el("circle", { cx:0, cy:-38, r:14.5, fill:"#a9e2f4" }, r);
+      el("ellipse", { cx:0, cy:-31, rx:9, ry:6.5, fill:"#eaf9fe" }, r);
+      el("circle", { cx:-5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
+      el("circle", { cx:5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
+      el("circle", { cx:-4.3, cy:-41.4, r:1.3, fill:"#fff" }, r);
+      el("circle", { cx:6.5, cy:-41.4, r:1.3, fill:"#fff" }, r);
+      el("path", { d:"M-3.4,-33.4 q3.4,3 6.8,0", fill:"none", stroke:"#4f8fa3", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+    },
+    magikarp: function(g, d){
+      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-4, rx:24, ry:8, fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".55" }, g);
+      rp.style.animationDelay = (-d*0.7).toFixed(2) + "s";
+      var r = wildRoot(g, "pb-float", d);
+      el("path", { d:"M-13,-11 q-11,-9 -15,1 q5,5 15,2 z", fill:"#f2913f" }, r);
+      el("ellipse", { cx:2, cy:-11, rx:17, ry:11, fill:"#f59a45" }, r);
+      el("ellipse", { cx:3, cy:-6, rx:12, ry:5, fill:"#ffd79a" }, r);
+      el("path", { d:"M-3,-20 q3,-8 6,0 q3,-8 6,0 z", fill:"#f7b25f" }, r);
+      el("path", { d:"M-5,-7 q-5,4 1,6 q4,-1 2,-5 z", fill:"#f7b25f" }, r);
+      el("ellipse", { cx:17.5, cy:-11, rx:3.4, ry:3.8, fill:"#ffb56a" }, r);
+      el("ellipse", { cx:18, cy:-7.4, rx:3, ry:3.2, fill:"#ffc287" }, r);
+      el("circle", { cx:10, cy:-14, r:4.2, fill:"#fdf6d8" }, r);
+      el("circle", { cx:10.6, cy:-14, r:2.3, fill:"#2b3a40" }, r);
+      el("circle", { cx:11.3, cy:-14.9, r:.8, fill:"#fff" }, r);
+      el("path", { d:"M18,-14 q7,-2 9,3 M18,-9 q7,2 8,6", fill:"none", stroke:"#e0782c", "stroke-width":1.5, "stroke-linecap":"round" }, r);
+    },
+    bulbasaur: function(g, d){
+      wildShadow(g, 19, 5.6);
+      var r = wildRoot(g, "pb-sway", d);
+      el("circle", { cx:-1, cy:-44, r:12, fill:"#6cbf4a" }, r);
+      el("path", { d:"M-1,-56 q-3,8 0,12 M-11,-40 q7,-3 10,1 M9,-40 q-6,-3 -9,1", fill:"none", stroke:"#4e9f34", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:0, cy:-17, rx:16, ry:14, fill:"#7fd0b4" }, r);
+      el("ellipse", { cx:-8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
+      el("ellipse", { cx:8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
+      el("circle", { cx:-10.5, cy:-12, r:2, fill:"#5fb79c", opacity:".8" }, r);
+      el("circle", { cx:10.5, cy:-14, r:1.7, fill:"#5fb79c", opacity:".8" }, r);
+      el("circle", { cx:0, cy:-35, r:13.5, fill:"#8ad8bd" }, r);
+      el("path", { d:"M-11.5,-42 l-2.5,-7 l6.5,3 z", fill:"#8ad8bd" }, r);
+      el("path", { d:"M11.5,-42 l2.5,-7 l-6.5,3 z", fill:"#8ad8bd" }, r);
+      el("ellipse", { cx:-5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
+      el("ellipse", { cx:5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
+      el("ellipse", { cx:-5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
+      el("ellipse", { cx:5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
+      el("circle", { cx:-5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:-4.5, cy:-37.1, r:.5, fill:"#fff" }, r);
+      el("circle", { cx:6.3, cy:-37.1, r:.5, fill:"#fff" }, r);
+      el("path", { d:"M-3.6,-30.6 q3.6,3 7.2,0", fill:"none", stroke:"#4f9b80", "stroke-width":1.7, "stroke-linecap":"round" }, r);
+    },
+    eevee: function(g, d){
+      wildShadow(g, 19, 5.6);
+      var r = wildRoot(g, "pb-bob", d);
+      el("ellipse", { cx:15, cy:-16, rx:9, ry:10, fill:"#a9754a", transform:"rotate(24 15 -16)" }, r);
+      el("ellipse", { cx:20, cy:-23, rx:7.5, ry:8, fill:"#f6e3bf", transform:"rotate(24 20 -23)" }, r);
+      el("ellipse", { cx:-7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
+      el("ellipse", { cx:7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
+      el("ellipse", { cx:0, cy:-16, rx:14, ry:12.5, fill:"#b8834f" }, r);
+      el("ellipse", { cx:0, cy:-27, rx:11, ry:6.2, fill:"#f6e3bf" }, r);
+      el("circle", { cx:0, cy:-34, r:12.6, fill:"#b8834f" }, r);
+      el("path", { d:"M-10,-41 L-15,-58 L-3,-46 Z", fill:"#b8834f" }, r);
+      el("path", { d:"M10,-41 L15,-58 L3,-46 Z", fill:"#b8834f" }, r);
+      el("path", { d:"M-9.4,-43 L-12.6,-53 L-5,-46 Z", fill:"#e8b48c" }, r);
+      el("path", { d:"M9.4,-43 L12.6,-53 L5,-46 Z", fill:"#e8b48c" }, r);
+      el("circle", { cx:-4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
+      el("circle", { cx:4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
+      el("circle", { cx:-3.8, cy:-36, r:1.1, fill:"#fff" }, r);
+      el("circle", { cx:5.4, cy:-36, r:1.1, fill:"#fff" }, r);
+      el("path", { d:"M-1.4,-30.4 h2.8 l-1.4,1.6 z", fill:"#5b4330" }, r);
+      el("path", { d:"M0,-28.8 q-1.6,2 -3.2,.6 M0,-28.8 q1.6,2 3.2,.6", fill:"none", stroke:"#5b4330", "stroke-width":1.2, "stroke-linecap":"round" }, r);
+      el("circle", { cx:-8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
+      el("circle", { cx:8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
+    },
+    charmander: function(g, d){
+      wildShadow(g, 17, 5.2);
+      var r = wildRoot(g, "pb-bob", d);
+      el("path", { d:"M-10,-12 q-12,1 -14,-8", fill:"none", stroke:"#f5913f", "stroke-width":6, "stroke-linecap":"round" }, r);
+      var fl = el("g", { class:"pb-flame" }, r);
+      fl.style.animationDelay = (-d*0.4).toFixed(2) + "s";
+      el("path", { d:"M-24,-19 q-5,-9 1,-15 q1,6 4,7 q-2,-7 2,-11 q4,6 1,12 q4,-2 5,-5 q2,9 -5,13 z", fill:"#ff9a2e" }, fl);
+      el("path", { d:"M-23,-20 q-3,-6 1,-10 q1,4 3,5 q-1,-5 2,-7 q2,5 0,8 q3,-1 3,-3 q1,5 -4,8 z", fill:"#ffe066" }, fl);
+      el("ellipse", { cx:-6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
+      el("ellipse", { cx:6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
+      el("ellipse", { cx:0, cy:-15, rx:13, ry:12, fill:"#f5913f" }, r);
+      el("ellipse", { cx:0, cy:-12.5, rx:8.6, ry:8, fill:"#ffe0a6" }, r);
+      el("ellipse", { cx:-12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(24 -12.5 -17)" }, r);
+      el("ellipse", { cx:12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(-24 12.5 -17)" }, r);
+      el("circle", { cx:0, cy:-32, r:13, fill:"#f5913f" }, r);
+      el("circle", { cx:-4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
+      el("circle", { cx:4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
+      el("circle", { cx:-4, cy:-35, r:1.2, fill:"#fff" }, r);
+      el("circle", { cx:5.6, cy:-35, r:1.2, fill:"#fff" }, r);
+      el("path", { d:"M-4,-28.6 q4,3.2 8,0", fill:"none", stroke:"#b45f24", "stroke-width":1.7, "stroke-linecap":"round" }, r);
+    },
+    jigglypuff: function(g, d){
+      wildShadow(g, 18, 5.4);
+      var r = wildRoot(g, "pb-bob", d);
+      el("ellipse", { cx:-9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
+      el("ellipse", { cx:9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
+      el("path", { d:"M-13,-33 L-19,-45 L-8,-37 Z", fill:"#ffb6cf" }, r);
+      el("path", { d:"M13,-33 L19,-45 L8,-37 Z", fill:"#ffb6cf" }, r);
+      el("circle", { cx:0, cy:-21, r:17.5, fill:"#ffb6cf" }, r);
+      el("path", { d:"M-1,-38.5 q5,-4 7,0 q1.6,3 -2,3", fill:"none", stroke:"#f48fb6", "stroke-width":2.2, "stroke-linecap":"round" }, r);
+      el("ellipse", { cx:-16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(28 -16 -18)" }, r);
+      el("ellipse", { cx:16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(-28 16 -18)" }, r);
+      el("ellipse", { cx:-5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
+      el("ellipse", { cx:5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
+      el("circle", { cx:-4.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
+      el("circle", { cx:6.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
+      el("path", { d:"M-2.6,-17.4 q2.6,2.6 5.2,0", fill:"none", stroke:"#d4597f", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("circle", { cx:-11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
+      el("circle", { cx:11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
+    },
+    snorlax: function(g, d){
+      wildShadow(g, 33, 8.5);
+      var r = wildRoot(g, "pb-bob", d);
+      r.style.animationDuration = "5.4s";
+      el("ellipse", { cx:-14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
+      el("ellipse", { cx:14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
+      el("ellipse", { cx:-14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:0, cy:-24, rx:27, ry:21, fill:"#4e7f8d" }, r);
+      el("ellipse", { cx:0, cy:-19, rx:18.5, ry:14.5, fill:"#efe6c8" }, r);
+      el("ellipse", { cx:-25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(-14 -25 -26)" }, r);
+      el("ellipse", { cx:25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(14 25 -26)" }, r);
+      el("path", { d:"M-9,-55 l-2.5,-6.5 l5.5,1.5 z", fill:"#4e7f8d" }, r);
+      el("path", { d:"M9,-55 l2.5,-6.5 l-5.5,1.5 z", fill:"#4e7f8d" }, r);
+      el("circle", { cx:0, cy:-47, r:13, fill:"#4e7f8d" }, r);
+      el("ellipse", { cx:0, cy:-42, rx:8, ry:5.2, fill:"#efe6c8" }, r);
+      el("path", { d:"M-7.6,-48.5 q2.4,-2.2 4.8,0 M2.8,-48.5 q2.4,-2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.9, "stroke-linecap":"round" }, r);
+      el("path", { d:"M-2.4,-40.4 q2.4,2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.5, "stroke-linecap":"round" }, r);
+      var z = el("g", { class:"pb-zzz" }, r);
+      z.style.animationDelay = (-d*0.6).toFixed(2) + "s";
+      svgText(z, { x:15, y:-60, "font-size":"12.5", "font-weight":"900", fill:"#8fb6c2", "font-family":"inherit" }, "Z");
+    },
+    pidgey: function(g, d){
+      var r = wildRoot(g, "pb-fly", d);
+      var wl = el("g", { class:"pb-flapL" }, r);
+      el("path", { d:"M-8,-10 q-14,-6 -18,4 q10,6 18,0 z", fill:"#cf9a5c" }, wl);
+      var wr = el("g", { class:"pb-flapR" }, r);
+      el("path", { d:"M8,-10 q14,-6 18,4 q-10,6 -18,0 z", fill:"#cf9a5c" }, wr);
+      el("path", { d:"M-8,-6 l-12,5 l3,-8 z", fill:"#a87a44" }, r);
+      el("ellipse", { cx:0, cy:-9, rx:11, ry:9, fill:"#c9a06a" }, r);
+      el("ellipse", { cx:1, cy:-6, rx:7.4, ry:5, fill:"#f6e6c4" }, r);
+      el("circle", { cx:2, cy:-19, r:7.6, fill:"#c9a06a" }, r);
+      el("path", { d:"M0,-26 q-2,-6 3,-7 q6,-1 4,5 z", fill:"#a87a44" }, r);
+      el("path", { d:"M9,-18 l6,1.4 l-6,2.6 z", fill:"#f0b352" }, r);
+      el("circle", { cx:4.6, cy:-20, r:2, fill:"#2b2b2b" }, r);
+      el("circle", { cx:5.2, cy:-20.7, r:.7, fill:"#fff" }, r);
+      el("path", { d:"M-2,-1 l-2,3 M2,-1 l2,3", stroke:"#e0a83f", "stroke-width":1.8, fill:"none", "stroke-linecap":"round" }, r);
+    },
+    butterfree: function(g, d){
+      var r = wildRoot(g, "pb-float", d);
+      var wl = el("g", { class:"pb-flapL" }, r);
+      el("ellipse", { cx:-13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(-18 -13 -24)" }, wl);
+      el("ellipse", { cx:-10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(14 -10 -8)" }, wl);
+      el("circle", { cx:-15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wl);
+      var wr = el("g", { class:"pb-flapR" }, r);
+      el("ellipse", { cx:13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(18 13 -24)" }, wr);
+      el("ellipse", { cx:10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(-14 10 -8)" }, wr);
+      el("circle", { cx:15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wr);
+      el("ellipse", { cx:0, cy:-14, rx:5.4, ry:13, fill:"#8c6fc4" }, r);
+      el("ellipse", { cx:0, cy:-16, rx:3, ry:10, fill:"#b9a5e2", opacity:".65" }, r);
+      el("circle", { cx:0, cy:-30, r:6.4, fill:"#8c6fc4" }, r);
+      el("circle", { cx:-2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
+      el("circle", { cx:2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
+      el("path", { d:"M-2,-36 q-4,-6 -6,-5 M2,-36 q4,-6 6,-5", fill:"none", stroke:"#7a5fb0", "stroke-width":1.8, "stroke-linecap":"round" }, r);
+      el("path", { d:"M-3,-5 l-4,4 M0,-5 v5 M3,-5 l4,4", stroke:"#8c6fc4", "stroke-width":2, fill:"none", "stroke-linecap":"round" }, r);
+    }
+  };
+
+  function buildWild(){
+    var list = LAYOUT.wild || [];
+    for(var i=0;i<list.length;i++){
+      var w = list[i];
+      var g = el("g", { class:"wild", "data-name":w.t, "data-x":w.x, "data-y":w.y,
+        transform:"translate(" + w.x + "," + w.y + ") scale(" + (w.s || 1) + ")" }, wildLayer);
+      if(PAINTERS[w.t]) PAINTERS[w.t](g, i * 0.55);
+    }
+  }
+
   /* ================= 지도 맞춤 ================= */
   function fitMap(){
     if(!LAYOUT) return;
@@ -1029,12 +1294,13 @@
 
   function buildMap(layout){
     clearLayer(routeLayer); clearLayer(stopLayer); clearLayer(scenery);
-    clearLayer(patches); clearLayer(pondLayer); clearLayer(heroLayer);
+    clearLayer(patches); clearLayer(pondLayer); clearLayer(heroLayer); clearLayer(wildLayer);
     segPaths = []; goldPaths = []; stopNodes = [];
     LAYOUT = layout;
     seed = layout.key === "wide" ? 20261205 : 77120531;
     buildRoute();
     buildScenery();
+    buildWild();
     buildStops();
     heroG = buildHero();
     fitMap();
@@ -1077,10 +1343,9 @@
     }
     for(var s=0;s<stopNodes.length;s++){
       var node = stopNodes[s];
-      var done = curProgress >= s + 0.999;
-      var isCurrent = !done && Math.floor(curProgress + 0.0001) === s;
+      var done = !!state.done[s];
       node.classList.toggle("done", done);
-      node.classList.toggle("current", isCurrent);
+      node.classList.toggle("open", !done);
     }
   }
 
@@ -1110,11 +1375,6 @@
       return;
     }
     curProgress += diff * (1 - Math.exp(-dt * 5.4));
-    var passed = Math.floor(curProgress + 0.0001);
-    if(passed > lastPassed){
-      for(var i=lastPassed; i<passed; i++) sparkleAt(LAYOUT.stops[i], 0);
-      lastPassed = passed;
-    }
     setHero();
     updateRouteVisual();
     rafId = requestAnimationFrame(step);
@@ -1209,12 +1469,13 @@
     if(n >= TOTAL){
       hudEl.classList.add("done");
       hudNum.textContent = "★";
-      hudVal.textContent = "여정 완료! 포켓몬고 출발!";
+      hudLbl.textContent = "여정";
+      hudVal.textContent = "완료! 포켓몬고 출발!";
     } else {
       hudEl.classList.remove("done");
-      var next = state.done.indexOf(false);
-      hudNum.textContent = String(next + 1);
-      hudVal.textContent = MISSIONS[next];
+      hudNum.innerHTML = BALL_MARK;
+      hudLbl.textContent = "남은 여정";
+      hudVal.textContent = (TOTAL - n) + "개 · 아무거나 먼저 도전!";
     }
   }
 
