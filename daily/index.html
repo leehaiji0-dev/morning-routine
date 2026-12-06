@@ -313,7 +313,18 @@
   .step:active{background:#F1F6FC}
   .goalnum{min-width:58px;height:40px;display:grid;place-items:center;border-radius:11px;border:2.5px solid #E6EFF8;background:#fff;font-size:14px;font-weight:900;color:#3F8A2C;font-variant-numeric:tabular-nums}
   .goalnum[data-goal="1"]{color:#7A889B}
-  .art-sel{height:40px;border:2.5px solid #DDE8F3;border-radius:11px;padding:0 8px;font-size:12.5px;font-weight:900;color:#3C4657;background:#fff;font-family:inherit;flex:0 0 auto}
+  .art-pick{display:flex;align-items:center;gap:6px;height:40px;padding:0 9px 0 5px;border:2.5px solid #DDE8F3;border-radius:11px;background:#fff;font-family:inherit;cursor:pointer;flex:0 0 auto}
+  .art-pick .ap-ic{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#F3F8FD;overflow:hidden;flex:0 0 auto}
+  .art-pick .ap-ic svg{width:27px;height:27px;display:block}
+  .art-pick .ap-name{font-size:12.5px;font-weight:900;color:#3C4657;white-space:nowrap}
+  .erow.artpicking .art-pick{border-color:#FFC93C;background:#FFF9E2}
+  .art-tray{display:none;width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-top:8px;border-top:2px dashed #E4EEF8;margin-top:1px}
+  .erow.artpicking .art-tray{display:grid}
+  .art-tray button{border:2.5px solid #E6EFF8;background:#fff;border-radius:12px;padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit}
+  .art-tray button.on{border-color:#FFC93C;background:#FFF9E2;box-shadow:0 0 0 3px rgba(255,214,74,.22)}
+  .art-tray button .ic{width:36px;height:36px;display:grid;place-items:center;overflow:hidden}
+  .art-tray button .ic svg{width:100%;height:100%;display:block}
+  .art-tray button .nm{font-size:9px;font-weight:900;color:#7A889B;letter-spacing:-.03em;white-space:nowrap}
   .erow .del{width:40px;height:40px;align-self:flex-start;font-size:15px}
   .mon-tray{display:none;width:100%;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding-top:8px;border-top:2px dashed #E4EEF8;margin-top:1px}
   .erow.picking .mon-tray{display:grid}
@@ -353,6 +364,7 @@
   .done-confetti span{position:absolute;font-size:20px;animation:fall 2.6s linear infinite;opacity:.95}
   @media (max-width:560px){
     .mon-tray{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .art-tray{grid-template-columns:repeat(4,minmax(0,1fr))}
     .erow-main{flex:1 1 100%}
     .te-foot{flex-wrap:wrap}
     .te-foot .btn{height:48px}
@@ -671,7 +683,7 @@
       <button class="x" id="taskEditClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
-      <p class="te-note">이름을 고치고, <b>목표 횟수</b>를 정해요. 2회 이상이면 누를 때마다 하나씩 채워져요. 아이콘(포켓몬)과 그림도 바꿀 수 있어요. <b>+ 할 일 추가</b>로 늘리고 <b>✕</b>로 줄여요. <b>저장</b>을 누르면 태블릿에 반영돼요.</p>
+      <p class="te-note">이름을 고치고, <b>목표 횟수</b>를 정해요. 2회 이상이면 누를 때마다 하나씩 채워져요. 아이콘(포켓몬)과 <b>그림</b>도 바꿀 수 있어요 — 그림 단추를 누르면 한자·수학·독해·어휘·교구수업·태권도 등 그림이 미리보기로 펼쳐져요. <b>+ 할 일 추가</b>로 늘리고 <b>✕</b>로 줄여요. <b>저장</b>을 누르면 태블릿에 반영돼요.</p>
       <div class="te-list" id="taskEditList"></div>
       <button class="add-task" id="taskAddBtn" type="button">+ 할 일 추가</button>
     </div>
@@ -943,6 +955,215 @@
     return wrap(G(s));
   }
 
+  /* ---------- 7. 한자 1 (붓글씨 노트) ---------- */
+  var SERIF_FONT = 'font-family="\'Nanum Myeongjo\',\'Noto Serif KR\',serif"';
+
+  function artHanja1() {
+    var s = '', LINE = '#E7D6B4';
+    s += '<ellipse cx="100" cy="186" rx="70" ry="7" fill="#EEF2F7" stroke="none"/>';
+    s += '<rect x="26" y="32" width="136" height="150" rx="13" fill="#FFF9E9"/>';
+    s += '<rect x="37" y="43" width="114" height="128" rx="7" fill="#FFFDF4" stroke="' + LINE + '" stroke-width="2.2"/>';
+    for (var r = 1; r < 4; r++) {
+      s += '<path d="M37 ' + (43 + r * 32) + ' h114" stroke="' + LINE + '" stroke-width="2.2" stroke-linecap="round"/>';
+    }
+    s += '<path d="M94 43 v128" stroke="' + LINE + '" stroke-width="2.2"/>';
+    s += '<text x="65" y="97" text-anchor="middle" font-size="37" font-weight="900" fill="' + INK + '" stroke="none" ' + SERIF_FONT + '>漢</text>';
+    s += '<text x="65" y="153" text-anchor="middle" font-size="27" font-weight="900" fill="#C2CCD7" stroke="none" ' + SERIF_FONT + '>字</text>';
+    s += '<g transform="rotate(-24 151 106)">' +
+      '<rect x="143" y="34" width="16" height="64" rx="8" fill="#C08A4E"/>' +
+      '<rect x="140" y="96" width="22" height="12" rx="3" fill="#EDE7DA"/>' +
+      '<path d="M141 108 h20 l-10 42 z" fill="#2E2A26"/>' +
+      '</g>';
+    s += spark(176, 60, 6, '#8FD0F5');
+    return wrap(G(s));
+  }
+
+  /* ---------- 8. 한자 2 (급수 카드와 도장) ---------- */
+  function artHanja2() {
+    var s = '';
+    s += '<ellipse cx="100" cy="184" rx="64" ry="8" fill="#EEF2F7" stroke="none"/>';
+    s += '<g transform="rotate(-10 100 104)"><rect x="42" y="38" width="98" height="128" rx="14" fill="#E4EFFB"/></g>';
+    s += '<g transform="rotate(5 104 104)">' +
+      '<rect x="48" y="32" width="104" height="132" rx="14" fill="#FFFFFF"/>' +
+      '<text x="100" y="109" text-anchor="middle" font-size="62" font-weight="900" fill="' + INK + '" stroke="none" ' + SERIF_FONT + '>字</text>' +
+      '<rect x="116" y="128" width="26" height="26" rx="7" fill="#D5443C"/>' +
+      '<text x="129" y="147" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF" stroke="none" ' + SERIF_FONT + '>印</text>' +
+      '</g>';
+    s += '<g transform="rotate(-14 26 140)">' +
+      '<rect x="19" y="112" width="15" height="30" rx="7" fill="#D5443C"/>' +
+      '<rect x="12" y="140" width="29" height="15" rx="5" fill="#A33A33"/>' +
+      '</g>';
+    s += spark(170, 46, 6, '#8FD0F5') + spark(34, 76, 5);
+    return wrap(G(s));
+  }
+
+  /* ---------- 9. 독해 ---------- */
+  function artReading() {
+    var s = '';
+    s += '<ellipse cx="100" cy="180" rx="74" ry="8" fill="#EEF2F7" stroke="none"/>';
+    s += '<path d="M100 66 q-36 -14 -66 0 v88 q30 -12 66 0 z" fill="#FFFFFF"/>';
+    s += '<path d="M100 66 q36 -14 66 0 v88 q-30 -12 -66 0 z" fill="#FFFDF6"/>';
+    s += '<path d="M100 66 v88" stroke="' + INK + '" stroke-width="3.2"/>';
+    for (var i = 0; i < 4; i++) s += '<path d="M52 ' + (92 + i * 15) + ' h34" stroke="#C9D6E4" stroke-width="3.4" stroke-linecap="round"/>';
+    for (var j = 0; j < 3; j++) s += '<path d="M114 ' + (92 + j * 15) + ' h34" stroke="#C9D6E4" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<circle cx="132" cy="104" r="27" fill="#CDEBFF" fill-opacity=".5" stroke="' + INK + '" stroke-width="5"/>';
+    s += '<path d="M151 123 l22 22" stroke="' + INK + '" stroke-width="8" stroke-linecap="round"/>';
+    s += '<path d="M120 94 q10 -9 22 -3" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
+    s += '<g transform="rotate(-40 44 56)">' +
+      '<rect x="38" y="16" width="13" height="44" rx="3" fill="#FFC94A"/>' +
+      '<path d="M38 60 h13 l-6.5 12 z" fill="#F6E2BE"/>' +
+      '<path d="M42.5 66 l2 6 l2 -6 z" fill="' + INK + '"/>' +
+      '<rect x="38" y="9" width="13" height="9" rx="3" fill="#F28B82"/>' +
+      '</g>';
+    s += spark(42, 132, 5, '#8FD0F5');
+    return wrap(G(s));
+  }
+
+  /* ---------- 10. 어휘 ---------- */
+  function artVocab() {
+    var s = '';
+    s += '<ellipse cx="100" cy="182" rx="70" ry="8" fill="#EEF2F7" stroke="none"/>';
+    s += '<g transform="rotate(-7 82 76)">' +
+      '<rect x="30" y="30" width="104" height="72" rx="14" fill="#EAF3FF"/>' +
+      '<text x="82" y="79" text-anchor="middle" font-size="30" font-weight="900" fill="' + INK + '" stroke="none" font-family="sans-serif">낱말</text>' +
+      '</g>';
+    s += '<g transform="rotate(6 118 132)">' +
+      '<rect x="60" y="100" width="112" height="70" rx="14" fill="#FFFFFF"/>' +
+      '<rect x="74" y="113" width="32" height="17" rx="8.5" fill="#7BC48A" stroke="none"/>' +
+      '<text x="90" y="126" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF" stroke="none" font-family="sans-serif">뜻</text>' +
+      '<path d="M114 122 h44 M74 146 h76" stroke="#C9D6E4" stroke-width="3.4" stroke-linecap="round"/>' +
+      '</g>';
+    s += spark(168, 58, 7) + spark(22, 120, 5, '#8FD0F5');
+    return wrap(G(s));
+  }
+
+  /* ---------- 11. 교구수업 (칠교) ---------- */
+  function artManipulative() {
+    var s = '';
+    s += '<rect x="12" y="28" width="176" height="144" rx="18" fill="#F4F9FF"/>';
+    s += '<path d="M46 104 L100 104 L73 54 Z" fill="#F28B82"/>';
+    s += '<rect x="108" y="54" width="44" height="44" rx="6" fill="#7FB2E5"/>';
+    s += '<path d="M156 98 L182 98 L169 72 Z" fill="#FFC94A"/>';
+    s += '<path d="M48 156 L104 156 L76 108 Z" fill="#7BC48A"/>';
+    s += '<path d="M112 156 L150 156 L164 126 L126 126 Z" fill="#B79CE8"/>';
+    s += spark(32, 130, 5, '#8FD0F5');
+    return wrap(G(s));
+  }
+
+  /* ---------- 12. 태권도 ---------- */
+  function artTaekwondo() {
+    var s = '', DOBOK = '#FFFFFF';
+    s += '<circle cx="100" cy="96" r="80" fill="#E8F3FF" stroke="none"/>';
+    s += '<ellipse cx="100" cy="184" rx="54" ry="7" fill="#DCE9F6" stroke="none"/>';
+    s += '<path d="M92 112 l-12 62 h18 l12 -58 z" fill="' + DOBOK + '"/>';
+    s += '<ellipse cx="86" cy="180" rx="14" ry="7" fill="' + SKIN + '"/>';
+    s += '<path d="M108 108 l42 -30 l12 16 l-40 32 z" fill="' + DOBOK + '"/>';
+    s += '<ellipse cx="162" cy="82" rx="15" ry="8" fill="' + SKIN + '" transform="rotate(-34 162 82)"/>';
+    s += '<path d="M80 60 q20 -12 40 0 l6 56 h-52 z" fill="' + DOBOK + '"/>';
+    s += '<path d="M92 58 l8 18 l8 -18" fill="none" stroke="#C9D6E4" stroke-width="3"/>';
+    s += '<path d="M82 70 q-26 10 -20 34" fill="none" stroke="' + DOBOK + '" stroke-width="14" stroke-linecap="round"/>';
+    s += '<circle cx="62" cy="108" r="9" fill="' + SKIN + '"/>';
+    s += '<path d="M118 70 q22 -8 24 -26" fill="none" stroke="' + DOBOK + '" stroke-width="14" stroke-linecap="round"/>';
+    s += '<circle cx="143" cy="42" r="9" fill="' + SKIN + '"/>';
+    s += '<rect x="76" y="104" width="48" height="13" rx="5" fill="#2E2A26"/>';
+    s += '<rect x="84" y="117" width="9" height="20" rx="4" fill="#2E2A26"/>';
+    s += boyHead(100, 42, 21, { open: true });
+    s += spark(180, 60, 8) + spark(174, 98, 5, '#8FD0F5');
+    return wrap(G(s));
+  }
+
+  /* ---------- 13. 미술 (그리기) ---------- */
+  function artDrawing() {
+    var s = '';
+    s += '<circle cx="100" cy="96" r="80" fill="#FFF3F8" stroke="none"/>';
+    s += '<ellipse cx="100" cy="184" rx="62" ry="7" fill="#F3E3EC" stroke="none"/>';
+    s += '<g transform="rotate(-5 96 100)">' +
+      '<rect x="36" y="36" width="116" height="120" rx="8" fill="#FFFFFF"/>' +
+      '<circle cx="64" cy="66" r="11" fill="#FFC94A"/>' +
+      '<path d="M64 48 v-7 M64 91 v-7 M46 66 h-7 M89 66 h-7" stroke="#FFC94A" stroke-width="3.4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M44 140 L76 98 L108 140 Z" fill="#9FD8F5"/>' +
+      '<path d="M88 140 L116 106 L144 140 Z" fill="#7BC48A"/>' +
+      '<path d="M40 140 h108" stroke="#C9D6E4" stroke-width="3.4" stroke-linecap="round"/>' +
+      '</g>';
+    var cols = ['#F28B82', '#7FB2E5', '#7BC48A'];
+    for (var i = 0; i < 3; i++) {
+      var x = 118 + i * 22;
+      s += '<g transform="rotate(' + (-12 + i * 9) + ' ' + (x + 6) + ' 150)">' +
+        '<rect x="' + x + '" y="116" width="13" height="44" rx="3" fill="' + cols[i] + '"/>' +
+        '<path d="M' + x + ' 160 h13 l-6.5 13 z" fill="' + cols[i] + '"/>' +
+        '<rect x="' + x + '" y="120" width="13" height="7" fill="#FFFFFF" opacity=".75" stroke="none"/>' +
+        '</g>';
+    }
+    s += spark(172, 52, 6, '#F5B9D3');
+    return wrap(G(s));
+  }
+
+  /* ---------- 14. 음악 (피아노) ---------- */
+  function artMusic() {
+    var s = '';
+    s += '<circle cx="100" cy="96" r="80" fill="#F1F0FF" stroke="none"/>';
+    s += '<g><ellipse cx="66" cy="62" rx="11" ry="8" fill="' + INK + '" stroke="none" transform="rotate(-18 66 62)"/>' +
+      '<path d="M76 60 V30" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M76 30 q12 4 12 16" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></g>';
+    s += '<g><ellipse cx="118" cy="48" rx="11" ry="8" fill="' + INK + '" stroke="none" transform="rotate(-18 118 48)"/>' +
+      '<path d="M128 46 V16" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M128 16 q12 4 12 16" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></g>';
+    s += '<rect x="24" y="88" width="152" height="72" rx="10" fill="#FFFFFF"/>';
+    for (var i = 1; i < 8; i++) s += '<path d="M' + (24 + i * 19) + ' 110 v50" stroke="#C9D6E4" stroke-width="2.4"/>';
+    [43, 62, 100, 119, 157].forEach(function (x) {
+      s += '<rect x="' + x + '" y="88" width="11" height="32" rx="3" fill="#2E2A26"/>';
+    });
+    s += spark(160, 52, 6, '#B79CE8');
+    return wrap(G(s));
+  }
+
+  /* ---------- 15. 운동 (줄넘기) ---------- */
+  function artSport() {
+    var s = '';
+    s += '<circle cx="100" cy="96" r="80" fill="#EFFBF3" stroke="none"/>';
+    s += '<path d="M46 158 C46 58 154 58 154 158" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
+    s += '<g transform="rotate(-10 46 168)"><rect x="39" y="150" width="15" height="36" rx="7" fill="#F28B82"/></g>';
+    s += '<g transform="rotate(10 154 168)"><rect x="146" y="150" width="15" height="36" rx="7" fill="#F28B82"/></g>';
+    s += spark(96, 96, 7) + spark(126, 120, 5, '#8FD0F5');
+    s += '<path d="M64 172 h16 M120 172 h16" stroke="#9FD8C4" stroke-width="3.4" stroke-linecap="round"/>';
+    return wrap(G(s));
+  }
+
+  /* ---------- 16. 블록 ---------- */
+  function artLego() {
+    var s = '';
+    s += '<circle cx="100" cy="96" r="80" fill="#FFF6EC" stroke="none"/>';
+    function brick(x, y, w, c, studs) {
+      var b = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="30" rx="5" fill="' + c + '"/>';
+      for (var i = 0; i < studs; i++) {
+        var sx = x + 10 + i * ((w - 20) / Math.max(1, studs - 1));
+        b += '<rect x="' + (sx - 8) + '" y="' + (y - 7) + '" width="16" height="10" rx="4" fill="' + c + '"/>';
+      }
+      return b;
+    }
+    s += brick(34, 134, 82, '#F28B82', 3);
+    s += brick(122, 134, 44, '#7FB2E5', 2);
+    s += brick(56, 98, 82, '#FFC94A', 3);
+    s += brick(78, 62, 44, '#7BC48A', 2);
+    s += spark(166, 54, 6, '#F5B9D3');
+    return wrap(G(s));
+  }
+
+  /* ---------- 17. 영어 (ABC) ---------- */
+  function artEnglish() {
+    var s = '';
+    s += '<circle cx="100" cy="96" r="80" fill="#EDF7FF" stroke="none"/>';
+    var blocks = [[44, 44, 'A', '#7FB2E5', -8], [96, 58, 'B', '#7BC48A', 7], [58, 108, 'C', '#FFC94A', -4]];
+    blocks.forEach(function (b) {
+      s += '<g transform="rotate(' + b[4] + ' ' + (b[0] + 27) + ' ' + (b[1] + 27) + ')">' +
+        '<rect x="' + b[0] + '" y="' + b[1] + '" width="54" height="54" rx="11" fill="' + b[3] + '"/>' +
+        '<text x="' + (b[0] + 27) + '" y="' + (b[1] + 38) + '" text-anchor="middle" font-size="30" font-weight="900" fill="#FFFFFF" stroke="none" font-family="sans-serif">' + b[2] + '</text>' +
+        '</g>';
+    });
+    s += spark(160, 52, 7) + spark(34, 150, 5, '#8FD0F5');
+    return wrap(G(s));
+  }
+
   /* ---------- Pikachu ---------- */
   function pikachuSVG(size, opts) {
     opts = opts || {};
@@ -1055,6 +1276,9 @@
 
   global.ART = {
     korean: artKorean, science: artScience, math: artMath, pizza: artPizza,
+    hanja1: artHanja1, hanja2: artHanja2, reading: artReading, vocab: artVocab,
+    manipulative: artManipulative, taekwondo: artTaekwondo, art: artDrawing,
+    music: artMusic, sport: artSport, lego: artLego, english: artEnglish,
     booksEn: function (n) { return artBooks('en', n); },
     booksKo: function (n) { return artBooks('ko', n); },
     pikachu: pikachuSVG, mon: monSVG, MONS: MONS, boyHead: boyHead
@@ -1071,7 +1295,7 @@
   var WEEK_KO = ['월', '화', '수', '목', '금', '토', '일'];
   var SUN_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var MON_KEYS = ['pikachu', 'bulbasaur', 'squirtle', 'charmander', 'eevee', 'jigglypuff', 'snorlax', 'psyduck'];
-  var ART_FOR_CHECK = ['korean', 'science', 'math', 'pizza'];
+  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   var DEFAULTS = {
@@ -1080,7 +1304,7 @@
     wakeLock: true,
     today: [
       { id: 't1', label: '구몬 국어', kind: 'check', art: 'korean', mon: 'pikachu' },
-      { id: 't2', label: '구몬 과학', kind: 'check', art: 'science', mon: 'bulbasaur' },
+      { id: 't2', label: '구몬 과학', kind: 'check', art: 'hanja1', mon: 'bulbasaur' },
       { id: 't3', label: '재능 수학', kind: 'check', art: 'math', mon: 'squirtle' },
       { id: 't4', label: '재능 피자', kind: 'check', art: 'pizza', mon: 'charmander' },
       { id: 't5', label: '영어 책 3권 읽기', kind: 'books', goal: 3, lang: 'en', art: 'booksEn', mon: 'eevee' },
@@ -1176,9 +1400,29 @@
     return s;
   }
 
+  /* 2번째 할 일의 기본 그림을 과학 → 한자1로 한 번만 바꾼다.
+     한 번 적용한 뒤에는 사용자가 다른 그림을 골라도 그 값을 그대로 둔다. */
+  var ART_MIG_KEY = 'kh_daily_art_hanja_mig_v1';
+  function migrateHanjaArt(raw) {
+    var done = false;
+    try { done = localStorage.getItem(ART_MIG_KEY) === '1'; } catch (e) { done = true; }
+    if (done) return;
+    try {
+      if (raw && raw.settings && Array.isArray(raw.settings.today)) {
+        raw.settings.today.forEach(function (it, i) {
+          if (!it || typeof it !== 'object') return;
+          var isSecond = (i === 1) || it.id === 't2';
+          if (isSecond && it.art === 'science') it.art = 'hanja1';
+        });
+      }
+      localStorage.setItem(ART_MIG_KEY, '1');
+    } catch (e) {}
+  }
+
   function loadStore() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+    migrateHanjaArt(raw);
     var tk = dateKey(new Date());
     var st = {
       settings: normalizeSettings(raw && raw.settings),
@@ -1840,14 +2084,34 @@
   }
 
   /* ---------------- 오늘 할 일 수정 (태블릿) ---------------- */
-  var TE_ARTS = [
+  var ART_LIST = [
     { art: 'korean', lang: 'en', name: '국어' },
-    { art: 'science', lang: 'en', name: '과학' },
+    { art: 'hanja1', lang: 'en', name: '한자 1' },
+    { art: 'hanja2', lang: 'en', name: '한자 2' },
     { art: 'math', lang: 'en', name: '수학' },
+    { art: 'science', lang: 'en', name: '과학' },
+    { art: 'reading', lang: 'en', name: '독해' },
+    { art: 'vocab', lang: 'en', name: '어휘' },
+    { art: 'manipulative', lang: 'en', name: '교구수업' },
     { art: 'pizza', lang: 'en', name: '피자' },
+    { art: 'taekwondo', lang: 'en', name: '태권도' },
+    { art: 'art', lang: 'en', name: '미술' },
+    { art: 'music', lang: 'en', name: '음악' },
+    { art: 'sport', lang: 'en', name: '줄넘기' },
+    { art: 'lego', lang: 'en', name: '블록' },
+    { art: 'english', lang: 'en', name: '영어' },
     { art: 'booksKo', lang: 'ko', name: '한글책' },
     { art: 'booksEn', lang: 'en', name: '영어책' }
   ];
+
+  function artMeta(key) {
+    for (var i = 0; i < ART_LIST.length; i++) if (ART_LIST[i].art === key) return ART_LIST[i];
+    return ART_LIST[0];
+  }
+  function artThumb(key) {
+    var fn = A[key] || A.korean;
+    return fn(0);
+  }
 
   function teCount() {
     var n = $('#taskEditList') ? $('#taskEditList').querySelectorAll('.erow').length : 0;
@@ -1869,8 +2133,9 @@
     row.setAttribute('data-goal', goal);
     row.setAttribute('data-mon', mon);
     var artOpts = '';
-    TE_ARTS.forEach(function (a) {
-      artOpts += '<option value="' + a.art + '"' + (a.art === art ? ' selected' : '') + '>' + a.name + '</option>';
+    ART_LIST.forEach(function (a) {
+      artOpts += '<button type="button" data-art="' + a.art + '" class="' + (a.art === art ? 'on' : '') + '" aria-label="' + a.name + '">' +
+        '<span class="ic">' + artThumb(a.art) + '</span><span class="nm">' + a.name + '</span></button>';
     });
     var tray = '';
     MON_KEYS.forEach(function (k) {
@@ -1887,11 +2152,15 @@
           '<span class="goalnum" data-goal="' + goal + '">' + goal + '회</span>' +
           '<button class="step plus" type="button" aria-label="목표 횟수 늘리기">+</button>' +
           '<span class="lbl">그림</span>' +
-          '<select class="art-sel" aria-label="그림 고르기">' + artOpts + '</select>' +
+          '<button class="art-pick" type="button" aria-label="그림 고르기">' +
+            '<span class="ap-ic">' + artThumb(art) + '</span>' +
+            '<span class="ap-name">' + artMeta(art).name + '</span>' +
+          '</button>' +
         '</div>' +
       '</div>' +
       '<button class="del" type="button" aria-label="이 할 일 지우기">✕</button>' +
-      '<div class="mon-tray">' + tray + '</div>';
+      '<div class="mon-tray">' + tray + '</div>' +
+      '<div class="art-tray">' + artOpts + '</div>';
 
     function setGoal(g) {
       g = Math.max(1, Math.min(10, Math.round(g) || 1));
@@ -1902,7 +2171,10 @@
     }
     row.querySelector('.minus').addEventListener('click', function () { setGoal(parseInt(row.getAttribute('data-goal'), 10) - 1); });
     row.querySelector('.plus').addEventListener('click', function () { setGoal(parseInt(row.getAttribute('data-goal'), 10) + 1); });
-    row.querySelector('.mon-pick').addEventListener('click', function () { row.classList.toggle('picking'); });
+    row.querySelector('.mon-pick').addEventListener('click', function () {
+      row.classList.remove('artpicking');
+      row.classList.toggle('picking');
+    });
     Array.prototype.forEach.call(row.querySelectorAll('.mon-tray button'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-mon');
@@ -1913,12 +2185,22 @@
         row.classList.remove('picking');
       });
     });
-    row.querySelector('.art-sel').addEventListener('change', function () {
-      var v = this.value;
-      var meta = TE_ARTS[0];
-      TE_ARTS.forEach(function (x) { if (x.art === v) meta = x; });
-      row.setAttribute('data-art', meta.art);
-      row.setAttribute('data-lang', meta.lang);
+    row.querySelector('.art-pick').addEventListener('click', function () {
+      row.classList.remove('picking');
+      row.classList.toggle('artpicking');
+    });
+    Array.prototype.forEach.call(row.querySelectorAll('.art-tray button'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-art');
+        if (!v) return;
+        var meta = artMeta(v);
+        row.setAttribute('data-art', meta.art);
+        row.setAttribute('data-lang', meta.lang);
+        row.querySelector('.art-pick .ap-ic').innerHTML = artThumb(meta.art);
+        row.querySelector('.art-pick .ap-name').textContent = meta.name;
+        Array.prototype.forEach.call(row.querySelectorAll('.art-tray button'), function (x) { x.classList.toggle('on', x === b); });
+        row.classList.remove('artpicking');
+      });
     });
     row.querySelector('.del').addEventListener('click', function () { row.remove(); teCount(); });
     return row;
