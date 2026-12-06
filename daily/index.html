@@ -1439,7 +1439,8 @@
 
   function awardStamp() {
     var tk = dateKey(new Date());
-    if (!allDone() || store.days[tk]) return;
+    if (!allDone()) return;
+    if (store.days[tk]) { renderWeek(); return; }
     var tp = todayPartner();
     store.days[tk] = { full: true, stamp: tp };
     store.collection[tp] = (store.collection[tp] || 0) + 1;
