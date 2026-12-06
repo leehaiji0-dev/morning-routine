@@ -1716,10 +1716,6 @@
     row.setAttribute('data-art', it.art || ART_FOR_CHECK[idx % ART_FOR_CHECK.length]);
     row.setAttribute('data-lang', it.lang || 'en');
     row.setAttribute('data-mon', it.mon || MON_KEYS[idx % MON_KEYS.length]);
-    row.setAttribute('data-kind', it.kind || 'check');
-    row.setAttribute('data-art', it.art || ART_FOR_CHECK[idx % ART_FOR_CHECK.length]);
-    row.setAttribute('data-lang', it.lang || 'en');
-    row.setAttribute('data-mon', it.mon || MON_KEYS[idx % MON_KEYS.length]);
     row.setAttribute('data-goal', String(it.goal || (it.kind === 'books' ? 3 : 1)));
     row.setAttribute('data-unit', it.unit || (it.kind === 'books' ? '권' : '회'));
     row.innerHTML = '<span class="mon">' + A.mon(it.mon || MON_KEYS[0], 32) + '</span>' +
