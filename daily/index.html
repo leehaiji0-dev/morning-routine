@@ -1121,11 +1121,13 @@
   function artSport() {
     var s = '';
     s += '<circle cx="100" cy="96" r="80" fill="#EFFBF3" stroke="none"/>';
-    s += '<path d="M46 158 C46 58 154 58 154 158" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
-    s += '<g transform="rotate(-10 46 168)"><rect x="39" y="150" width="15" height="36" rx="7" fill="#F28B82"/></g>';
-    s += '<g transform="rotate(10 154 168)"><rect x="146" y="150" width="15" height="36" rx="7" fill="#F28B82"/></g>';
-    s += spark(96, 96, 7) + spark(126, 120, 5, '#8FD0F5');
-    s += '<path d="M64 172 h16 M120 172 h16" stroke="#9FD8C4" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<path d="M44 94 C44 44 156 44 156 94" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M44 94 L112 160" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M156 94 L88 160" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>';
+    s += '<g transform="rotate(-49 112 166)"><rect x="105" y="156" width="14" height="26" rx="6.5" fill="#F28B82"/></g>';
+    s += '<g transform="rotate(49 88 166)"><rect x="81" y="156" width="14" height="26" rx="6.5" fill="#F28B82"/></g>';
+    s += spark(100, 100, 7) + spark(140, 120, 5, '#8FD0F5');
+    s += '<path d="M150 152 h16 M34 152 h16" stroke="#9FD8C4" stroke-width="3.4" stroke-linecap="round"/>';
     return wrap(G(s));
   }
 
