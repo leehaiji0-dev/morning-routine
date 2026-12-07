@@ -86,7 +86,7 @@
 
   /* ================= today ================= */
   .today-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex}
-  .today{flex:1 1 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+  .today{flex:1 1 auto;display:grid;grid-template-columns:repeat(var(--today-cols,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
   .task{
     position:relative;background:var(--card);border:3px solid #D6E5F3;border-radius:20px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
@@ -115,6 +115,20 @@
     color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:2px;
   }
   .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:18px;margin-top:3px}
+  .t-meta.has-sub{height:auto;margin-top:4px;max-width:100%}
+  .t-sub{
+    display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    font-size:clamp(10px,1.5vh,14px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
+    color:#5B3FBF;background:#F2EDFF;border:2px solid #DCD1FA;border-radius:999px;
+    padding:2px 9px;white-space:nowrap;
+  }
+  .t-sub b{background:#7C5CE0;color:#fff;border-radius:6px;padding:0 5px;font-size:.94em;letter-spacing:0}
+  .t-sub.rest{color:#6C7889;background:#F1F6FC;border-color:#E1EAF4;font-weight:800;gap:3px}
+  .task.rest,.task.rest.done{background:#F7FAFD;border-color:#E2ECF6;box-shadow:0 5px 0 rgba(150,180,205,.14)}
+  .task.rest.done .t-check{display:none}
+  .task.rest.done .t-art{opacity:.5;filter:saturate(.7)}
+  .task.rest.done .t-num{border-color:#CFDCE9;color:#93A2B3}
+  .task.rest.done .t-label{color:#7A889B}
   .t-pips{display:flex;align-items:center;gap:3px}
   .pip{width:15px;height:13px;border-radius:3px;border:2px solid #C9D8E6;background:#F2F7FB;display:block}
   .pip.on{background:linear-gradient(180deg,#FFE072,#FFCE3E);border-color:#E0A81C}
@@ -1300,6 +1314,54 @@
   var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  /* ---------------- 메가어휘력 인증챌린지 일정 (2026-12-07 ~ 2027-03-05) ---------------- */
+  var MV_ID = 't7';
+  var MV_ITEM = { id: MV_ID, label: '메가어휘력', kind: 'check', goal: 1, unit: '회', lang: 'en', art: 'vocab', mon: 'psyduck' };
+  var MV_START = '2026-12-07';
+  var MV_END = '2027-03-05';
+  /* 분량표에 있는 날은 그날 할 페이지, 없는 날(주말·공휴일)은 쉬는 날로 본다. */
+  var MV_PLAN = {
+    '2026-12-07': 'P1 ~11p', '2026-12-08': 'P1 ~15p', '2026-12-09': 'P1 ~19p',
+    '2026-12-10': 'P1 ~23p', '2026-12-11': 'P1 ~27p',
+    '2026-12-14': 'P1 ~35p', '2026-12-15': 'P1 ~39p', '2026-12-16': 'P1 ~43p',
+    '2026-12-17': 'P1 ~47p', '2026-12-18': 'P1 ~51p',
+    '2026-12-21': 'P1 ~59p', '2026-12-22': 'P1 ~63p', '2026-12-23': 'P1 ~67p',
+    '2026-12-24': 'P1 ~71p',
+    '2026-12-28': 'P1 ~75p', '2026-12-29': 'P1 ~83p', '2026-12-30': 'P1 ~87p',
+    '2026-12-31': 'P1 ~91p',
+    '2027-01-04': 'P1 ~95p', '2027-01-05': 'P1 ~99p',
+    '2027-01-06': 'P2 ~11p', '2027-01-07': 'P2 ~15p', '2027-01-08': 'P2 ~19p',
+    '2027-01-11': 'P2 ~23p', '2027-01-12': 'P2 ~27p',
+    '2027-01-13': 'P2 ~35p', '2027-01-14': 'P2 ~39p', '2027-01-15': 'P2 ~43p',
+    '2027-01-18': 'P2 ~47p', '2027-01-19': 'P2 ~51p',
+    '2027-01-20': 'P2 ~59p', '2027-01-21': 'P2 ~63p', '2027-01-22': 'P2 ~67p',
+    '2027-01-25': 'P2 ~71p', '2027-01-26': 'P2 ~75p',
+    '2027-01-27': 'P2 ~83p', '2027-01-28': 'P2 ~87p', '2027-01-29': 'P2 ~91p',
+    '2027-02-01': 'P2 ~95p', '2027-02-02': 'P2 ~99p',
+    '2027-02-03': 'P3 ~11p', '2027-02-04': 'P3 ~15p', '2027-02-05': 'P3 ~19p',
+    '2027-02-10': 'P3 ~23p', '2027-02-11': 'P3 ~27p',
+    '2027-02-12': 'P3 ~35p', '2027-02-15': 'P3 ~39p', '2027-02-16': 'P3 ~43p',
+    '2027-02-17': 'P3 ~47p', '2027-02-18': 'P3 ~51p',
+    '2027-02-19': 'P3 ~59p', '2027-02-22': 'P3 ~63p', '2027-02-23': 'P3 ~67p',
+    '2027-02-24': 'P3 ~71p', '2027-02-25': 'P3 ~75p',
+    '2027-02-26': 'P3 ~83p', '2027-03-02': 'P3 ~87p', '2027-03-03': 'P3 ~91p',
+    '2027-03-04': 'P3 ~95p', '2027-03-05': 'P3 ~99p'
+  };
+  function isMegaItem(it) { return !!it && (it.id === MV_ID || /메가어휘력/.test(it.label || '')); }
+  function megaInfo(k) {
+    var raw = MV_PLAN[k];
+    if (!raw) return null;
+    var m = /^(P\d)\s+(~\d+p)$/.exec(raw);
+    return m ? { book: m[1], amount: m[2] } : { book: '', amount: raw };
+  }
+  function megaToday() {
+    var k = dateKey(new Date());
+    if (k < MV_START || k > MV_END) return { state: 'none', key: k };
+    var info = megaInfo(k);
+    if (info) return { state: 'day', key: k, info: info };
+    return { state: 'rest', key: k };
+  }
+
   var DEFAULTS = {
     childName: '송경환',
     sound: true,
@@ -1310,7 +1372,8 @@
       { id: 't3', label: '재능 수학', kind: 'check', art: 'math', mon: 'squirtle' },
       { id: 't4', label: '재능 피자', kind: 'check', art: 'pizza', mon: 'charmander' },
       { id: 't5', label: '영어 책 3권 읽기', kind: 'books', goal: 3, lang: 'en', art: 'booksEn', mon: 'eevee' },
-      { id: 't6', label: '한글 책 3권 읽기', kind: 'books', goal: 3, lang: 'ko', art: 'booksKo', mon: 'jigglypuff' }
+      { id: 't6', label: '한글 책 3권 읽기', kind: 'books', goal: 3, lang: 'ko', art: 'booksKo', mon: 'jigglypuff' },
+      clone(MV_ITEM)
     ],
     week: [
       { id: 'w1', label: '재능 다하기', day: '' },
@@ -1495,6 +1558,19 @@
     return added > 0;
   }
 
+  /* 메가어휘력(12월~3월 인증챌린지) 항목을 저장된 목록에도 처음 한 번만 넣는다.
+     한 번 넣은 뒤에는 사용자가 지워도 다시 넣지 않는다. */
+  var MV_MIG_KEY = 'kh_daily_megavocab_added_v1';
+  function seedMegaVocabOnce() {
+    var done = false;
+    try { done = localStorage.getItem(MV_MIG_KEY) === '1'; } catch (e) { done = true; }
+    if (done) return;
+    var has = false;
+    store.settings.today.forEach(function (it) { if (isMegaItem(it)) has = true; });
+    if (!has) { store.settings.today.push(clone(MV_ITEM)); saveStore(); }
+    try { localStorage.setItem(MV_MIG_KEY, '1'); } catch (e) {}
+  }
+
   /* ---------------- sound ---------------- */
   var audioCtx = null;
   function audio() {
@@ -1576,6 +1652,8 @@
 
   /* ---------------- today state ---------------- */
   function stateOf(it) {
+    /* 메가어휘력: 일정표에 없는 날(주말·공휴일)은 쉬는 날로 보고 완료로 친다. */
+    if (isMegaItem(it) && megaToday().state === 'rest') return { n: 0, done: true };
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n > it.goal) n = it.goal;
@@ -1592,16 +1670,27 @@
   function renderCards(focusId) {
     var grid = $('#taskGrid');
     grid.innerHTML = '';
+    var cols = Math.max(6, Math.min(7, store.settings.today.length));
+    grid.style.setProperty('--today-cols', cols);
     var first = -1;
     store.settings.today.forEach(function (it, i) { if (first < 0 && !stateOf(it).done) first = i; });
     store.settings.today.forEach(function (it, i) {
       var st = stateOf(it);
+      var mv = isMegaItem(it) ? megaToday() : null;
+      var sub = '', subTxt = '';
+      if (mv && mv.state === 'rest') {
+        subTxt = '쉬는 날';
+        sub = '<span class="t-sub rest">🌙 쉬는 날</span>';
+      } else if (mv && mv.state === 'day') {
+        subTxt = '오늘 ' + mv.info.book + ' ' + mv.info.amount;
+        sub = '<span class="t-sub">오늘 <b>' + esc(mv.info.book) + '</b> ' + esc(mv.info.amount) + '</span>';
+      }
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'task' + (st.done ? ' done' : '') + (!st.done && i === first ? ' now' : '');
+      b.className = 'task' + (st.done ? ' done' : '') + (mv && mv.state === 'rest' ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
       b.setAttribute('data-id', it.id);
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
-      b.setAttribute('aria-label', (i + 1) + '번 ' + it.label + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (st.done ? ' 완료' : ''));
+      b.setAttribute('aria-label', (i + 1) + '번 ' + it.label + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
       var artFn = A[it.art] || A.korean;
       var pips = '';
       if (it.kind === 'books') {
@@ -1617,7 +1706,7 @@
         '<span class="t-mon">' + A.mon(it.mon, 42) + '</span></span>' +
         '<span class="t-art">' + artFn(st.n) + '</span>' +
         '<span class="t-label">' + esc(it.label) + '</span>' +
-        '<span class="t-meta">' + pips + '</span>' +
+        (sub ? '<span class="t-meta has-sub">' + sub + '</span>' : '<span class="t-meta">' + pips + '</span>') +
         '<span class="t-check"><i>' + CHECK + '</i></span>';
       b.addEventListener('click', function () { onTask(it); });
       grid.appendChild(b);
@@ -1630,6 +1719,10 @@
   }
 
   function onTask(it) {
+    if (isMegaItem(it) && megaToday().state === 'rest') {
+      toast('오늘은 메가어휘력 쉬는 날이에요');
+      return;
+    }
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n >= it.goal) {
@@ -2264,7 +2357,7 @@
 
   function resetTaskDefaults() {
     var ok = true;
-    try { ok = window.confirm('오늘 할 일을 처음 기본값(6개)으로 되돌릴까요? 저장을 눌러야 바뀌어요.'); } catch (e) { ok = true; }
+    try { ok = window.confirm('오늘 할 일을 처음 기본값(' + DEFAULTS.today.length + '개)으로 되돌릴까요? 저장을 눌러야 바뀌어요.'); } catch (e) { ok = true; }
     if (!ok) return;
     var list = $('#taskEditList');
     list.innerHTML = '';
@@ -2733,6 +2826,7 @@
   function init() {
     store = loadStore();
     seedWeekOnce();
+    seedMegaVocabOnce();
     lastDate = store.day.date;
     evLoad();
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
