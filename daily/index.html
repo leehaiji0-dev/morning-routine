@@ -124,6 +124,8 @@
   }
   .t-sub b{background:#7C5CE0;color:#fff;border-radius:6px;padding:0 5px;font-size:.94em;letter-spacing:0}
   .t-sub.rest{color:#6C7889;background:#F1F6FC;border-color:#E1EAF4;font-weight:800;gap:3px}
+  .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
+  .t-sub.warn::before{content:"⏰";font-size:.95em}
   .task.rest,.task.rest.done{background:#F7FAFD;border-color:#E2ECF6;box-shadow:0 5px 0 rgba(150,180,205,.14)}
   .task.rest.done .t-check{display:none}
   .task.rest.done .t-art{opacity:.5;filter:saturate(.7)}
@@ -393,6 +395,45 @@
   @keyframes popin{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-4deg)}100%{transform:scale(1)}}
   @keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:0}12%{opacity:.95}100%{transform:translateY(105vh) rotate(280deg);opacity:0}}
+
+  /* ================= 단어 스터디 (메가어휘력 이월) ================= */
+  .mv-note{
+    font-size:12px;font-weight:800;color:#7E8B9C;line-height:1.5;margin:0 0 11px;
+    background:#F6F2FF;border:2px dashed #DCD1FA;border-radius:12px;padding:9px 12px;letter-spacing:-.02em;
+  }
+  .mv-note b{color:#5B3FBF}
+  .mv-sum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+  .mv-sum span{font-size:12px;font-weight:900;color:#6C7889;background:#F7FAFD;border:2px solid #E1ECF7;border-radius:10px;padding:5px 10px}
+  .mv-sum b{color:#7C5CE0;font-size:14px;font-variant-numeric:tabular-nums}
+  .mv-row{
+    display:flex;align-items:center;gap:10px;background:#F8FBFE;border:2.5px solid #E1ECF7;
+    border-radius:14px;padding:8px 11px;margin-bottom:8px;
+  }
+  .mv-row.today{background:#FFF9E2;border-color:#F0D06A;box-shadow:0 0 0 3px rgba(255,214,74,.16)}
+  .mv-row.done{background:#EAF4DC;border-color:#C9DEB1}
+  .mv-row.skip{background:#FFFFFF;border-style:dashed;opacity:.92}
+  .mv-date{display:flex;flex-direction:column;align-items:center;width:54px;flex:0 0 auto}
+  .mv-date b{font-size:16px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .mv-date span{font-size:10.5px;font-weight:900;color:#6C7889}
+  .mv-amt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:#3C4657}
+  .mv-amt b{color:#7C5CE0;font-size:14.5px}
+  .mv-row.done .mv-amt{color:#5F7F49}
+  .mv-state{display:inline-block;margin-left:5px;font-size:10px;font-weight:900;border-radius:999px;padding:1px 7px;vertical-align:1.5px}
+  .mv-state.late{color:#A2521A;background:#FFE6CC;border:1.5px solid #F3C99C}
+  .mv-state.today{color:#8A6A00;background:#FFF0B8;border:1.5px solid #EFD06A}
+  .mv-tools{display:flex;gap:5px;flex:0 0 auto}
+  .mv-stamp{
+    min-width:76px;height:38px;border-radius:11px;border:2.5px solid #B9D2A2;background:#fff;
+    color:#3F8A2C;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+  .mv-row.done .mv-stamp{background:linear-gradient(180deg,#78C25A,#4E9A34);border-color:#3F8A2C;color:#fff}
+  .mv-skip{
+    height:38px;padding:0 9px;border-radius:11px;border:1.5px dashed #D6E5F3;background:transparent;
+    color:#8291A3;font-size:10.5px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+  .mv-row.skip .mv-skip{border-style:solid;background:#EDF1F6;color:#5A6B7E}
+  .mv-next{margin:13px 0 0;font-size:11.5px;font-weight:800;color:#8291A3;text-align:center;letter-spacing:-.02em}
+  .mv-next b{color:#7C5CE0}
 
   /* ================= 영어 영상 스탑워치 ================= */
   .u-pill.ev{
@@ -705,6 +746,26 @@
       <button class="btn mini reset-defaults" id="taskResetBtn" type="button">기본값으로 되돌리기</button>
       <button class="btn" id="taskEditCancel" type="button">취소</button>
       <button class="btn primary" id="taskEditSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 단어 스터디 (메가어휘력 이월) ================= -->
+<div class="modal" id="mvModal" aria-hidden="true">
+  <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+    <div class="sheet-head">
+      <h2 id="mvTitle">단어 스터디 · 메가어휘력</h2>
+      <span class="cnt" id="mvCount">0건</span>
+      <button class="x" id="mvClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="mv-note">체크하지 못한 날은 <b>다음 날로 넘어와요</b>. 아파서 쉬었으면 「쉬기」를 눌러 주세요. 완료·쉬기를 한 번 더 누르면 되돌려요.</p>
+      <div class="mv-sum" id="mvSum"></div>
+      <div id="mvRows"></div>
+      <p class="mv-next" id="mvNext"></p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn primary" id="mvOk" type="button">다 했어요</button>
     </div>
   </div>
 </div>
@@ -1362,6 +1423,68 @@
     return { state: 'rest', key: k };
   }
 
+  /* ---------------- 메가어휘력 이월(밀린 학습) ----------------
+     날짜별 완료·쉬기 기록은 store.mv에 날짜 키로 남는다.
+     체크하지 못한 날은 지우지 않고, 오늘이 될 때까지 목록에 계속 남는다. */
+  function mvIsDone(k) { return !!(store && store.mv && store.mv.done[k]); }
+  function mvIsSkip(k) { return !!(store && store.mv && store.mv.skip[k]); }
+  function mvSetDone(k, on) {
+    store.mv = store.mv || { done: {}, skip: {} };
+    if (on) { store.mv.done[k] = true; delete store.mv.skip[k]; }
+    else delete store.mv.done[k];
+  }
+  function mvSetSkip(k, on) {
+    store.mv = store.mv || { done: {}, skip: {} };
+    if (on) { store.mv.skip[k] = true; delete store.mv.done[k]; }
+    else delete store.mv.skip[k];
+  }
+  function mvPending() {
+    var tk = dateKey(new Date()), out = [];
+    Object.keys(MV_PLAN).sort().forEach(function (k) {
+      if (k > tk || k < MV_START) return;
+      if (mvIsDone(k) || mvIsSkip(k)) return;
+      out.push({ key: k, info: megaInfo(k) });
+    });
+    return out;
+  }
+  function mvRows() {
+    var tk = dateKey(new Date()), out = [], cut = new Date();
+    cut.setDate(cut.getDate() - 3);
+    var cutKey = dateKey(cut);
+    Object.keys(MV_PLAN).sort().forEach(function (k) {
+      if (k > tk || k < MV_START) return;
+      var done = mvIsDone(k), skip = mvIsSkip(k);
+      var pending = !done && !skip;
+      if (pending || k === tk) {
+        out.push({ key: k, info: megaInfo(k), done: done, skip: skip, pending: pending, today: k === tk });
+      } else if (k >= cutKey) {
+        out.push({ key: k, info: megaInfo(k), done: done, skip: skip, pending: false, today: false });
+      }
+    });
+    return out;
+  }
+  function mvCard() {
+    var tk = dateKey(new Date());
+    var pend = mvPending();
+    var past = 0, todayPend = false;
+    pend.forEach(function (r) { if (r.key === tk) todayPend = true; else past++; });
+    if (!pend.length) {
+      var rest = (tk < MV_START || tk > MV_END || !MV_PLAN[tk]);
+      return { txt: rest ? '쉬는 날' : '오늘 분량 완료!', rest: rest, warn: false };
+    }
+    if (past > 0) return { txt: '밀린 ' + past + '건' + (todayPend ? ' + 오늘' : ''), rest: false, warn: true };
+    return { txt: '오늘 ' + MV_PLAN[tk], rest: false, warn: false };
+  }
+  function mvDayKo(k) {
+    var p = k.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return SUN_KO[d.getDay()];
+  }
+  function mvMd(k) {
+    var p = k.split('-');
+    return (+p[1]) + '/' + (+p[2]);
+  }
+
   var DEFAULTS = {
     childName: '송경환',
     sound: true,
@@ -1492,6 +1615,7 @@
     var st = {
       settings: normalizeSettings(raw && raw.settings),
       day: { date: tk, books: {}, done: {}, popupShown: false },
+      mv: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
       seed: { week: !!(raw && raw.seed && raw.seed.week) },
@@ -1509,6 +1633,15 @@
         Object.keys(raw.day.done).forEach(function (k) { if (raw.day.done[k]) st.day.done[k] = true; });
       }
       if (raw.day.popupShown === true) st.day.popupShown = true;
+    }
+    if (raw && raw.mv && typeof raw.mv === 'object') {
+      ['done', 'skip'].forEach(function (b) {
+        var src = raw.mv[b];
+        if (!src || typeof src !== 'object') return;
+        Object.keys(src).forEach(function (k) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && src[k]) st.mv[b][k] = true;
+        });
+      });
     }
     if (raw && raw.days && typeof raw.days === 'object') {
       Object.keys(raw.days).forEach(function (k) {
@@ -1652,8 +1785,8 @@
 
   /* ---------------- today state ---------------- */
   function stateOf(it) {
-    /* 메가어휘력: 일정표에 없는 날(주말·공휴일)은 쉬는 날로 보고 완료로 친다. */
-    if (isMegaItem(it) && megaToday().state === 'rest') return { n: 0, done: true };
+    /* 메가어휘력: 밀린 학습 + 오늘 분량을 모두 체크해야 완료. */
+    if (isMegaItem(it)) return { n: 0, done: mvPending().length === 0 };
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n > it.goal) n = it.goal;
@@ -1676,18 +1809,17 @@
     store.settings.today.forEach(function (it, i) { if (first < 0 && !stateOf(it).done) first = i; });
     store.settings.today.forEach(function (it, i) {
       var st = stateOf(it);
-      var mv = isMegaItem(it) ? megaToday() : null;
+      var mv = isMegaItem(it) ? mvCard() : null;
       var sub = '', subTxt = '';
-      if (mv && mv.state === 'rest') {
-        subTxt = '쉬는 날';
-        sub = '<span class="t-sub rest">🌙 쉬는 날</span>';
-      } else if (mv && mv.state === 'day') {
-        subTxt = '오늘 ' + mv.info.book + ' ' + mv.info.amount;
-        sub = '<span class="t-sub">오늘 <b>' + esc(mv.info.book) + '</b> ' + esc(mv.info.amount) + '</span>';
+      if (mv) {
+        subTxt = mv.txt;
+        if (mv.warn) sub = '<span class="t-sub warn">' + esc(mv.txt) + '</span>';
+        else if (mv.rest) sub = '<span class="t-sub rest">🌙 쉬는 날</span>';
+        else sub = '<span class="t-sub">' + esc(mv.txt) + '</span>';
       }
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'task' + (st.done ? ' done' : '') + (mv && mv.state === 'rest' ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
+      b.className = 'task' + (st.done ? ' done' : '') + (mv && mv.rest && st.done ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
       b.setAttribute('data-id', it.id);
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
       b.setAttribute('aria-label', (i + 1) + '번 ' + it.label + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
@@ -1719,10 +1851,7 @@
   }
 
   function onTask(it) {
-    if (isMegaItem(it) && megaToday().state === 'rest') {
-      toast('오늘은 메가어휘력 쉬는 날이에요');
-      return;
-    }
+    if (isMegaItem(it)) { openMv(); return; }
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n >= it.goal) {
@@ -1742,6 +1871,102 @@
     renderCards(it.id);
     updateAllDone();
     if (allDone()) { awardStamp(); celebrateIfAllDone(); }
+  }
+
+  /* ---------------- 단어 스터디 (메가어휘력) 시트 ---------------- */
+  function renderMv() {
+    var tk = dateKey(new Date());
+    var pend = mvPending();
+    var past = 0, todayPend = false;
+    pend.forEach(function (r) { if (r.key === tk) todayPend = true; else past++; });
+    var cnt = $('#mvCount');
+    if (cnt) cnt.textContent = pend.length ? ('남은 ' + pend.length + '건') : '다 했어요';
+    var sum = $('#mvSum');
+    if (sum) {
+      sum.innerHTML = '<span>밀린 학습 <b>' + past + '</b>건</span>' +
+        '<span>오늘 <b>' + (todayPend ? 1 : 0) + '</b>건</span>' +
+        '<span>남은 분량 <b>' + pend.length + '</b>건</span>';
+    }
+    var box = $('#mvRows');
+    if (!box) return;
+    var rows = mvRows();
+    if (!rows.length) {
+      box.innerHTML = '<div class="chk-empty"><span class="big">🎉</span><span>밀린 학습이 없어요.<br><b>모두 끝냈어요!</b></span></div>';
+    } else {
+      box.innerHTML = rows.map(function (r) {
+        var cls = 'mv-row' + (r.done ? ' done' : '') + (r.skip ? ' skip' : '') + (r.today ? ' today' : '');
+        var tag = r.today
+          ? '<span class="mv-state today">오늘</span>'
+          : (r.pending ? '<span class="mv-state late">밀린 학습</span>' : '');
+        return '<div class="' + cls + '" data-key="' + r.key + '">' +
+          '<div class="mv-date"><b>' + mvMd(r.key) + '</b><span>' + mvDayKo(r.key) + '</span></div>' +
+          '<div class="mv-amt"><b>' + esc(r.info.book) + '</b> ' + esc(r.info.amount) + tag + '</div>' +
+          '<div class="mv-tools">' +
+            '<button class="mv-stamp" type="button" data-act="done" aria-pressed="' + (r.done ? 'true' : 'false') + '">' + (r.done ? '✓ 완료' : '완료') + '</button>' +
+            '<button class="mv-skip" type="button" data-act="skip" aria-pressed="' + (r.skip ? 'true' : 'false') + '">' + (r.skip ? '쉬는 중' : '쉬기') + '</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    var nextKey = null;
+    Object.keys(MV_PLAN).sort().forEach(function (k) { if (!nextKey && k > tk) nextKey = k; });
+    var next = $('#mvNext');
+    if (next) {
+      if (nextKey) {
+        var ni = megaInfo(nextKey);
+        next.innerHTML = '다음 학습일 · <b>' + mvMd(nextKey) + '(' + mvDayKo(nextKey) + ')</b> ' + esc(ni.book) + ' ' + esc(ni.amount);
+      } else {
+        next.textContent = '마지막 학습일까지 왔어요 (2027-03-05)';
+      }
+    }
+  }
+
+  function onMvClick(e) {
+    var btn = e.target.closest ? e.target.closest('.mv-stamp, .mv-skip') : null;
+    if (!btn) return;
+    var row = btn.closest('.mv-row');
+    if (!row) return;
+    var key = row.getAttribute('data-key');
+    if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+    if (btn.classList.contains('mv-stamp')) {
+      var on = !mvIsDone(key);
+      mvSetDone(key, on);
+      if (on) { chime(); toast('✅ ' + mvMd(key) + ' 학습 완료!'); } else pop();
+    } else {
+      var sk = !mvIsSkip(key);
+      mvSetSkip(key, sk);
+      if (sk) toast(mvMd(key) + '은 쉬는 날로 했어요'); else pop();
+    }
+    store.day.popupShown = false;
+    saveStore();
+    renderMv();
+    renderCards();
+    renderWeek();
+    updateAllDone();
+    if (allDone()) {
+      closeMv();
+      setTimeout(function () { awardStamp(); celebrateIfAllDone(); }, 240);
+    }
+  }
+
+  function openMv() {
+    renderMv();
+    var m = $('#mvModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+  function closeMv() {
+    var m = $('#mvModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+  function bindMv() {
+    var box = $('#mvRows');
+    if (box) box.addEventListener('click', onMvClick);
+    if ($('#mvClose')) $('#mvClose').addEventListener('click', closeMv);
+    if ($('#mvOk')) $('#mvOk').addEventListener('click', closeMv);
+    if ($('#mvModal')) $('#mvModal').addEventListener('click', function (e) { if (e.target === this) closeMv(); });
   }
 
   function updateHeadNote() {
@@ -2166,6 +2391,8 @@
     try { ok = window.confirm('오늘 체크를 모두 지울까요? (도장과 도감 스티커는 그대로 남아요)'); } catch (e) { ok = true; }
     if (!ok) return;
     store.day = { date: dateKey(new Date()), books: {}, done: {}, popupShown: false };
+    mvSetDone(dateKey(new Date()), false);
+    mvSetSkip(dateKey(new Date()), false);
     store.stats.streak = computeStreak();
     saveStore();
     closeSettings();
@@ -2468,6 +2695,8 @@
     window.addEventListener('resize', function () { fitSuccess(); });
     window.addEventListener('orientationchange', function () { setTimeout(fitSuccess, 180); });
 
+    bindMv();
+
     $('#settingsClose').addEventListener('click', function () { closeSettings(); wakeUI(); });
     $('#settingsCancel').addEventListener('click', function () { closeSettings(); wakeUI(); });
     $('#settingsSave').addEventListener('click', saveSettings);
@@ -2538,6 +2767,7 @@
       if (e.key === 'Escape') {
         closeSettings();
         closeTaskEdit();
+        closeMv();
         closeDonePopup();
         $('#dexModal').classList.remove('open');
         evClose();
@@ -2859,6 +3089,7 @@
     state: function () { return store; },
     all: function () {
       store.settings.today.forEach(function (it) {
+        if (isMegaItem(it)) { mvPending().forEach(function (r) { mvSetDone(r.key, true); }); return; }
         if (it.kind === 'books') store.day.books[it.id] = it.goal;
         else store.day.done[it.id] = true;
       });
@@ -2893,6 +3124,20 @@
     saveTaskEdit: saveTaskEdit,
     openDone: openDonePopup,
     closeDone: closeDonePopup,
+    mv: {
+      pending: function () { return mvPending().map(function (r) { return r.key; }); },
+      rows: mvRows,
+      open: openMv,
+      close: closeMv,
+      done: function (k, on) {
+        mvSetDone(k, on !== false);
+        saveStore(); renderMv(); renderCards(); renderWeek(); updateAllDone();
+      },
+      skip: function (k, on) {
+        mvSetSkip(k, on !== false);
+        saveStore(); renderMv(); renderCards(); renderWeek(); updateAllDone();
+      }
+    },
     celebrate: celebrateIfAllDone,
     ev: {
       state: function () { return { days: clone(ev.days), runningSince: ev.runningSince, week: evWeekSec(), today: evTodaySec(), celebrated: ev.celebrated }; },
