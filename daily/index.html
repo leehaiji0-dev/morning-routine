@@ -999,6 +999,37 @@
     return wrap(G(s));
   }
 
+  /* ---------- 3-b. 재능 수학 2 (도형 칠판) ---------- */
+  function artMath2() {
+    var s = '', H = 74, R = 22;
+    s += '<ellipse cx="100" cy="190" rx="78" ry="7" fill="#EEF2F7" stroke="none"/>';
+    s += '<path d="M78 118 l-16 64" stroke="' + WOOD_D + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M172 118 l16 64" stroke="' + WOOD_D + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M70 154 h110" stroke="' + WOOD_D + '" stroke-width="7" stroke-linecap="round"/>';
+    s += '<rect x="66" y="12" width="118" height="108" rx="12" fill="' + WOOD + '"/>';
+    s += '<rect x="75" y="21" width="100" height="90" rx="7" fill="#D6ECDB" stroke="' + INK + '" stroke-width="2.6"/>';
+    s += '<path d="M96 45 L110 69 L82 69 Z" fill="#F2877D"/>';
+    s += '<rect x="116" y="46" width="22" height="23" rx="3" fill="#FFCE5C"/>';
+    s += '<circle cx="156" cy="57.5" r="11.5" fill="#7BC48A"/>';
+    s += '<path d="M96 88 h16 M104 80 v16" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>';
+    s += '<rect x="66" y="116" width="118" height="10" rx="4" fill="' + WOOD_D + '"/>';
+    s += '<g transform="rotate(-6 84 113)"><rect x="74" y="109" width="20" height="7" rx="3.5" fill="#FFFFFF"/></g>';
+    s += '<rect x="39" y="88" width="10" height="12" rx="4" fill="' + SKIN + '"/>';
+    s += '<path d="M29 100 q15 -9 30 0 l4 48 h-38 z" fill="' + SHIRT + '"/>';
+    s += '<rect x="28" y="148" width="15" height="26" rx="6" fill="' + SHORTS + '"/>';
+    s += '<rect x="45" y="148" width="15" height="26" rx="6" fill="' + SHORTS + '"/>';
+    s += '<ellipse cx="34" cy="178" rx="11" ry="6" fill="' + SHOE + '"/>';
+    s += '<ellipse cx="53" cy="178" rx="11" ry="6" fill="' + SHOE + '"/>';
+    s += '<path d="M31 106 q-8 10 -3 20" fill="none" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>';
+    s += '<circle cx="28" cy="132" r="7.5" fill="' + SKIN + '"/>';
+    s += '<path d="M57 104 q14 -2 20 -14" fill="none" stroke="' + SHIRT + '" stroke-width="13" stroke-linecap="round"/>';
+    s += '<circle cx="81" cy="88" r="7.5" fill="' + SKIN + '"/>';
+    s += '<g transform="rotate(30 81 84)"><rect x="79" y="75" width="7" height="17" rx="3.5" fill="#FFFFFF"/></g>';
+    s += boyHead(44, H, R, { open: true });
+    s += spark(28, 34, 6, '#8FD0F5') + spark(180, 32, 5);
+    return wrap(G(s));
+  }
+
   /* ---------- 4. 재능 피자 ---------- */
   function artPizza() {
     var s = '';
@@ -1369,7 +1400,7 @@
   }
 
   global.ART = {
-    korean: artKorean, science: artScience, math: artMath, pizza: artPizza,
+    korean: artKorean, science: artScience, math: artMath, math2: artMath2, pizza: artPizza,
     hanja1: artHanja1, hanja2: artHanja2, reading: artReading, vocab: artVocab,
     manipulative: artManipulative, taekwondo: artTaekwondo, art: artDrawing,
     music: artMusic, sport: artSport, lego: artLego, english: artEnglish,
@@ -1389,7 +1420,7 @@
   var WEEK_KO = ['월', '화', '수', '목', '금', '토', '일'];
   var SUN_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var MON_KEYS = ['pikachu', 'bulbasaur', 'squirtle', 'charmander', 'eevee', 'jigglypuff', 'snorlax', 'psyduck'];
-  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english'];
+  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------------- 메가어휘력 인증챌린지 일정 (2026-12-07 ~ 2027-03-05) ---------------- */
@@ -2524,6 +2555,7 @@
     { art: 'hanja1', lang: 'en', name: '한자 1' },
     { art: 'hanja2', lang: 'en', name: '한자 2' },
     { art: 'math', lang: 'en', name: '수학' },
+    { art: 'math2', lang: 'en', name: '수학 2' },
     { art: 'science', lang: 'en', name: '과학' },
     { art: 'reading', lang: 'en', name: '독해' },
     { art: 'vocab', lang: 'en', name: '어휘' },
