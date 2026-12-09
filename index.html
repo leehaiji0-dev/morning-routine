@@ -66,7 +66,9 @@
   .u-pill b{color:var(--green-d)}
   .u-pill.fs .ico{font-size:12px;line-height:1;transform:translateY(-.5px)}
   .u-pill .dot{width:7px;height:7px;border-radius:50%;background:#B9C7D4;display:inline-block}
+  .u-pill.on{background:linear-gradient(180deg,#F4FCEC,#DDF1C8);border-color:#A8D38A;color:#2F7A1E}
   .u-pill.on .dot{background:#57B93C;box-shadow:0 0 0 3px rgba(87,185,60,.18)}
+  .u-pill.warn{background:linear-gradient(180deg,#FFF8EC,#FFE9C4);border-color:#E8C078;color:#8A5A00}
   .u-pill.warn .dot{background:#F0A63A}
   .u-gear{
     width:26px;height:26px;border-radius:50%;border:2px solid #C9DDEE;background:rgba(255,255,255,.9);
@@ -1785,33 +1787,49 @@
       return;
     }
     if (!on) {
-      txt.textContent = '화면 유지 꺼짐';
-      if (note) note.textContent = '화면 꺼짐 방지가 꺼져 있어요. 켜면 태블릿 화면이 계속 켜져요.';
+      txt.textContent = '화면 유지 OFF';
+      if (note) note.textContent = '화면 꺼짐 방지가 꺼져 있어요. 위쪽 버튼을 누르면 태블릿 화면이 계속 켜져요.';
       return;
     }
     if (wakeState === 'active') {
-      txt.textContent = '화면 켜짐 유지';
+      txt.textContent = '화면 켜짐 유지 ON';
       pill.classList.add('on');
       if (note) note.textContent = '지금 화면이 꺼지지 않게 유지되고 있어요.';
-    } else if (wakeState === 'error' || wakeState === 'released' || wakeState === 'idle') {
+    } else {
       txt.textContent = '눌러서 화면 유지';
       pill.classList.add('warn');
       if (note) note.textContent = '브라우저 보안 정책상 한 번 터치해야 화면 유지가 켜져요. 위쪽 배지를 눌러 주세요.';
     }
   }
-  function acquireWake() {
-    if (!wakeSupported()) { wakeState = 'unsupported'; wakeUI(); return; }
-    if (wakeLock) { wakeState = 'active'; wakeUI(); return; }
+  function acquireWake(userTap) {
+    var failMsg = '이 환경에서는 화면 유지가 제한돼요 (저전력 모드·브라우저 확인)';
+    if (!wakeSupported()) {
+      wakeState = 'unsupported'; wakeUI();
+      if (userTap) toast('이 브라우저는 화면 꺼짐 방지를 지원하지 않아요');
+      return;
+    }
+    if (wakeLock) {
+      wakeState = 'active'; wakeUI();
+      if (userTap) toast('화면 켜짐 유지가 켜져 있어요');
+      return;
+    }
     try {
       navigator.wakeLock.request('screen').then(function (l) {
         wakeLock = l; wakeState = 'active'; wakeUI();
+        if (userTap) toast('화면 켜짐 유지가 켜졌어요');
         l.addEventListener('release', function () {
           wakeLock = null;
           if (store.settings.wakeLock) wakeState = 'released';
           wakeUI();
         });
-      }).catch(function () { wakeState = 'error'; wakeUI(); });
-    } catch (e) { wakeState = 'error'; wakeUI(); }
+      }).catch(function () {
+        wakeState = 'error'; wakeUI();
+        if (userTap) toast(failMsg);
+      });
+    } catch (e) {
+      wakeState = 'error'; wakeUI();
+      if (userTap) toast(failMsg);
+    }
   }
   function releaseWake() {
     if (wakeLock && wakeLock.release) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
@@ -2045,9 +2063,14 @@
       toast('준비 카드는 위에서 다시 볼 수 있어요');
     });
     $('#wakePill').addEventListener('click', function () {
+      if (wakeState === 'active') {
+        store.settings.wakeLock = false; saveStore(); releaseWake();
+        toast('화면 켜짐 유지를 껐어요');
+        return;
+      }
       if (!wakeSupported()) { toast('이 브라우저는 화면 꺼짐 방지를 지원하지 않아요'); return; }
-      if (!store.settings.wakeLock) { store.settings.wakeLock = true; saveStore(); toast('화면 꺼짐 방지를 켰어요'); }
-      acquireWake();
+      store.settings.wakeLock = true; saveStore();
+      acquireWake(true);
     });
     $('#fsBtn').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', function () { fsLabel(); setTimeout(fitSuccess, 60); });
