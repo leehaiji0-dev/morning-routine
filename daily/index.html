@@ -128,6 +128,21 @@
   .t-sub.rest{color:#6C7889;background:#F1F6FC;border-color:#E1EAF4;font-weight:800;gap:3px}
   .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
   .t-sub.warn::before{content:"⏰";font-size:.95em}
+  /* 메가어휘력: 밀린 날과 오늘 분량을 각각 한 칸씩 */
+  .task.mvday{border-color:#D9CCF8;background:linear-gradient(180deg,#FDFBFF,#F6F1FF)}
+  .task.mvday.today{border-color:#BCA6F2;box-shadow:0 5px 0 rgba(150,120,215,.26)}
+  .task.mvday .t-label{color:#5B3FBF}
+  .t-sub.past{color:#8A4A00;background:#FFE9B8;border-color:#F0C864}
+  .t-amt{font-size:clamp(10px,1.55vh,14px);font-weight:900;letter-spacing:-.03em;color:#5B3FBF;white-space:nowrap}
+  .mv-btns{flex:0 0 auto;display:flex;gap:5px;width:100%;margin-top:5px;padding:0 2px}
+  .mv-act{
+    flex:1 1 0;min-width:0;height:clamp(24px,4.2vh,34px);padding:0;border-radius:9px;
+    border:2px solid #BFD9A8;background:linear-gradient(180deg,#F6FDEF,#E4F4D6);color:#3F8A2C;
+    font:inherit;font-size:clamp(10px,1.5vh,13px);font-weight:900;letter-spacing:-.02em;cursor:pointer;
+    box-shadow:0 2px 0 rgba(120,160,95,.25);
+  }
+  .mv-act.skip{border-color:#DCE6F1;background:linear-gradient(180deg,#FBFDFF,#EFF5FB);color:#6C7889;box-shadow:0 2px 0 rgba(150,180,205,.2)}
+  .mv-act:active{transform:translateY(2px);box-shadow:none}
   .task.rest,.task.rest.done{background:#F7FAFD;border-color:#E2ECF6;box-shadow:0 5px 0 rgba(150,180,205,.14)}
   .task.rest.done .t-check{display:none}
   .task.rest.done .t-art{opacity:.5;filter:saturate(.7)}
@@ -1796,33 +1811,78 @@
     }
     return { n: 0, done: !!store.day.done[it.id] };
   }
-  function doneCount() {
-    return store.settings.today.filter(function (it) { return stateOf(it).done; }).length;
+  function itemWeight(it) {
+    if (isMegaItem(it)) return Math.max(1, mvPending().length);
+    return 1;
   }
-  function totalCount() { return store.settings.today.length; }
+  function itemDoneWeight(it) {
+    if (isMegaItem(it)) return mvPending().length === 0 ? 1 : 0;
+    return stateOf(it).done ? 1 : 0;
+  }
+  function doneCount() {
+    return store.settings.today.reduce(function (n, it) { return n + itemDoneWeight(it); }, 0);
+  }
+  function totalCount() {
+    return store.settings.today.reduce(function (n, it) { return n + itemWeight(it); }, 0);
+  }
   function allDone() { return totalCount() > 0 && doneCount() === totalCount(); }
+
+  /* 메가어휘력은 밀린 날과 오늘 분량을 각각 한 칸으로 펼쳐 보여 준다.
+     밀린 것이 없을 때만 지금처럼 한 칸으로 남는다. */
+  function todayCards() {
+    var tk = dateKey(new Date());
+    var out = [];
+    store.settings.today.forEach(function (it) {
+      if (isMegaItem(it)) {
+        var pend = mvPending();
+        if (!pend.length) { out.push({ it: it, mega: true, n: 0, done: true }); return; }
+        pend.forEach(function (r) {
+          out.push({ it: it, mega: true, key: r.key, info: r.info, today: r.key === tk, n: 0, done: false });
+        });
+        return;
+      }
+      var st = stateOf(it);
+      out.push({ it: it, n: st.n, done: st.done });
+    });
+    return out;
+  }
 
   function renderCards(focusId) {
     var grid = $('#taskGrid');
     grid.innerHTML = '';
-    var cols = Math.max(6, Math.min(7, store.settings.today.length));
+    var list = todayCards();
+    var cols = Math.max(6, Math.min(9, list.length));
     grid.style.setProperty('--today-cols', cols);
     var first = -1;
-    store.settings.today.forEach(function (it, i) { if (first < 0 && !stateOf(it).done) first = i; });
-    store.settings.today.forEach(function (it, i) {
-      var st = stateOf(it);
-      var mv = isMegaItem(it) ? mvCard() : null;
+    list.forEach(function (c, i) { if (first < 0 && !c.done) first = i; });
+    list.forEach(function (c, i) {
+      var it = c.it;
+      var st = { n: c.n, done: c.done };
+      var mv = null;
+      if (c.mega) {
+        mv = c.key
+          ? { split: true, today: c.today, key: c.key, txt: c.today ? '오늘' : mvMd(c.key) + ' 밀림',
+              amt: (c.info.book ? c.info.book + ' ' : '') + c.info.amount }
+          : mvCard();
+      }
+      var split = !!(mv && mv.split);
       var sub = '', subTxt = '';
-      if (mv) {
+      if (split) {
+        subTxt = mv.txt + ' ' + mv.amt;
+        sub = '<span class="t-sub' + (mv.today ? '' : ' past') + '">' + esc(mv.txt) + '</span>' +
+          '<b class="t-amt">' + esc(mv.amt) + '</b>';
+      } else if (mv) {
         subTxt = mv.txt;
         if (mv.warn) sub = '<span class="t-sub warn">' + esc(mv.txt) + '</span>';
         else if (mv.rest) sub = '<span class="t-sub rest">🌙 쉬는 날</span>';
         else sub = '<span class="t-sub">' + esc(mv.txt) + '</span>';
       }
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'task' + (st.done ? ' done' : '') + (mv && mv.rest && st.done ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
-      b.setAttribute('data-id', it.id);
+      var b = document.createElement(split ? 'div' : 'button');
+      if (split) { b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); }
+      else b.type = 'button';
+      b.className = 'task' + (st.done ? ' done' : '') + (split ? ' mvday' + (mv.today ? ' today' : '') : '') +
+        (mv && mv.rest && st.done ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
+      b.setAttribute('data-id', it.id + (c.key ? ':' + c.key : ''));
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
       b.setAttribute('aria-label', (i + 1) + '번 ' + it.label + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
       var artFn = A[it.art] || A.korean;
@@ -1835,14 +1895,29 @@
         }
         pips += '<span class="t-count">' + st.n + '/' + it.goal + unit + '</span></span>';
       }
+      var btns = split
+        ? '<span class="mv-btns">' +
+            '<button class="mv-act" type="button" data-act="done" aria-label="' + esc(mvMd(c.key)) + ' 분량 완료">완료</button>' +
+            '<button class="mv-act skip" type="button" data-act="skip" aria-label="' + esc(mvMd(c.key)) + ' 분량 쉬기">쉬기</button>' +
+          '</span>'
+        : '';
       b.innerHTML =
         '<span class="t-top"><span class="t-num">' + (i + 1) + '</span>' +
         '<span class="t-mon">' + A.mon(it.mon, 42) + '</span></span>' +
         '<span class="t-art">' + artFn(st.n) + '</span>' +
         '<span class="t-label">' + esc(it.label) + '</span>' +
         (sub ? '<span class="t-meta has-sub">' + sub + '</span>' : '<span class="t-meta">' + pips + '</span>') +
+        btns +
         '<span class="t-check"><i>' + CHECK + '</i></span>';
-      b.addEventListener('click', function () { onTask(it); });
+      b.addEventListener('click', function (e) {
+        var act = split && e.target && e.target.closest ? e.target.closest('.mv-act') : null;
+        if (act) { onMvAct(c.key, act.getAttribute('data-act')); return; }
+        if (split) { openMv(); return; }
+        onTask(it);
+      });
+      if (split) b.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMv(); }
+      });
       grid.appendChild(b);
       if (focusId && it.id === focusId) {
         b.classList.add('bump');
@@ -1850,6 +1925,26 @@
       }
     });
     updateHeadNote();
+  }
+
+  /* 카드 안 완료·쉬기 버튼: 그 날 분량만 처리한다. */
+  function onMvAct(key, act) {
+    if (!key) return;
+    if (act === 'skip') {
+      var sk = !mvIsSkip(key);
+      mvSetSkip(key, sk);
+      if (sk) toast(mvMd(key) + '은 쉬는 날로 했어요'); else pop();
+    } else {
+      var on = !mvIsDone(key);
+      mvSetDone(key, on);
+      if (on) { chime(); toast('✅ ' + mvMd(key) + ' 학습 완료!'); } else pop();
+    }
+    store.day.popupShown = false;
+    saveStore();
+    renderCards();
+    renderWeek();
+    updateAllDone();
+    if (allDone()) { awardStamp(); celebrateIfAllDone(); }
   }
 
   function onTask(it) {
