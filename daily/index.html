@@ -1820,8 +1820,16 @@
     dirty: false,
     fails: 0,
     pushTimer: null,
-    lastSync: 0
+    lastSync: 0,
+    pushes: 0,
+    lastStatus: 0,
+    lastErr: '',
+    log: []
   };
+  function syncNote(s) {
+    SYNC.log.push(new Date().toTimeString().slice(0, 8) + ' ' + s);
+    if (SYNC.log.length > 12) SYNC.log.shift();
+  }
   /* 시험용: 주소 뒤에 ?sync=저장소주소&synckey=키 를 붙이면 그 저장소로 붙는다. */
   (function () {
     var m = /[?&]sync=([^&]+)/.exec(location.search);
@@ -1869,9 +1877,10 @@
     if (SYNC.fails > 0) { syncMergeThenPush(); return; }   /* 끊겼다 붙었으면 먼저 서버 판과 합친다 */
     var at = store._updatedAt || Date.now();
     var body;
-    try { body = JSON.stringify({ v: 1, app: 'kh-daily', at: at, store: trimStore(clone(store)) }); } catch (e) { return; }
+    try { body = JSON.stringify({ v: 1, app: 'kh-daily', at: at, store: trimStore(clone(store)) }); } catch (e) { syncNote('build fail ' + e); return; }
     SYNC.busy = true;
     SYNC.dirty = false;
+    SYNC.pushes++;
     syncUI('saving');
     fetch(SYNC_URL, {
       method: 'PUT',
@@ -1879,12 +1888,16 @@
       headers: { 'Content-Type': 'application/json', 'X-Bin-Key': SYNC_KEY },
       body: body
     }).then(function (r) {
+      SYNC.lastStatus = r.status;
       if (!r.ok) throw new Error('HTTP ' + r.status);
       SYNC.busy = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
+      syncNote('PUT ' + r.status + ' ' + body.length + 'B');
       syncUI('ok');
       if (SYNC.dirty || (store && (store._updatedAt || 0) > at)) syncPush();
-    }).catch(function () {
+    }).catch(function (e) {
       SYNC.busy = false; SYNC.fails++;
+      SYNC.lastErr = String(e);
+      syncNote('PUT err ' + e);
       syncUI('off');
       var wait = Math.min(15000, 2500 * SYNC.fails);
       setTimeout(function () { if (SYNC.dirty) syncPush(); }, wait);
@@ -3625,6 +3638,7 @@
         return {
           url: SYNC_URL, on: SYNC.on, booted: SYNC.booted, seen: SYNC.seen,
           busy: SYNC.busy, fails: SYNC.fails, lastSync: SYNC.lastSync,
+          pushes: SYNC.pushes, lastStatus: SYNC.lastStatus, lastErr: SYNC.lastErr, log: SYNC.log,
           updatedAt: store ? store._updatedAt : 0, bytes: (function () { try { return JSON.stringify(store).length; } catch (e) { return -1; } })()
         };
       },
