@@ -1872,7 +1872,7 @@
 
   function syncPush() {
     if (!SYNC.on) return;
-    if (!SYNC.booted || !SYNC.seen) { SYNC.dirty = true; return; }
+    if (!SYNC.booted || !SYNC.seen) { SYNC.dirty = true; syncNote('push hold booted=' + SYNC.booted + ' seen=' + SYNC.seen); return; }
     if (SYNC.busy || !store) { SYNC.dirty = true; return; }
     if (SYNC.fails > 0) { syncMergeThenPush(); return; }   /* 끊겼다 붙었으면 먼저 서버 판과 합친다 */
     var at = store._updatedAt || Date.now();
@@ -2014,6 +2014,7 @@
       SYNC.booted = true; SYNC.seen = true; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
       if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
+        syncNote('boot: server empty → push local');
         store._updatedAt = Date.now();
         saveLocalOnly();
         syncUI('ok');
@@ -2022,8 +2023,10 @@
       }
       if (!store._updatedAt) {
         if (storeIsBlank(store)) {
+          syncNote('boot: local blank → adopt server');
           adoptRemote(raw);
         } else {
+          syncNote('boot: merge legacy local + server');
           mergeRemoteIntoStore(buildStore(raw));
           store._updatedAt = Math.max(Date.now(), (raw._updatedAt || 0) + 1);
           saveLocalOnly();
@@ -2032,15 +2035,18 @@
         syncUI('ok');
         syncPush();
       } else if ((raw._updatedAt || 0) > store._updatedAt) {
+        syncNote('boot: server newer → adopt');
         adoptRemote(raw);
         syncUI('ok');
       } else {
+        syncNote('boot: local newer/equal (' + store._updatedAt + ' vs ' + (raw._updatedAt || 0) + ')');
         syncUI('ok');
         if (store._updatedAt > (raw._updatedAt || 0)) syncPush();
       }
-    }).catch(function () {
+    }).catch(function (e) {
       SYNC.booting = false;
       SYNC.booted = true;          /* 서버에 못 닿아도 화면은 그대로 쓴다 */
+      syncNote('boot err ' + e);
       syncUI('off');
     });
   }
