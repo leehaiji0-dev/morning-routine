@@ -1542,6 +1542,44 @@
     return { state: 'rest', key: k };
   }
 
+  /* ---------------- 몬스터연산 34호 일정 (2026-12-11 ~ 2026-12-15) ----------------
+     분량표에 있는 날만 카드가 뜨고, 못 한 날은 메가어휘력처럼 다음 날로 밀려 별도 카드로 남는다. */
+  var MO_ID = 't8';
+  var MO_ITEM = { id: MO_ID, label: '몬스터연산', kind: 'check', goal: 1, unit: '회', lang: 'en', art: 'math2', mon: 'snorlax' };
+  /* 날짜별로 호수와 분량이 다르다(12/16은 29호). */
+  var MO_PLAN = {
+    '2026-12-11': { book: '34호', amount: '4-7p' },
+    '2026-12-12': { book: '34호', amount: '8-13p' },
+    '2026-12-14': { book: '34호', amount: '14-19p' },
+    '2026-12-15': { book: '34호', amount: '20-22p' },
+    '2026-12-16': { book: '29호', amount: '4-7p' }
+  };
+  function isMoItem(it) { return !!it && (it.id === MO_ID || /몬스터연산/.test(it.label || '')); }
+  function moInfo(k) { return MO_PLAN[k] ? { book: MO_PLAN[k].book, amount: MO_PLAN[k].amount } : null; }
+  function moTitle(info) { return '몬스터연산 ' + ((info && info.book) || ''); }
+  function moLabel(k) { return mvMd(k) + '(' + mvDayKo(k) + ')'; }
+  function moIsDone(k) { return !!(store && store.mo && store.mo.done[k]); }
+  function moIsSkip(k) { return !!(store && store.mo && store.mo.skip[k]); }
+  function moSetDone(k, on) {
+    store.mo = store.mo || { done: {}, skip: {} };
+    if (on) { store.mo.done[k] = true; delete store.mo.skip[k]; }
+    else delete store.mo.done[k];
+  }
+  function moSetSkip(k, on) {
+    store.mo = store.mo || { done: {}, skip: {} };
+    if (on) { store.mo.skip[k] = true; delete store.mo.done[k]; }
+    else delete store.mo.skip[k];
+  }
+  function moPending() {
+    var tk = dateKey(new Date()), out = [];
+    Object.keys(MO_PLAN).sort().forEach(function (k) {
+      if (k > tk) return;
+      if (moIsDone(k) || moIsSkip(k)) return;
+      out.push({ key: k, info: moInfo(k) });
+    });
+    return out;
+  }
+
   /* ---------------- 메가어휘력 이월(밀린 학습) ----------------
      날짜별 완료·쉬기 기록은 store.mv에 날짜 키로 남는다.
      체크하지 못한 날은 지우지 않고, 오늘이 될 때까지 목록에 계속 남는다. */
@@ -1615,7 +1653,8 @@
       { id: 't4', label: '재능 피자', kind: 'check', art: 'pizza', mon: 'charmander' },
       { id: 't5', label: '영어 책 3권 읽기', kind: 'books', goal: 3, lang: 'en', art: 'booksEn', mon: 'eevee' },
       { id: 't6', label: '한글 책 3권 읽기', kind: 'books', goal: 3, lang: 'ko', art: 'booksKo', mon: 'jigglypuff' },
-      clone(MV_ITEM)
+      clone(MV_ITEM),
+      clone(MO_ITEM)
     ],
     week: [
       { id: 'w1', label: '재능 다하기', day: '' },
@@ -1741,6 +1780,7 @@
       settings: normalizeSettings(raw && raw.settings),
       day: { date: tk, books: {}, done: {}, popupShown: false },
       mv: { done: {}, skip: {} },
+      mo: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
       seed: { week: !!(raw && raw.seed && raw.seed.week) },
@@ -1765,6 +1805,15 @@
         if (!src || typeof src !== 'object') return;
         Object.keys(src).forEach(function (k) {
           if (/^\d{4}-\d{2}-\d{2}$/.test(k) && src[k]) st.mv[b][k] = true;
+        });
+      });
+    }
+    if (raw && raw.mo && typeof raw.mo === 'object') {
+      ['done', 'skip'].forEach(function (b) {
+        var src = raw.mo[b];
+        if (!src || typeof src !== 'object') return;
+        Object.keys(src).forEach(function (k) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && src[k]) st.mo[b][k] = true;
         });
       });
     }
@@ -1838,6 +1887,11 @@
     if (k) SYNC_KEY = decodeURIComponent(k[1]);
   })();
 
+  /* 저장 칸 CDN이 5초쯤 예전 복사본을 돌려줘서, 주소에 시각을 붙여 새 판을 받아 온다. */
+  function syncGetUrl() {
+    return SYNC_URL + (SYNC_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  }
+
   function syncUI(state) {
     var pill = $('#syncPill'), txt = $('#syncText');
     if (!pill || !txt) return;
@@ -1859,6 +1913,8 @@
     ['done', 'skip'].forEach(function (b) {
       var m = (s.mv && s.mv[b]) || {};
       Object.keys(m).forEach(function (k) { if (k < cutKey) delete m[k]; });
+      var o = (s.mo && s.mo[b]) || {};
+      Object.keys(o).forEach(function (k) { if (k < cutKey) delete o[k]; });
     });
     return s;
   }
@@ -1910,7 +1966,7 @@
     if (SYNC.busy) { SYNC.dirty = true; return; }
     SYNC.busy = true;
     syncUI('saving');
-    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+    fetch(syncGetUrl(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
@@ -1945,7 +2001,7 @@
   function syncPull(cb) {
     if (!SYNC.on || !SYNC.booted || !SYNC.seen || SYNC.pulling || SYNC.busy) { if (cb) cb(false); return; }
     SYNC.pulling = true;
-    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+    fetch(syncGetUrl(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
@@ -1981,6 +2037,8 @@
     if (Object.keys((s.day && s.day.books) || {}).length) return false;
     if (Object.keys((s.mv && s.mv.done) || {}).length) return false;
     if (Object.keys((s.mv && s.mv.skip) || {}).length) return false;
+    if (Object.keys((s.mo && s.mo.done) || {}).length) return false;
+    if (Object.keys((s.mo && s.mo.skip) || {}).length) return false;
     if (Object.keys((s.week && s.week.done) || {}).length) return false;
     return true;
   }
@@ -1998,6 +2056,8 @@
     }
     Object.keys(inc.mv.done).forEach(function (k) { store.mv.done[k] = true; delete store.mv.skip[k]; });
     Object.keys(inc.mv.skip).forEach(function (k) { if (!store.mv.done[k]) store.mv.skip[k] = true; });
+    Object.keys(inc.mo.done).forEach(function (k) { store.mo.done[k] = true; delete store.mo.skip[k]; });
+    Object.keys(inc.mo.skip).forEach(function (k) { if (!store.mo.done[k]) store.mo.skip[k] = true; });
     Object.keys(inc.days).forEach(function (k) { if (!store.days[k]) store.days[k] = inc.days[k]; });
     if (inc.week.key === store.week.key) {
       Object.keys(inc.week.done).forEach(function (k) { store.week.done[k] = true; });
@@ -2018,7 +2078,7 @@
     if (SYNC.booting) return;
     SYNC.booting = true;
     syncUI('wait');
-    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+    fetch(syncGetUrl(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
@@ -2111,6 +2171,19 @@
     try { localStorage.setItem(MV_MIG_KEY, '1'); } catch (e) {}
   }
 
+  /* 몬스터연산(34호·29호 분량표) 항목을 저장된 목록에도 처음 한 번만 넣는다.
+     한 번 넣은 뒤에는 사용자가 지워도 다시 넣지 않는다. */
+  var MO_MIG_KEY = 'kh_daily_monster_added_v1';
+  function seedMonsterOnce() {
+    var done = false;
+    try { done = localStorage.getItem(MO_MIG_KEY) === '1'; } catch (e) { done = true; }
+    if (done) return;
+    var has = false;
+    store.settings.today.forEach(function (it) { if (isMoItem(it)) has = true; });
+    if (!has) { store.settings.today.push(clone(MO_ITEM)); saveStore(); }
+    try { localStorage.setItem(MO_MIG_KEY, '1'); } catch (e) {}
+  }
+
   /* ---------------- sound ---------------- */
   var audioCtx = null;
   function audio() {
@@ -2194,6 +2267,8 @@
   function stateOf(it) {
     /* 메가어휘력: 밀린 학습 + 오늘 분량을 모두 체크해야 완료. */
     if (isMegaItem(it)) return { n: 0, done: mvPending().length === 0 };
+    /* 몬스터연산: 날짜별 분량을 모두 처리해야 완료. */
+    if (isMoItem(it)) return { n: 0, done: moPending().length === 0 };
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n > it.goal) n = it.goal;
@@ -2203,10 +2278,12 @@
   }
   function itemWeight(it) {
     if (isMegaItem(it)) return Math.max(1, mvPending().length);
+    if (isMoItem(it)) return Math.max(1, moPending().length);
     return 1;
   }
   function itemDoneWeight(it) {
     if (isMegaItem(it)) return mvPending().length === 0 ? 1 : 0;
+    if (isMoItem(it)) return moPending().length === 0 ? 1 : 0;
     return stateOf(it).done ? 1 : 0;
   }
   function doneCount() {
@@ -2223,6 +2300,13 @@
     var tk = dateKey(new Date());
     var out = [];
     store.settings.today.forEach(function (it) {
+      if (isMoItem(it)) {
+        /* 분량표에 있는 날만 카드가 뜨고, 못 한 날은 밀려서 계속 남는다. */
+        moPending().forEach(function (r) {
+          out.push({ it: it, mo: true, key: r.key, info: r.info, today: r.key === tk, n: 0, done: false, label: moTitle(r.info) });
+        });
+        return;
+      }
       if (isMegaItem(it)) {
         var pend = mvPending();
         if (!pend.length) { out.push({ it: it, mega: true, n: 0, done: true }); return; }
@@ -2251,9 +2335,13 @@
       var mv = null;
       if (c.mega) {
         mv = c.key
-          ? { split: true, today: c.today, key: c.key, txt: c.today ? '오늘' : mvMd(c.key) + ' 밀림',
+          ? { split: true, kind: 'mv', descr: mvMd(c.key), today: c.today, key: c.key, txt: c.today ? '오늘' : mvMd(c.key) + ' 밀림',
               amt: (c.info.book ? c.info.book + ' ' : '') + c.info.amount }
           : mvCard();
+      } else if (c.mo) {
+        /* 몬스터연산: 카드는 날짜별로 따로, 부제에 날짜(요일) · 분량을 적는다. */
+        mv = { split: true, kind: 'mo', descr: moLabel(c.key), today: c.today, key: c.key,
+               txt: moLabel(c.key) + (c.today ? '' : ' 밀림'), amt: '· ' + c.info.amount };
       }
       var split = !!(mv && mv.split);
       var sub = '', subTxt = '';
@@ -2274,7 +2362,7 @@
         (mv && mv.rest && st.done ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
       b.setAttribute('data-id', it.id + (c.key ? ':' + c.key : ''));
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
-      b.setAttribute('aria-label', (i + 1) + '번 ' + it.label + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
+      b.setAttribute('aria-label', (i + 1) + '번 ' + (c.label || it.label) + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
       var artFn = A[it.art] || A.korean;
       var pips = '';
       if (it.kind === 'books') {
@@ -2287,26 +2375,33 @@
       }
       var btns = split
         ? '<span class="mv-btns">' +
-            '<button class="mv-act" type="button" data-act="done" aria-label="' + esc(mvMd(c.key)) + ' 분량 완료">완료</button>' +
-            '<button class="mv-act skip" type="button" data-act="skip" aria-label="' + esc(mvMd(c.key)) + ' 분량 쉬기">쉬기</button>' +
+            '<button class="mv-act" type="button" data-act="done" aria-label="' + esc(mv.descr || mvMd(c.key)) + ' 분량 완료">완료</button>' +
+            '<button class="mv-act skip" type="button" data-act="skip" aria-label="' + esc(mv.descr || mvMd(c.key)) + ' 분량 쉬기">쉬기</button>' +
           '</span>'
         : '';
       b.innerHTML =
         '<span class="t-top"><span class="t-num">' + (i + 1) + '</span>' +
         '<span class="t-mon">' + A.mon(it.mon, 42) + '</span></span>' +
         '<span class="t-art">' + artFn(st.n) + '</span>' +
-        '<span class="t-label">' + esc(it.label) + '</span>' +
+        '<span class="t-label">' + esc(c.label || it.label) + '</span>' +
         (sub ? '<span class="t-meta has-sub">' + sub + '</span>' : '<span class="t-meta">' + pips + '</span>') +
         btns +
         '<span class="t-check"><i>' + CHECK + '</i></span>';
       b.addEventListener('click', function (e) {
         var act = split && e.target && e.target.closest ? e.target.closest('.mv-act') : null;
-        if (act) { onMvAct(c.key, act.getAttribute('data-act')); return; }
-        if (split) { openMv(); return; }
+        if (act) { onMvAct(c.key, act.getAttribute('data-act'), mv.kind); return; }
+        if (split) {
+          if (mv.kind === 'mo') { onMvAct(c.key, 'done', 'mo'); return; }
+          openMv(); return;
+        }
         onTask(it);
       });
       if (split) b.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMv(); }
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (mv.kind === 'mo') onMvAct(c.key, 'done', 'mo');
+          else openMv();
+        }
       });
       grid.appendChild(b);
       if (focusId && it.id === focusId) {
@@ -2317,17 +2412,23 @@
     updateHeadNote();
   }
 
-  /* 카드 안 완료·쉬기 버튼: 그 날 분량만 처리한다. */
-  function onMvAct(key, act) {
+  /* 카드 안 완료·쉬기 버튼: 그 날 분량만 처리한다. kind='mo'는 몬스터연산. */
+  function onMvAct(key, act, kind) {
     if (!key) return;
+    var mo = kind === 'mo';
+    var isDone = mo ? moIsDone : mvIsDone;
+    var isSkip = mo ? moIsSkip : mvIsSkip;
+    var setDone = mo ? moSetDone : mvSetDone;
+    var setSkip = mo ? moSetSkip : mvSetSkip;
+    var nm = mo ? ('몬스터연산 ' + moLabel(key)) : mvMd(key);
     if (act === 'skip') {
-      var sk = !mvIsSkip(key);
-      mvSetSkip(key, sk);
-      if (sk) toast(mvMd(key) + '은 쉬는 날로 했어요'); else pop();
+      var sk = !isSkip(key);
+      setSkip(key, sk);
+      if (sk) toast(nm + '은 쉬는 날로 했어요'); else pop();
     } else {
-      var on = !mvIsDone(key);
-      mvSetDone(key, on);
-      if (on) { chime(); toast('✅ ' + mvMd(key) + ' 학습 완료!'); } else pop();
+      var on = !isDone(key);
+      setDone(key, on);
+      if (on) { chime(); toast('✅ ' + nm + ' 학습 완료!'); } else pop();
     }
     store.day.popupShown = false;
     saveStore();
@@ -2339,6 +2440,7 @@
 
   function onTask(it) {
     if (isMegaItem(it)) { openMv(); return; }
+    if (isMoItem(it)) { return; }   /* 몬스터연산은 날짜별 카드에서 처리한다 */
     if (it.kind === 'books') {
       var n = store.day.books[it.id] || 0;
       if (n >= it.goal) {
@@ -3568,6 +3670,7 @@
     store = loadStore();
     seedWeekOnce();
     seedMegaVocabOnce();
+    seedMonsterOnce();
     lastDate = store.day.date;
     evLoad();
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
@@ -3601,6 +3704,7 @@
     state: function () { return store; },
     all: function () {
       store.settings.today.forEach(function (it) {
+        if (isMoItem(it)) { moPending().forEach(function (r) { moSetDone(r.key, true); }); return; }
         if (isMegaItem(it)) { mvPending().forEach(function (r) { mvSetDone(r.key, true); }); return; }
         if (it.kind === 'books') store.day.books[it.id] = it.goal;
         else store.day.done[it.id] = true;
