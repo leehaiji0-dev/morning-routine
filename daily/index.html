@@ -1030,6 +1030,40 @@
     return wrap(G(s));
   }
 
+  /* ---------- 3-c. 재능 수학 3 (1·2·3 숫자 블록 탑) ---------- */
+  function artMath3() {
+    var s = '';
+    s += '<ellipse cx="100" cy="188" rx="80" ry="7" fill="#EEF2F7" stroke="none"/>';
+    /* 바닥에 앉은 아이 — 팔을 먼저 그려 몸통이 어깨를 덮게 */
+    s += '<rect x="50" y="80" width="16" height="18" rx="6" fill="' + SKIN + '"/>';
+    s += '<path d="M44 100 q-12 10 -8 24" fill="none" stroke="' + INK + '" stroke-width="17" stroke-linecap="round"/>';
+    s += '<path d="M44 100 q-12 10 -8 24" fill="none" stroke="' + SHIRT + '" stroke-width="11" stroke-linecap="round"/>';
+    s += '<path d="M78 100 q20 -12 30 -12" fill="none" stroke="' + INK + '" stroke-width="17" stroke-linecap="round"/>';
+    s += '<path d="M78 100 q20 -12 30 -12" fill="none" stroke="' + SHIRT + '" stroke-width="11" stroke-linecap="round"/>';
+    s += '<ellipse cx="60" cy="140" rx="32" ry="17" fill="' + SHORTS + '"/>';
+    s += '<ellipse cx="28" cy="146" rx="11" ry="7" fill="' + SHOE + '"/>';
+    s += '<ellipse cx="92" cy="146" rx="11" ry="7" fill="' + SHOE + '"/>';
+    s += '<path d="M38 92 q20 -9 40 0 l4 40 h-48 z" fill="' + SHIRT + '"/>';
+    s += '<circle cx="38" cy="124" r="7" fill="' + SKIN + '"/>';
+    /* 1·2·3 숫자 블록 탑 */
+    s += '<rect x="104" y="150" width="48" height="34" rx="8" fill="#F5B932"/>';
+    s += '<rect x="109" y="118" width="38" height="34" rx="8" fill="#F2877D"/>';
+    s += '<rect x="114" y="88" width="28" height="32" rx="8" fill="#7BC48A"/>';
+    s += '<text x="128" y="176" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF" font-family="sans-serif" stroke="none">1</text>';
+    s += '<text x="128" y="144" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF" font-family="sans-serif" stroke="none">2</text>';
+    s += '<text x="128" y="113" text-anchor="middle" font-size="20" font-weight="900" fill="#FFFFFF" font-family="sans-serif" stroke="none">3</text>';
+    /* 바닥의 자 */
+    s += '<g transform="rotate(-12 170 178)">' +
+      '<rect x="146" y="170" width="48" height="14" rx="4" fill="#FFE9A0"/>' +
+      '<path d="M154 170 v5 M162 170 v8 M171 170 v5 M179 170 v8 M187 170 v5" fill="none" stroke="' + INK + '" stroke-width="1.8"/>' +
+      '</g>';
+    /* 블록을 짚은 손 */
+    s += '<circle cx="110" cy="87" r="7.5" fill="' + SKIN + '"/>';
+    s += boyHead(58, 56, 25, { open: true });
+    s += spark(170, 54, 6, '#8FD0F5') + spark(174, 96, 5);
+    return wrap(G(s));
+  }
+
   /* ---------- 4. 재능 피자 ---------- */
   function artPizza() {
     var s = '';
@@ -1289,6 +1323,31 @@
     return wrap(G(s));
   }
 
+  /* ---------- 16-b. 영어 2 (헤드셋으로 듣고 말하기) ---------- */
+  function artEnglish2() {
+    var s = '';
+    s += '<circle cx="96" cy="96" r="82" fill="#FDF1E3" stroke="none"/>';
+    /* 헤드폰 밴드 */
+    s += '<path d="M48 112 C48 46 140 46 140 112" fill="none" stroke="' + INK + '" stroke-width="16" stroke-linecap="round"/>';
+    s += '<path d="M48 112 C48 46 140 46 140 112" fill="none" stroke="#5B87B5" stroke-width="10" stroke-linecap="round"/>';
+    /* 이어컵 */
+    s += '<rect x="34" y="94" width="34" height="42" rx="16" fill="#7FB2E5"/>';
+    s += '<rect x="43" y="104" width="16" height="22" rx="8" fill="#CFE3F7"/>';
+    s += '<rect x="120" y="94" width="34" height="42" rx="16" fill="#7FB2E5"/>';
+    s += '<rect x="129" y="104" width="16" height="22" rx="8" fill="#CFE3F7"/>';
+    /* 들리는 소리 물결 */
+    s += '<path d="M28 98 q-10 16 0 32" fill="none" stroke="#F2A03D" stroke-width="3.6" stroke-linecap="round"/>';
+    s += '<path d="M18 90 q-14 24 0 48" fill="none" stroke="#F2A03D" stroke-width="3.6" stroke-linecap="round"/>';
+    /* ABC 카드 */
+    s += '<g transform="rotate(4 138 162)"><rect x="104" y="142" width="68" height="40" rx="8" fill="#FFFFFF"/>' +
+      '<text x="138" y="171" text-anchor="middle" font-size="22" font-weight="900" fill="#2F6BA8" font-family="sans-serif" stroke="none">ABC</text></g>';
+    /* 말풍선 */
+    s += '<path d="M124 12 h60 a12 12 0 0 1 12 12 v10 a12 12 0 0 1 -12 12 h-34 l-14 16 v-16 h-12 a12 12 0 0 1 -12 -12 v-10 a12 12 0 0 1 12 -12 z" fill="#FFFFFF"/>';
+    s += '<text x="154" y="34" text-anchor="middle" font-size="15" font-weight="900" fill="#2F6BA8" font-family="sans-serif" stroke="none">Hello!</text>';
+    s += spark(164, 70, 6, '#8FD0F5');
+    return wrap(G(s));
+  }
+
   /* ---------- Pikachu ---------- */
   function pikachuSVG(size, opts) {
     opts = opts || {};
@@ -1400,10 +1459,10 @@
   }
 
   global.ART = {
-    korean: artKorean, science: artScience, math: artMath, math2: artMath2, pizza: artPizza,
+    korean: artKorean, science: artScience, math: artMath, math2: artMath2, math3: artMath3, pizza: artPizza,
     hanja1: artHanja1, hanja2: artHanja2, reading: artReading, vocab: artVocab,
     manipulative: artManipulative, taekwondo: artTaekwondo, art: artDrawing,
-    music: artMusic, sport: artSport, lego: artLego, english: artEnglish,
+    music: artMusic, sport: artSport, lego: artLego, english: artEnglish, english2: artEnglish2,
     booksEn: function (n) { return artBooks('en', n); },
     booksKo: function (n) { return artBooks('ko', n); },
     pikachu: pikachuSVG, mon: monSVG, MONS: MONS, boyHead: boyHead
@@ -1420,7 +1479,7 @@
   var WEEK_KO = ['월', '화', '수', '목', '금', '토', '일'];
   var SUN_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var MON_KEYS = ['pikachu', 'bulbasaur', 'squirtle', 'charmander', 'eevee', 'jigglypuff', 'snorlax', 'psyduck'];
-  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english'];
+  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'math3', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english', 'english2'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------------- 메가어휘력 인증챌린지 일정 (2026-12-07 ~ 2027-03-05) ---------------- */
@@ -2554,8 +2613,9 @@
     { art: 'korean', lang: 'en', name: '국어' },
     { art: 'hanja1', lang: 'en', name: '한자 1' },
     { art: 'hanja2', lang: 'en', name: '한자 2' },
-    { art: 'math', lang: 'en', name: '수학' },
+    { art: 'math', lang: 'en', name: '수학 1' },
     { art: 'math2', lang: 'en', name: '수학 2' },
+    { art: 'math3', lang: 'en', name: '수학 3' },
     { art: 'science', lang: 'en', name: '과학' },
     { art: 'reading', lang: 'en', name: '독해' },
     { art: 'vocab', lang: 'en', name: '어휘' },
@@ -2566,7 +2626,8 @@
     { art: 'music', lang: 'en', name: '음악' },
     { art: 'sport', lang: 'en', name: '줄넘기' },
     { art: 'lego', lang: 'en', name: '블록' },
-    { art: 'english', lang: 'en', name: '영어' },
+    { art: 'english', lang: 'en', name: '영어 1' },
+    { art: 'english2', lang: 'en', name: '영어 2' },
     { art: 'booksKo', lang: 'ko', name: '한글책' },
     { art: 'booksEn', lang: 'en', name: '영어책' }
   ];
