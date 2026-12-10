@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>phone frame</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;background:#2A3644;display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+iframe{width:390px;height:844px;border:0;background:#F4FAFF;box-shadow:0 0 0 6px #111}</style>
+<iframe id="ph" src="about:blank"></iframe>
+<script>
+var p = new URLSearchParams(location.search);
+var src = p.get('src');
+if (src) document.getElementById('ph').src = src;
+</script>
