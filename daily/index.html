@@ -1951,8 +1951,20 @@
     }).then(function (d) {
       SYNC.pulling = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
-      if (!raw || typeof raw._updatedAt !== 'number') { syncUI('ok'); if (cb) cb(false); return; }
-      if (raw._updatedAt > (store._updatedAt || 0) + 1) { adoptRemote(raw); syncUI('ok'); if (cb) cb(true); }
+      if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
+        /* 저장 칸이 비었거나(만료·초기화) 이 기기에 기록이 있으면 다시 올린다. */
+        if (!storeIsBlank(store)) {
+          syncNote('pull: server empty → re-push local');
+          store._updatedAt = Date.now();
+          saveLocalOnly();
+          syncPush();
+        } else {
+          syncUI('ok');
+        }
+        if (cb) cb(false);
+        return;
+      }
+      if (raw._updatedAt > (store._updatedAt || 0) + 1) { adoptRemote(raw); syncNote('pull: adopt ' + raw._updatedAt); syncUI('ok'); if (cb) cb(true); }
       else { syncUI('ok'); if (cb) cb(false); }
     }).catch(function () {
       SYNC.pulling = false;
