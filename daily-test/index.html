@@ -1988,11 +1988,23 @@
     });
   }
 
+  /* 일정표로 자동으로 생기는 항목(메가어휘력·몬스터연산)은 서버 판을 받아온 뒤에도 빠지지 않게 한다. */
+  function ensureScheduleItems() {
+    var added = false;
+    [MV_ITEM, MO_ITEM].forEach(function (tpl) {
+      var has = false;
+      store.settings.today.forEach(function (it) { if (it.id === tpl.id) has = true; });
+      if (!has) { store.settings.today.push(clone(tpl)); added = true; }
+    });
+    return added;
+  }
+
   /* 서버 판이 이 화면보다 새로우면 서버 판으로 갈아입는다. */
   function adoptRemote(raw) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(raw)); } catch (e) {}
     store = buildStore(raw);
     if (typeof raw._updatedAt === 'number') store._updatedAt = raw._updatedAt;
+    if (ensureScheduleItems()) store._updatedAt = Date.now();
     saveLocalOnly();
     renderAll();
     var mv = $('#mvSheet');
@@ -2102,6 +2114,7 @@
         } else {
           syncNote('boot: merge legacy local + server');
           mergeRemoteIntoStore(buildStore(raw));
+          ensureScheduleItems();
           store._updatedAt = Math.max(Date.now(), (raw._updatedAt || 0) + 1);
           saveLocalOnly();
           renderAll();
