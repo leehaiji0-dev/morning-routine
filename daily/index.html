@@ -69,6 +69,15 @@
   .u-pill.on .dot{background:#57B93C;box-shadow:0 0 0 3px rgba(87,185,60,.18)}
   .u-pill.warn{background:linear-gradient(180deg,#FFF8EC,#FFE9C4);border-color:#E8C078;color:#8A5A00}
   .u-pill.warn .dot{background:#F0A63A}
+  /* 태블릿·폰 동기화 상태: 아주 작게, 누르는 버튼이 아니다 */
+  .u-pill.sync{cursor:default;padding:0 9px;font-size:10.5px;letter-spacing:-.02em;color:#8494A6;border-color:#D9E6F2;background:rgba(255,255,255,.7)}
+  .u-pill.sync .dot{width:6px;height:6px}
+  .u-pill.sync.ok{color:#3F8A2C;border-color:#BBDCA2;background:rgba(244,252,236,.9)}
+  .u-pill.sync.ok .dot{background:#57B93C;box-shadow:0 0 0 3px rgba(87,185,60,.16)}
+  .u-pill.sync.saving{color:#8A5A00;border-color:#EBD3A2}
+  .u-pill.sync.saving .dot{background:#F0A63A}
+  .u-pill.sync.err{color:#9A5A5A;border-color:#E7C3BE;background:rgba(255,246,244,.9)}
+  .u-pill.sync.err .dot{background:#DC7A6A}
   .u-gear{
     width:28px;height:28px;border-radius:50%;border:2px solid #C9DDEE;background:rgba(255,255,255,.9);
     display:grid;place-items:center;cursor:pointer;position:relative;padding:0;
@@ -635,6 +644,9 @@
         <button class="u-pill" id="wakePill" type="button" title="화면 꺼짐 방지">
           <span class="dot"></span><span id="wakeText">화면 유지</span>
         </button>
+        <span class="u-pill sync" id="syncPill" title="태블릿과 폰이 같은 기록을 보고 있어요">
+          <span class="dot"></span><span id="syncText">연결 중</span>
+        </span>
         <button class="u-pill fs" id="fsBtn" type="button" title="주소창 없이 화면 가득 보기">
           <span class="ico" id="fsIcon">⛶</span><span id="fsText">전체화면</span>
         </button>
@@ -1717,9 +1729,15 @@
   function loadStore() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+    return buildStore(raw);
+  }
+  /* 저장된 값(이 기기의 localStorage 또는 클라우드에서 받은 판)을 화면이 쓰는 형태로 정리한다.
+     오늘 날짜·이번 주가 아니면 하루·주간 체크만 비우고 도장·도감·설정은 그대로 살린다. */
+  function buildStore(raw) {
     migrateHanjaArt(raw);
     var tk = dateKey(new Date());
     var st = {
+      _updatedAt: (raw && typeof raw._updatedAt === 'number') ? raw._updatedAt : 0,
       settings: normalizeSettings(raw && raw.settings),
       day: { date: tk, books: {}, done: {}, popupShown: false },
       mv: { done: {}, skip: {} },
@@ -1773,8 +1791,259 @@
     }
     return st;
   }
-  function saveStore() {
+  function saveLocalOnly() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  /* 체크·할 일 수정·쉬기 같은 저장은 언제나 localStorage에 먼저 쓰고,
+     클라우드 동기화가 준비된 뒤에는 _updatedAt을 찍어 서버에도 올린다. */
+  function saveStore(touch) {
+    var sync = (touch !== false && SYNC.booted && SYNC.seen);
+    if (sync) store._updatedAt = Date.now();
+    saveLocalOnly();
+    if (sync) syncPushSoon();
+  }
+
+  /* ---------------- 태블릿 ↔ 폰 동기화 ----------------
+     체크·할 일 수정·주간 도장·스티커 도감(store 전체)을 같은 클라우드 칸에 올려
+     두 기기가 같은 화면을 보게 한다. 저장소는 CORS를 여는 jsonstorage.com의 빈 하나이며
+     쓰기에는 이 key가 필요하다. 최신 판은 store._updatedAt(밀리초)으로 가린다. */
+  var SYNC_URL = 'https://jsonstorage.com/8OgyymM8e_UU_O';
+  var SYNC_KEY = 'lUBWpAJ1pdLr6TQGhdSmDLZAFfWkAv6y';
+  var SYNC_EVERY = 5000;
+  var SYNC = {
+    on: true,
+    booted: false,   /* 첫 서버 확인(합치기)을 끝냈는지 */
+    booting: false,
+    seen: false,     /* 서버에 한 번이라도 닿았는지 - 닿기 전에는 올리지 않는다 */
+    busy: false,
+    pulling: false,
+    dirty: false,
+    fails: 0,
+    pushTimer: null,
+    lastSync: 0
+  };
+  /* 시험용: 주소 뒤에 ?sync=저장소주소&synckey=키 를 붙이면 그 저장소로 붙는다. */
+  (function () {
+    var m = /[?&]sync=([^&]+)/.exec(location.search);
+    var k = /[?&]synckey=([^&]+)/.exec(location.search);
+    if (m) SYNC_URL = decodeURIComponent(m[1]);
+    if (k) SYNC_KEY = decodeURIComponent(k[1]);
+  })();
+
+  function syncUI(state) {
+    var pill = $('#syncPill'), txt = $('#syncText');
+    if (!pill || !txt) return;
+    pill.className = 'u-pill sync' + (state === 'ok' ? ' ok' : state === 'saving' ? ' saving' : state === 'off' ? ' err' : '');
+    txt.textContent = state === 'ok' ? '동기화됨' : state === 'saving' ? '저장 중' : state === 'off' ? '동기화 끊김' : '연결 중';
+    pill.title = state === 'ok'
+      ? '태블릿과 폰이 같은 기록을 보고 있어요' + (SYNC.lastSync ? ' (마지막 확인 ' + new Date(SYNC.lastSync).toTimeString().slice(0, 5) + ')' : '')
+      : state === 'saving' ? '바뀐 내용을 클라우드에 올리는 중이에요'
+      : state === 'off' ? '클라우드에 닿지 못했어요. 이 기기에는 그대로 저장돼 있어요'
+      : '클라우드 기록을 확인하는 중이에요';
+  }
+
+  /* 오래된 도장 기록은 저장 칸(100KB)을 넘지 않게 400일치만 올린다. */
+  function trimStore(s) {
+    var cut = new Date();
+    cut.setDate(cut.getDate() - 400);
+    var cutKey = dateKey(cut);
+    Object.keys(s.days || {}).forEach(function (k) { if (k < cutKey) delete s.days[k]; });
+    ['done', 'skip'].forEach(function (b) {
+      var m = (s.mv && s.mv[b]) || {};
+      Object.keys(m).forEach(function (k) { if (k < cutKey) delete m[k]; });
+    });
+    return s;
+  }
+
+  function syncPushSoon() {
+    if (!SYNC.on) return;
+    SYNC.dirty = true;
+    if (SYNC.pushTimer) return;
+    SYNC.pushTimer = setTimeout(function () { SYNC.pushTimer = null; syncPush(); }, 350);
+  }
+
+  function syncPush() {
+    if (!SYNC.on) return;
+    if (!SYNC.booted || !SYNC.seen) { SYNC.dirty = true; return; }
+    if (SYNC.busy || !store) { SYNC.dirty = true; return; }
+    if (SYNC.fails > 0) { syncMergeThenPush(); return; }   /* 끊겼다 붙었으면 먼저 서버 판과 합친다 */
+    var at = store._updatedAt || Date.now();
+    var body;
+    try { body = JSON.stringify({ v: 1, app: 'kh-daily', at: at, store: trimStore(clone(store)) }); } catch (e) { return; }
+    SYNC.busy = true;
+    SYNC.dirty = false;
+    syncUI('saving');
+    fetch(SYNC_URL, {
+      method: 'PUT',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'X-Bin-Key': SYNC_KEY },
+      body: body
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      SYNC.busy = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
+      syncUI('ok');
+      if (SYNC.dirty || (store && (store._updatedAt || 0) > at)) syncPush();
+    }).catch(function () {
+      SYNC.busy = false; SYNC.fails++;
+      syncUI('off');
+      var wait = Math.min(15000, 2500 * SYNC.fails);
+      setTimeout(function () { if (SYNC.dirty) syncPush(); }, wait);
+    });
+  }
+
+  /* 동기화가 끊겼다가 붙었을 때: 서버 판이 더 새로우면 합집합으로 합친 뒤 올린다.
+     이 기기에서 방금 누른 체크와 다른 기기의 체크가 둘 다 살아남는다. */
+  function syncMergeThenPush() {
+    if (SYNC.busy) { SYNC.dirty = true; return; }
+    SYNC.busy = true;
+    syncUI('saving');
+    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var raw = (d && d.store) ? d.store : null;
+      if (raw && typeof raw._updatedAt === 'number' && raw._updatedAt > (store._updatedAt || 0)) {
+        mergeRemoteIntoStore(buildStore(raw));
+        store._updatedAt = Math.max(Date.now(), raw._updatedAt + 1);
+        saveLocalOnly();
+        renderAll();
+      }
+      SYNC.busy = false; SYNC.fails = 0; SYNC.dirty = true;
+      syncPush();
+    }).catch(function () {
+      SYNC.busy = false; SYNC.fails++;
+      syncUI('off');
+      setTimeout(function () { if (SYNC.dirty) syncPush(); }, Math.min(15000, 2500 * SYNC.fails));
+    });
+  }
+
+  /* 서버 판이 이 화면보다 새로우면 서버 판으로 갈아입는다. */
+  function adoptRemote(raw) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(raw)); } catch (e) {}
+    store = buildStore(raw);
+    if (typeof raw._updatedAt === 'number') store._updatedAt = raw._updatedAt;
+    saveLocalOnly();
+    renderAll();
+    var mv = $('#mvSheet');
+    if (mv && mv.classList.contains('open')) renderMv();
+    wakeUI();
+  }
+
+  function syncPull(cb) {
+    if (!SYNC.on || !SYNC.booted || !SYNC.seen || SYNC.pulling || SYNC.busy) { if (cb) cb(false); return; }
+    SYNC.pulling = true;
+    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      SYNC.pulling = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
+      var raw = (d && d.store) ? d.store : null;
+      if (!raw || typeof raw._updatedAt !== 'number') { syncUI('ok'); if (cb) cb(false); return; }
+      if (raw._updatedAt > (store._updatedAt || 0) + 1) { adoptRemote(raw); syncUI('ok'); if (cb) cb(true); }
+      else { syncUI('ok'); if (cb) cb(false); }
+    }).catch(function () {
+      SYNC.pulling = false;
+      syncUI('off');
+      if (cb) cb(false);
+    });
+  }
+
+  function storeIsBlank(s) {
+    if (!s) return true;
+    if (Object.keys(s.days || {}).length) return false;
+    if (Object.keys(s.collection || {}).length) return false;
+    if (Object.keys((s.day && s.day.done) || {}).length) return false;
+    if (Object.keys((s.day && s.day.books) || {}).length) return false;
+    if (Object.keys((s.mv && s.mv.done) || {}).length) return false;
+    if (Object.keys((s.mv && s.mv.skip) || {}).length) return false;
+    if (Object.keys((s.week && s.week.done) || {}).length) return false;
+    return true;
+  }
+
+  /* 이 기기에 남아 있던 기록을 지우지 않고 서버 판을 합친다(체크는 합집합, 도장·도감은 많은 쪽). */
+  function mergeRemoteIntoStore(inc) {
+    if (inc.settings.today.length > store.settings.today.length) store.settings.today = clone(inc.settings.today);
+    if (inc.settings.week.length > store.settings.week.length) store.settings.week = clone(inc.settings.week);
+    if (inc.day.date === store.day.date) {
+      Object.keys(inc.day.books).forEach(function (k) {
+        store.day.books[k] = Math.max(store.day.books[k] || 0, inc.day.books[k] || 0);
+      });
+      Object.keys(inc.day.done).forEach(function (k) { store.day.done[k] = true; });
+      if (inc.day.popupShown) store.day.popupShown = true;
+    }
+    Object.keys(inc.mv.done).forEach(function (k) { store.mv.done[k] = true; delete store.mv.skip[k]; });
+    Object.keys(inc.mv.skip).forEach(function (k) { if (!store.mv.done[k]) store.mv.skip[k] = true; });
+    Object.keys(inc.days).forEach(function (k) { if (!store.days[k]) store.days[k] = inc.days[k]; });
+    if (inc.week.key === store.week.key) {
+      Object.keys(inc.week.done).forEach(function (k) { store.week.done[k] = true; });
+    }
+    Object.keys(inc.collection).forEach(function (k) {
+      store.collection[k] = Math.max(store.collection[k] || 0, inc.collection[k] || 0);
+    });
+    store.stats.streak = Math.max(store.stats.streak || 0, inc.stats.streak || 0);
+    if (inc.stats.lastComplete && (!store.stats.lastComplete || inc.stats.lastComplete > store.stats.lastComplete)) {
+      store.stats.lastComplete = inc.stats.lastComplete;
+    }
+  }
+
+  /* 처음 한 번: 서버가 비었으면 이 기기 기록을 올리고, 서버에 기록이 있으면 최신 판을 따른다.
+     이 기기에 예전(localStorage만 쓰던) 기록이 남아 있으면 지우지 않고 서버 판과 합친다. */
+  function syncBoot() {
+    if (!SYNC.on) { SYNC.booted = true; syncUI('off'); return; }
+    if (SYNC.booting) return;
+    SYNC.booting = true;
+    syncUI('wait');
+    fetch(SYNC_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      SYNC.booting = false;
+      SYNC.booted = true; SYNC.seen = true; SYNC.fails = 0; SYNC.lastSync = Date.now();
+      var raw = (d && d.store) ? d.store : null;
+      if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
+        store._updatedAt = Date.now();
+        saveLocalOnly();
+        syncUI('ok');
+        syncPush();
+        return;
+      }
+      if (!store._updatedAt) {
+        if (storeIsBlank(store)) {
+          adoptRemote(raw);
+        } else {
+          mergeRemoteIntoStore(buildStore(raw));
+          store._updatedAt = Math.max(Date.now(), (raw._updatedAt || 0) + 1);
+          saveLocalOnly();
+          renderAll();
+        }
+        syncUI('ok');
+        syncPush();
+      } else if ((raw._updatedAt || 0) > store._updatedAt) {
+        adoptRemote(raw);
+        syncUI('ok');
+      } else {
+        syncUI('ok');
+        if (store._updatedAt > (raw._updatedAt || 0)) syncPush();
+      }
+    }).catch(function () {
+      SYNC.booting = false;
+      SYNC.booted = true;          /* 서버에 못 닿아도 화면은 그대로 쓴다 */
+      syncUI('off');
+    });
+  }
+
+  function syncStart() {
+    syncBoot();
+    setInterval(function () {
+      if (!SYNC.seen) { if (SYNC.booted) syncBoot(); return; }
+      if (document.visibilityState === 'visible') syncPull();
+    }, SYNC_EVERY);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') syncPull();
+      else if (SYNC.dirty) syncPush();
+    });
+    window.addEventListener('focus', function () { syncPull(); });
+    window.addEventListener('online', function () { syncBoot(); });
   }
 
   /* 이번 주 할 일 기본값(재능 다하기 · 구몬 토요일까지 끝내기)을 처음 한 번만 채운다.
@@ -3277,6 +3546,7 @@
     renderAll();
     fsLabel();
     wakeUI();
+    syncStart();
     tick();
     setInterval(tick, 1000);
     setInterval(rollDay, 60000);
@@ -3350,6 +3620,20 @@
       }
     },
     celebrate: celebrateIfAllDone,
+    sync: {
+      state: function () {
+        return {
+          url: SYNC_URL, on: SYNC.on, booted: SYNC.booted, seen: SYNC.seen,
+          busy: SYNC.busy, fails: SYNC.fails, lastSync: SYNC.lastSync,
+          updatedAt: store ? store._updatedAt : 0, bytes: (function () { try { return JSON.stringify(store).length; } catch (e) { return -1; } })()
+        };
+      },
+      pull: syncPull,
+      push: syncPush,
+      boot: syncBoot,
+      adopt: adoptRemote,
+      setUrl: function (u, k) { SYNC_URL = u; if (k) SYNC_KEY = k; SYNC.booted = false; SYNC.seen = false; syncBoot(); }
+    },
     ev: {
       state: function () { return { days: clone(ev.days), runningSince: ev.runningSince, week: evWeekSec(), today: evTodaySec(), celebrated: ev.celebrated }; },
       open: evOpen,
