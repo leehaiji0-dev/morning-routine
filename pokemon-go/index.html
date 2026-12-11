@@ -1828,19 +1828,64 @@
   function clearLayer(g){ while(g.firstChild) g.removeChild(g.firstChild); }
 
   /* 미션 수에 맞춰 포켓스톱 자리를 만든다. 6개일 땐 원래 손으로 놓은 자리를 그대로 쓰고,
-     다르면 기본 6스톱 사이를 균등하게 나눠 쓴다(같은 자리에 몰리지 않게). */
-  function stopsFor(n){
-    var base = LAYOUTS[LAYOUT_KEY].stops;
-    if(n === base.length) return base.map(function(p){ return { x:p.x, y:p.y }; });
-    var span = base.length - 1, out = [];
+     다르면 두 가지 방식(기본 6스톱 사이 균등 분배 / 경로 길이 기준) 중 서로 더 벌어진 쪽을 골라
+     쓰고, 그래도 붙는 자리는 최소 간격까지 밀어 낸다. */
+  function gapMin(ps){
+    var m = 1e9;
+    for(var i=1;i<ps.length;i++){
+      var dx = ps[i].x - ps[i-1].x, dy = ps[i].y - ps[i-1].y;
+      m = Math.min(m, Math.sqrt(dx*dx + dy*dy));
+    }
+    return ps.length > 1 ? m : 1e9;
+  }
+  function stopsByParam(lay, n){
+    var base = lay.stops, span = base.length - 1, out = [];
     for(var k=0;k<n;k++){
       var t = span * (k+1) / (n+1);
       var i = Math.min(span-1, Math.floor(t));
-      var f = t - i;
-      var a = base[i], b = base[i+1];
-      out.push({ x: Math.round(a.x + (b.x - a.x) * f), y: Math.round(a.y + (b.y - a.y) * f) });
+      var f = t - i, a = base[i], b = base[i+1];
+      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
     }
     return out;
+  }
+  function stopsByLength(lay, n){
+    var pts = [{ x:lay.start.x, y:lay.start.y }].concat(lay.stops);
+    if(lay.door) pts.push({ x:lay.door.x, y:lay.door.y });
+    var segs = [], total = 0, i;
+    for(i=1;i<pts.length;i++){
+      var d = Math.sqrt(Math.pow(pts[i].x-pts[i-1].x, 2) + Math.pow(pts[i].y-pts[i-1].y, 2));
+      segs.push(d); total += d;
+    }
+    var out = [];
+    for(var k=0;k<n;k++){
+      var t = total * (k+1) / (n+1), acc = 0, j = 0;
+      while(j < segs.length-1 && acc + segs[j] < t){ acc += segs[j]; j++; }
+      var f = Math.max(0, Math.min(1, (t - acc) / (segs[j] || 1)));
+      var a = pts[j], b = pts[j+1];
+      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+    }
+    return out;
+  }
+  function spreadStops(ps, minGap){
+    for(var pass=0; pass<4; pass++){
+      for(var i=1;i<ps.length;i++){
+        var a = ps[i-1], b = ps[i];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d = Math.sqrt(dx*dx + dy*dy) || 1;
+        var need = minGap - d;
+        if(need > 0){
+          ps[i] = { x: b.x + dx/d * need, y: b.y + dy/d * need };
+        }
+      }
+    }
+    return ps.map(function(p){ return { x: Math.round(p.x), y: Math.round(p.y) }; });
+  }
+  function stopsFor(n){
+    var lay = LAYOUTS[LAYOUT_KEY], base = lay.stops;
+    if(n === base.length) return base.map(function(p){ return { x:p.x, y:p.y }; });
+    var a = stopsByParam(lay, n), b = stopsByLength(lay, n);
+    var pick = gapMin(b) > gapMin(a) ? b : a;
+    return spreadStops(pick, n > 6 ? 104 : 112);
   }
 
   function buildMap(layout){
