@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
@@ -335,7 +335,10 @@
     .quest .check{width:20px;height:20px;border-width:2px}
   }
   @media (max-width:700px){
-    .brand .sub{display:none}
+    /* 폰에서는 날짜·인사말은 접고 동기화 상태만 남긴다. */
+    .brand .sub{display:flex;gap:0;margin-top:3px}
+    #dateLine,.brand .sub .dot,#subLine{display:none}
+    .syncpill{font-size:9.5px;padding:1px 6px}
     .balls,.bar{display:none}
     .tool .lbl{display:none}
     .tool{padding:7px 9px}
@@ -609,6 +612,25 @@
     #toast{background:#25331f;color:#e8f4e1;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
   }
 
+  /* 동기화 상태 알약 */
+  .syncpill{
+    display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;
+    font-size:10px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    background:#eef5ea;color:#5f8a4f;border:1.5px solid #cfe3c2;
+  }
+  .syncpill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .syncpill.wait{background:#eef4fa;color:#5c7f9c;border-color:#cfe0ee}
+  .syncpill.saving{background:#fff8dc;color:#9a7a12;border-color:#efe0a5}
+  .syncpill.off{background:#fdeeec;color:#b4543f;border-color:#f3cfc8}
+  @media (prefers-color-scheme: dark){
+    .syncpill{background:#23331f;color:#9dd08a;border-color:#3b5233}
+    .syncpill.wait{background:#1e2b38;color:#9dc0dc;border-color:#33475a}
+    .syncpill.saving{background:#3a331a;color:#ffd98a;border-color:#5a4c22}
+    .syncpill.off{background:#3a241f;color:#ffb4a6;border-color:#5c352c}
+  }
+  /* 공식 아트워크 PNG */
+  #map .artpm{filter:drop-shadow(0 2px 2.5px rgba(24,52,30,.25))}
+
 </style>
 </head>
 <body>
@@ -629,7 +651,7 @@
       </svg>
       <div>
         <h1 id="pageTitle">포켓몬고를 위한 여정</h1>
-        <div class="sub"><span id="dateLine">12월 5일 토요일</span><span class="dot"></span><span id="subLine">경환 트레이너의 오늘</span></div>
+        <div class="sub"><span id="dateLine">12월 5일 토요일</span><span class="dot"></span><span id="subLine">경환 트레이너의 오늘</span><span id="syncPill" class="syncpill wait" title="태블릿과 폰이 같은 기록을 보고 있어요">연결 중</span></div>
       </div>
     </div>
 
@@ -706,118 +728,8 @@
   <div class="cbox" role="dialog" aria-modal="true" aria-labelledby="cTitle">
     <div class="rays"></div>
     <div class="cheerpair">
-    <svg class="arceus" viewBox="0 0 168 140" aria-hidden="true">
-      <defs>
-        <radialGradient id="arcGlow" cx="50%" cy="52%" r="50%">
-          <stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/>
-          <stop offset="48%" stop-color="#ffe98a" stop-opacity=".5"/>
-          <stop offset="100%" stop-color="#ffe98a" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="arcGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff0b8"/>
-          <stop offset="55%" stop-color="#f3cf62"/>
-          <stop offset="100%" stop-color="#dda31f"/>
-        </linearGradient>
-        <linearGradient id="arcBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset="70%" stop-color="#fbf7ec"/>
-          <stop offset="100%" stop-color="#e7e1d2"/>
-        </linearGradient>
-        <linearGradient id="arcGrey" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#d9d5c8"/>
-          <stop offset="100%" stop-color="#b9b6ab"/>
-        </linearGradient>
-      </defs>
-      <circle class="arcglow" cx="75" cy="76" r="62" fill="url(#arcGlow)"/>
-      <!-- 수레바퀴 고리 (몸 뒤) -->
-      <ellipse cx="75" cy="78" rx="43" ry="32" fill="none" stroke="#f6e3a4" stroke-width="9" opacity=".55"/>
-      <ellipse cx="75" cy="78" rx="43" ry="32" fill="none" stroke="url(#arcGold)" stroke-width="4.6"/>
-      <ellipse cx="75" cy="78" rx="33" ry="24" fill="none" stroke="#fff3cd" stroke-width="1.5" opacity=".9"/>
-      <circle cx="75" cy="46" r="3.6" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
-      <circle cx="32" cy="78" r="3.4" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
-      <circle cx="118" cy="78" r="3.4" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
-      <!-- 꼬리 -->
-      <path d="M92,92 q14,-2 18,8 q-10,0 -14,6 q-3,-8 -8,-10 z" fill="#f2ede1"/>
-      <!-- 뒷다리 -->
-      <rect x="50" y="100" width="11" height="27" rx="5.5" fill="#e6e1d3"/>
-      <rect x="90" y="100" width="11" height="27" rx="5.5" fill="#e6e1d3"/>
-      <rect x="50" y="122" width="11" height="6.5" rx="3" fill="url(#arcGrey)"/>
-      <rect x="90" y="122" width="11" height="6.5" rx="3" fill="url(#arcGrey)"/>
-      <!-- 몸통 -->
-      <ellipse cx="75" cy="88" rx="26" ry="22" fill="url(#arcBody)" stroke="#e2dbc9" stroke-width="1.2"/>
-      <ellipse cx="75" cy="95" rx="16" ry="12" fill="#f1ecdf"/>
-      <!-- 앞다리 -->
-      <rect x="60" y="101" width="12" height="30" rx="6" fill="url(#arcBody)"/>
-      <rect x="79" y="101" width="12" height="30" rx="6" fill="url(#arcBody)"/>
-      <rect x="59.5" y="124" width="13" height="7" rx="3.2" fill="url(#arcGold)"/>
-      <rect x="78.5" y="124" width="13" height="7" rx="3.2" fill="url(#arcGold)"/>
-      <!-- 갈기 -->
-      <path d="M75,20 l6,9 l10,-6 l-2,11 l11,-2 l-7,9 l10,4 l-10,5 l7,8 l-11,-2 l2,10 l-10,-6
-               l-6,9 l-6,-9 l-10,6 l2,-10 l-11,2 l7,-8 l-10,-5 l10,-4 l-7,-9 l11,2 l-2,-11 l10,6 z"
-            fill="#ece6d6" opacity=".98"/>
-      <path d="M75,26 l4.6,7 l8,-4.6 l-1.6,8.4 l8.4,-1.6 l-5.4,7 l7.6,3 l-7.6,3.8 l5.4,6 l-8.4,-1.6
-               l1.6,8.4 l-8,-4.6 l-4.6,7 l-4.6,-7 l-8,4.6 l1.6,-8.4 l-8.4,1.6 l5.4,-6 l-7.6,-3.8 l7.6,-3
-               l-5.4,-7 l8.4,1.6 l-1.6,-8.4 l8,4.6 z"
-            fill="#f7f3e8"/>
-      <!-- 머리 -->
-      <ellipse cx="75" cy="48.5" rx="19.5" ry="17.5" fill="url(#arcBody)" stroke="#ded7c5" stroke-width="1.2"/>
-      <ellipse cx="75" cy="58" rx="11" ry="8.5" fill="#fdfaf2"/>
-      <ellipse cx="75" cy="54.4" rx="2.7" ry="1.9" fill="#d8d1c0"/>
-      <path d="M70.6,62.6 q4.4,3.6 8.8,0" fill="none" stroke="#c3b9a2" stroke-width="1.7" stroke-linecap="round"/>
-      <!-- 볏 -->
-      <path d="M66,36 l-5,-14 l8,7 l1,-14 l6,13 l6,-9 l0,16 z" fill="url(#arcGold)" stroke="#c99217" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M70,35 l-2,-8 l4,5 l1,-7 l2.6,6.4 l2.6,-4 l-.6,8 z" fill="#fff6d0"/>
-      <!-- 눈 -->
-      <circle cx="67.4" cy="45.6" r="5.6" fill="#fffdf4"/>
-      <circle cx="82.6" cy="45.6" r="5.6" fill="#fffdf4"/>
-      <circle cx="67.4" cy="45.6" r="4.1" fill="#6fdd82"/>
-      <circle cx="82.6" cy="45.6" r="4.1" fill="#6fdd82"/>
-      <circle cx="67.9" cy="46.1" r="2.2" fill="#1f4a34"/>
-      <circle cx="82.1" cy="46.1" r="2.2" fill="#1f4a34"/>
-      <circle cx="68.6" cy="45" r="1" fill="#fff"/>
-      <circle cx="82.8" cy="45" r="1" fill="#fff"/>
-      <circle cx="67.4" cy="45.6" r="5.6" fill="none" stroke="#e0b64e" stroke-width="1.1"/>
-      <circle cx="82.6" cy="45.6" r="5.6" fill="none" stroke="#e0b64e" stroke-width="1.1"/>
-      <path d="M72.6,37.4 h4.8 v3.6 h3.6 v4.6 h-3.6 v3.6 h-4.8 v-3.6 h-3.6 v-4.6 h3.6 z" fill="url(#arcGold)" stroke="#c99217" stroke-width=".7" stroke-linejoin="round"/>
-      <!-- 몸 앞으로 지나는 고리 -->
-      <path d="M32,78 C34,97 52,110 75,110 C98,110 116,97 118,78" fill="none" stroke="url(#arcGold)" stroke-width="4.6" stroke-linecap="round"/>
-      <ellipse cx="75" cy="133" rx="30" ry="5" fill="#2c6b33" opacity=".1"/>
-      <circle cx="75" cy="110" r="3.6" fill="#7ee08e" stroke="#3f9c58" stroke-width="1.1"/>
-      <!-- 반짝임 -->
-      <g fill="#fff6c0">
-        <path class="arc-spark" d="M140,16 l2.4,6 6,2.4 -6,2.4 -2.4,6 -2.4,-6 -6,-2.4 6,-2.4z" style="animation-delay:-.2s"/>
-        <path class="arc-spark" d="M28,44 l1.8,4.6 4.6,1.8 -4.6,1.8 -1.8,4.6 -1.8,-4.6 -4.6,-1.8 4.6,-1.8z" style="animation-delay:-1s"/>
-        <path class="arc-spark" d="M150,84 l1.5,3.8 3.8,1.5 -3.8,1.5 -1.5,3.8 -1.5,-3.8 -3.8,-1.5 3.8,-1.5z" style="animation-delay:-1.7s"/>
-        <path class="arc-spark" d="M34,106 l1.2,3 3,1.2 -3,1.2 -1.2,3 -1.2,-3 -3,-1.2 3,-1.2z" style="animation-delay:-.6s"/>
-      </g>
-    </svg>
-    <svg class="pikacheer" viewBox="0 0 140 132" aria-hidden="true">
-      <ellipse cx="70" cy="122" rx="34" ry="6" fill="#2c6b33" opacity=".16"/>
-      <path d="M92,92 L116,50 L110,78 L128,72 L100,110 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M110,78 L116,50 L113,72 Z" fill="#b98a12"/>
-      <ellipse cx="70" cy="92" rx="29" ry="27" fill="#ffd93b"/>
-      <ellipse cx="70" cy="97" rx="18" ry="16" fill="#ffe98a"/>
-      <ellipse cx="56" cy="117" rx="9" ry="6" fill="#f2c225"/>
-      <ellipse cx="84" cy="117" rx="9" ry="6" fill="#f2c225"/>
-      <path d="M52,37 L33,-2 L45,-4 L67,30 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M33,-2 L45,-4 L47,9 L38,11 Z" fill="#3a3324"/>
-      <path d="M88,37 L107,-2 L119,0 L95,30 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M107,-2 L119,0 L115,12 L106,9 Z" fill="#3a3324"/>
-      <circle cx="70" cy="57" r="27" fill="#ffd93b"/>
-      <ellipse cx="36" cy="85" rx="9" ry="12.5" fill="#ffd93b" transform="rotate(-28 36 85)"/>
-      <ellipse cx="104" cy="85" rx="9" ry="12.5" fill="#ffd93b" transform="rotate(28 104 85)"/>
-      <circle cx="60" cy="53" r="6.4" fill="#3a3324"/><circle cx="58" cy="50.6" r="2.2" fill="#fff"/>
-      <circle cx="80" cy="53" r="6.4" fill="#3a3324"/><circle cx="78" cy="50.6" r="2.2" fill="#fff"/>
-      <ellipse cx="70" cy="62" rx="2" ry="1.6" fill="#8a6a1c"/>
-      <path d="M65,67 q5,5 10,0" fill="none" stroke="#8a6a1c" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="48" cy="63" r="7.6" fill="#ff6b6b" opacity=".85"/>
-      <circle cx="92" cy="63" r="7.6" fill="#ff6b6b" opacity=".85"/>
-      <g fill="#ffe66d">
-        <path d="M16,44 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" opacity=".95"/>
-        <path d="M120,100 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8z" opacity=".75"/>
-        <path d="M24,100 l1.5 3.8 3.8 1.5 -3.8 1.5 -1.5 3.8 -1.5 -3.8 -3.8 -1.5 3.8 -1.5z" opacity=".6"/>
-      </g>
-    </svg>
+    <img class="arceus" src="images/493.png" alt="" aria-hidden="true">
+    <img class="pikacheer" src="images/25.png" alt="" aria-hidden="true">
     </div>
     <h2 class="ctitle" id="cTitle">최고! 이제 포켓몬고하러 출발!</h2>
     <p class="csub">체육관 도착!</p>
@@ -997,10 +909,15 @@
     syncStateIds();
     try { if(localStorage.getItem(SOUND_KEY) === "off") soundOn = false; } catch(e){}
   }
-  function saveState(){
+  function persistState(){
     syncStateIds();
     state.date = todayKey();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  /* 저장은 늘 이 기기에 먼저 하고, 동기화가 준비되면 곧바로 저장 칸에도 올린다. */
+  function saveState(){
+    persistState();
+    syncTouch("day");
   }
   function countDone(){
     var n=0; for(var i=0;i<state.done.length;i++) if(state.done[i]) n++;
@@ -1041,7 +958,7 @@
     syncMissionNames();
     syncStateIds();
   }
-  function saveLabels(){
+  function persistLabels(){
     try {
       localStorage.setItem(LABEL_KEY, JSON.stringify({
         title: labels.title,
@@ -1051,6 +968,10 @@
         icons: items.map(function(it){ return it.icon; })
       }));
     } catch(e){}
+  }
+  function saveLabels(){
+    persistLabels();
+    syncTouch("labels");
   }
   function applyLabels(){
     var h1 = document.getElementById("pageTitle");
@@ -1066,6 +987,254 @@
       names[i].title = labels.missions[i];
     }
     updateStopLabels();
+  }
+
+
+  /* ================= 태블릿 ↔ 폰 실시간 동기화 =================
+     체크한 것·미션 목록·제목·인사말을 같은 저장 칸 하나에 맞춰 두 기기가 같은 화면을 본다.
+     미션 id 기준이라 순서를 바꿔도 체크가 따라가고, 남의 기기에서 켠 체크는 합쳐서 살린다. */
+  var SYNC_EVERY = 4000;                 /* 폴링 간격(ms) */
+  var SYNC_META_KEY = "kh_pokemongo_sync_v1";
+  var SYNC = {
+    on: true, busy: false, pending: false, ready: false, seeded: false,
+    applying: false, failing: 0, pushTimer: null, lastOk: 0, lastErr: ""
+  };
+  var syncMeta = { at: 0, labelsAt: 0, dayAt: 0 };
+
+  /* 저장 칸 연결 — 깃허브 페이지는 jsonstorage.com 빈에 바로 붙는다. */
+  var SYNC_URL = "https://jsonstorage.com/exkF1bRzCBnjco";
+  var SYNC_KEY = "OmHThl56TIOJfwDoXYlvPF_v9TlBgTPj";
+  function syncFetchRemote(){
+    return fetch(SYNC_URL + (SYNC_URL.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache:"no-store" })
+      .then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      });
+  }
+  function syncSendRemote(doc){
+    return fetch(SYNC_URL, {
+      method:"PUT", cache:"no-store",
+      headers:{ "Content-Type":"application/json", "X-Bin-Key": SYNC_KEY },
+      body: JSON.stringify(doc)
+    }).then(function(r){
+      if(!r.ok) throw new Error("PUT " + r.status);
+      return true;
+    });
+  }
+
+  function syncLoadMeta(){
+    try {
+      var d = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+      if(d && typeof d === "object"){
+        syncMeta.at = +d.at || 0;
+        syncMeta.labelsAt = +d.labelsAt || 0;
+        syncMeta.dayAt = +d.dayAt || 0;
+      }
+    } catch(e){}
+  }
+  function syncSaveMeta(){
+    try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch(e){}
+  }
+  function syncPill(s){
+    var el2 = document.getElementById("syncPill");
+    if(!el2) return;
+    el2.className = "syncpill " + (s === "ok" ? "" : s);
+    el2.textContent = s === "ok" ? "동기화됨" : s === "saving" ? "저장 중" : s === "off" ? "연결 끊김" : "연결 중";
+    el2.title = s === "ok"
+      ? "태블릿과 폰이 같은 기록을 보고 있어요" + (SYNC.lastOk ? " · 마지막 확인 " + String(new Date(SYNC.lastOk).getHours()).replace(/^(\d)$/, "0$1") + ":" + String(new Date(SYNC.lastOk).getMinutes()).replace(/^(\d)$/, "0$1") : "")
+      : s === "saving" ? "바뀐 내용을 저장 칸에 올리는 중이에요"
+      : s === "off" ? "저장 칸에 닿지 못했어요. 이 기기에는 그대로 저장돼 있어요"
+      : "저장 칸의 기록을 확인하는 중이에요";
+  }
+
+  /* 이 기기에서 무언가 바뀌면 0.4초 뒤 바로 올린다 — 다른 기기가 곧 알아챈다. */
+  function syncTouch(part){
+    var now = Date.now();
+    if(part === "labels") syncMeta.labelsAt = now;
+    else syncMeta.dayAt = now;
+    syncMeta.at = now;
+    syncSaveMeta();
+    if(SYNC.applying) return;
+    SYNC.pending = true;
+    if(SYNC.pushTimer) return;
+    SYNC.pushTimer = setTimeout(function(){ SYNC.pushTimer = null; syncFlush(); }, 400);
+  }
+
+  function syncBuildDoc(){
+    if(!syncMeta.at){ syncMeta.at = Date.now(); syncSaveMeta(); }
+    var done = {};
+    for(var i=0;i<items.length;i++) if(state.done[i]) done[items[i].id] = true;
+    return {
+      v: 1, app: "kh-pokemongo", at: syncMeta.at || Date.now(),
+      labels: {
+        title: labels.title, sub: labels.sub,
+        missions: items.map(function(it){ return it.name; }),
+        ids: items.map(function(it){ return it.id; }),
+        icons: items.map(function(it){ return it.icon; }),
+        at: syncMeta.labelsAt || 0
+      },
+      day: { date: state.date, done: done, celebrated: !!state.celebrated, at: syncMeta.dayAt || 0 }
+    };
+  }
+
+  function syncFlush(){
+    if(!SYNC.on || SYNC.applying) return;
+    if(!SYNC.ready || SYNC.busy){ SYNC.pending = true; return; }
+    SYNC.busy = true;
+    SYNC.pending = false;
+    syncPill("saving");
+    syncSendRemote(syncBuildDoc()).then(function(){
+      SYNC.busy = false; SYNC.failing = 0; SYNC.lastOk = Date.now();
+      syncPill(SYNC.pending ? "saving" : "ok");
+      if(SYNC.pending) syncFlush();
+    }).catch(function(e){
+      SYNC.busy = false; SYNC.failing++; SYNC.lastErr = String(e);
+      syncPill("off");
+      SYNC.pending = true;
+      setTimeout(function(){ if(SYNC.pending) syncFlush(); }, Math.min(15000, 2000 * SYNC.failing));
+    });
+  }
+
+  function syncLocalLabelKey(){
+    return JSON.stringify([labels.title, labels.sub,
+      items.map(function(it){ return it.name; }),
+      items.map(function(it){ return it.id; }),
+      items.map(function(it){ return it.icon; })]);
+  }
+  function syncRemoteLabelKey(d){
+    return JSON.stringify([d.title, d.sub, d.missions, d.ids, d.icons]);
+  }
+  function syncLabelsAreDefault(d){
+    var title = (d && typeof d.title === "string" && d.title.trim()) ? d.title.trim() : DEFAULT_TITLE;
+    var sub = (d && typeof d.sub === "string" && d.sub.trim()) ? d.sub.trim() : DEFAULT_SUB;
+    var names = (d && Object.prototype.toString.call(d.missions) === "[object Array]") ? d.missions : DEFAULT_MISSIONS;
+    if(title !== DEFAULT_TITLE || sub !== DEFAULT_SUB) return false;
+    if(names.length !== DEFAULT_MISSIONS.length) return false;
+    for(var i=0;i<names.length;i++) if(String(names[i]).trim() !== DEFAULT_MISSIONS[i]) return false;
+    return true;
+  }
+
+  /* 서버 판의 글자·미션 목록을 이 화면에 입힌다. */
+  function syncApplyLabels(d){
+    if(!d || Object.prototype.toString.call(d.missions) !== "[object Array]") return false;
+    if(syncRemoteLabelKey(d) === syncLocalLabelKey()) return false;
+    var ids = Object.prototype.toString.call(d.ids) === "[object Array]" ? d.ids : null;
+    var icons = Object.prototype.toString.call(d.icons) === "[object Array]" ? d.icons : null;
+    var next = [];
+    for(var i=0;i<d.missions.length && next.length<MAX_ITEMS;i++){
+      var nm = typeof d.missions[i] === "string" ? d.missions[i].replace(/\s+/g, " ").trim() : "";
+      if(!nm) continue;
+      var id = (ids && typeof ids[i] === "string" && ids[i]) ? ids[i] : "g" + next.length;
+      var ic = (icons && typeof icons[i] === "number" && isFinite(icons[i])) ? icons[i] : next.length;
+      next.push({ id: id, name: nm, icon: ic });
+    }
+    if(!next.length) return false;
+    labels.title = (typeof d.title === "string" && d.title.trim()) ? d.title.trim() : DEFAULT_TITLE;
+    labels.sub = (typeof d.sub === "string" && d.sub.trim()) ? d.sub.trim() : DEFAULT_SUB;
+    applyEditedItems(next);
+    persistLabels();
+    return true;
+  }
+
+  /* 서버 판의 오늘 체크를 이 화면에 입힌다. */
+  function syncApplyDay(d){
+    if(!d || d.date !== todayKey()) return false;
+    var map = (d.done && typeof d.done === "object") ? d.done : {};
+    var changed = false;
+    for(var i=0;i<items.length;i++){
+      var want = !!map[items[i].id];
+      if(!!state.done[i] !== want){ state.done[i] = want; changed = true; }
+    }
+    if(!state.celebrated && d.celebrated){ state.celebrated = true; changed = true; }
+    if(changed){
+      persistState();
+      renderChrome();
+      applyProgressInstant();
+    }
+    return changed;
+  }
+
+  function syncAdopt(doc){
+    SYNC.applying = true;
+    try {
+      if(doc.labels) syncApplyLabels(doc.labels);
+      if(doc.day) syncApplyDay(doc.day);
+    } finally { SYNC.applying = false; }
+    syncMeta.at = Math.max(syncMeta.at, +doc.at || 0);
+    if(doc.labels) syncMeta.labelsAt = Math.max(syncMeta.labelsAt, +doc.labels.at || 0);
+    if(doc.day) syncMeta.dayAt = Math.max(syncMeta.dayAt, +doc.day.at || 0);
+    syncSaveMeta();
+  }
+
+  /* 이 기기에 아직 못 올린 기록이 있을 때: 서로의 체크를 합집합으로 합친 뒤 올린다.
+     글자·미션 목록은 이 기기에서 고친 적이 없으면 서버 판을 따른다. */
+  function syncMerge(doc){
+    SYNC.applying = true;
+    try {
+      if(doc.day && doc.day.date === todayKey()){
+        var map = (doc.day.done && typeof doc.day.done === "object") ? doc.day.done : {};
+        var ch = false;
+        for(var i=0;i<items.length;i++){
+          if(map[items[i].id] && !state.done[i]){ state.done[i] = true; ch = true; }
+        }
+        if(!state.celebrated && doc.day.celebrated){ state.celebrated = true; ch = true; }
+        if(ch){ persistState(); }
+      }
+      if(doc.labels && syncLabelsAreDefault(null) && !syncLabelsAreDefault(doc.labels)){
+        syncApplyLabels(doc.labels);
+      }
+    } finally { SYNC.applying = false; }
+    syncMeta.at = Date.now();
+    syncMeta.dayAt = syncMeta.at;
+    syncSaveMeta();
+    renderChrome();
+    applyProgressInstant();
+  }
+
+  function syncPull(){
+    if(!SYNC.on || SYNC.busy || SYNC.applying || document.hidden) return;
+    SYNC.busy = true;
+    syncFetchRemote().then(function(doc){
+      SYNC.busy = false; SYNC.failing = 0; SYNC.ready = true; SYNC.lastOk = Date.now();
+      var empty = !doc || typeof doc.at !== "number";
+      if(empty){
+        /* 저장 칸이 비었거나 만료됐다 → 이 기기 기록을 한 번 올려 다시 시작한다. */
+        if(!SYNC.seeded){
+          SYNC.seeded = true;
+          SYNC.pending = true;
+          syncFlush();
+        } else {
+          syncPill("ok");
+        }
+        return;
+      }
+      syncPill(SYNC.pending ? "saving" : "ok");
+      if(doc.at > syncMeta.at + 400){
+        if(SYNC.pending || !syncMeta.at){
+          syncMerge(doc);
+          SYNC.pending = true;
+          syncFlush();
+        } else {
+          syncAdopt(doc);
+        }
+      } else if(SYNC.pending){
+        syncFlush();
+      }
+    }).catch(function(e){
+      SYNC.busy = false; SYNC.failing++; SYNC.lastErr = String(e);
+      syncPill("off");
+    });
+  }
+
+  function syncStart(){
+    syncLoadMeta();
+    syncPill("wait");
+    syncPull();
+    setInterval(syncPull, SYNC_EVERY);
+    document.addEventListener("visibilitychange", function(){
+      if(!document.hidden) syncPull();
+    });
+    window.addEventListener("online", function(){ syncPull(); });
   }
 
   /* ================= 소리 ================= */
@@ -1525,21 +1694,8 @@
           '<circle cx="-7" cy="-87" r="3" fill="#ff9a8a" opacity=".45"/>' +
         '</g>' +
         '<g class="pika pikaHop" transform="translate(30,2)">' +
-          '<ellipse cx="0" cy="1" rx="15" ry="4.6" fill="url(#gShadow)"/>' +
-          '<path d="M11,-20 L26,-56 L20,-28 L33,-20 L12,-3 Z" fill="#ffd93b" stroke="#e6ae00" stroke-width="1.2" stroke-linejoin="round"/>' +
-          '<ellipse cx="-1" cy="-20" rx="14" ry="17.5" fill="#ffd93b"/>' +
-          '<ellipse cx="-2" cy="-15" rx="9.6" ry="11" fill="#ffe98a"/>' +
-          '<path d="M-11,-34 L-18,-58 L-3,-40 Z" fill="#ffd93b"/>' +
-          '<path d="M-13,-46 L-17,-58 L-9,-44 Z" fill="#3a3324"/>' +
-          '<path d="M6,-35 L11,-59 L-2,-41 Z" fill="#ffd93b"/>' +
-          '<path d="M8,-47 L10,-58 L4,-45 Z" fill="#3a3324"/>' +
-          '<circle cx="-6.6" cy="-24" r="2.8" fill="#2b2b2b"/><circle cx="-5.7" cy="-25" r="1" fill="#fff"/>' +
-          '<circle cx="2.6" cy="-24" r="2.8" fill="#2b2b2b"/><circle cx="3.5" cy="-25" r="1" fill="#fff"/>' +
-          '<circle cx="-10" cy="-18" r="3.6" fill="#ff6b6b" opacity=".9"/>' +
-          '<circle cx="6" cy="-18" r="3.6" fill="#ff6b6b" opacity=".9"/>' +
-          '<path d="M-2.6,-16 q2.8,2.8 5.2,0" fill="none" stroke="#9a7715" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<rect x="-11" y="-10" width="7" height="9" rx="3.2" fill="#f2c225"/>' +
-          '<rect x="3" y="-10" width="7" height="9" rx="3.2" fill="#f2c225"/>' +
+          '<ellipse cx="2" cy="1" rx="20" ry="5.4" fill="url(#gShadow)"/>' +
+          '<image class="artpm" href="images/25.png" xlink:href="images/25.png" x="-25" y="-47" width="50" height="47" preserveAspectRatio="xMidYMax meet"/>' +
         '</g>' +
       '</g>';
     return g;
@@ -1588,6 +1744,24 @@
   }
 
   /* ================= 야생 포켓몬 ================= */
+  /* 공식 아트워크 PNG(images/{도감번호}.png)를 발밑 기준으로 앉히고 종마다 움직임만 준다. */
+  var XLINK_NS = "http://www.w3.org/1999/xlink";
+  var ART_SPECIES = {
+    bulbasaur:  { id: "1",   w: 56, bob: "pb-bob" },
+    charmander: { id: "4",   w: 48, bob: "pb-bob" },
+    squirtle:   { id: "7",   w: 54, bob: "pb-bob" },
+    butterfree: { id: "12",  w: 42, bob: "pb-float" },
+    pidgey:     { id: "16",  w: 42, bob: "pb-fly" },
+    jigglypuff: { id: "39",  w: 46, bob: "pb-bob" },
+    magikarp:   { id: "129", w: 48, bob: "pb-float", water: true },
+    gyarados:   { id: "130", w: 96, bob: "pb-sway", water: true },
+    eevee:      { id: "133", w: 48, bob: "pb-bob" },
+    snorlax:    { id: "143", w: 86, bob: "pb-bob", slow: true }
+  };
+  /* 잘라 낸 파일마다 가로:세로가 달라 높이는 가로에서 계산한다. */
+  var ART_HW = { "1": 224/240, "4": 240/213, "7": 240/232, "12": 219/240, "16": 240/224,
+                 "39": 227/240, "129": 240/215, "130": 240/197, "133": 240/195, "143": 192/240 };
+
   function wildShadow(g, rx, ry){ el("ellipse", { cx:0, cy:1, rx:rx || 17, ry:ry || 5, fill:"url(#gShadow)" }, g); }
   function wildRoot(g, cls, d){
     var w = el("g", { class: cls }, g);
@@ -1595,213 +1769,32 @@
     return w;
   }
 
-  var PAINTERS = {
-    squirtle: function(g, d){
-      wildShadow(g, 20, 6);
-      var r = wildRoot(g, "pb-bob", d);
-      el("path", { d:"M-13,-13 q-10,-1 -10,7 q0,7 7,6 q4,-1 3,-5", fill:"none", stroke:"#8fd2e6", "stroke-width":5, "stroke-linecap":"round" }, r);
-      el("ellipse", { cx:-7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
-      el("ellipse", { cx:7.5, cy:-3, rx:6.4, ry:4.4, fill:"#93d6ea" }, r);
-      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"#c98a52" }, r);
-      el("ellipse", { cx:0, cy:-18.5, rx:16.5, ry:13.6, fill:"none", stroke:"#a4682f", "stroke-width":2.2 }, r);
-      el("path", { d:"M-9.5,-27 L0,-23 L9.5,-27 M-12.5,-19 L0,-15 L12.5,-19 M-9,-11.5 L0,-15 L9,-11.5", fill:"none", stroke:"#a4682f", "stroke-width":1.7, "stroke-linejoin":"round" }, r);
-      el("ellipse", { cx:0, cy:-14.5, rx:8.6, ry:6, fill:"#f2e4bb", opacity:".92" }, r);
-      el("ellipse", { cx:-14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(20 -14.2 -22)" }, r);
-      el("ellipse", { cx:14.2, cy:-22, rx:4.8, ry:7.6, fill:"#9adcee", transform:"rotate(-20 14.2 -22)" }, r);
-      el("circle", { cx:0, cy:-38, r:14.5, fill:"#a9e2f4" }, r);
-      el("ellipse", { cx:0, cy:-31, rx:9, ry:6.5, fill:"#eaf9fe" }, r);
-      el("circle", { cx:-5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
-      el("circle", { cx:5.4, cy:-40, r:3.8, fill:"#23353c" }, r);
-      el("circle", { cx:-4.3, cy:-41.4, r:1.3, fill:"#fff" }, r);
-      el("circle", { cx:6.5, cy:-41.4, r:1.3, fill:"#fff" }, r);
-      el("path", { d:"M-3.4,-33.4 q3.4,3 6.8,0", fill:"none", stroke:"#4f8fa3", "stroke-width":1.8, "stroke-linecap":"round" }, r);
-    },
-    gyarados: function(g, d){
-      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-2, rx:30, ry:10, fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".5" }, g);
+  function artWild(g, name, d){
+    var sp = ART_SPECIES[name];
+    if(!sp) return;
+    var w = sp.w, h = w * (ART_HW[sp.id] || 1);
+    var src = "images/" + sp.id + ".png";
+    if(sp.water){
+      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-2, rx:(w*0.52).toFixed(1), ry:(w*0.15).toFixed(1),
+        fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".5" }, g);
       rp.style.animationDelay = (-d*0.6).toFixed(2) + "s";
-      var r = wildRoot(g, "pb-sway", d);
-      el("path", { d:"M-4,1 q-16,2 -22,-9 q13,-3 22,3 z", fill:"#ffd24d", stroke:"#e6a91a", "stroke-width":1.2, "stroke-linejoin":"round" }, r);
-      el("path", { d:"M2,2 C-18,-6 -26,-24 -12,-36 C2,-48 10,-60 4,-72", fill:"none", stroke:"#3f8bdc", "stroke-width":19, "stroke-linecap":"round" }, r);
-      el("path", { d:"M7,1 C-11,-8 -19,-24 -6,-36 C8,-48 14,-60 8,-71", fill:"none", stroke:"#ffe6a8", "stroke-width":6.5, "stroke-linecap":"round", opacity:".95" }, r);
-      el("path", { d:"M-14,-19 l-11,-4 l8,10 z", fill:"#ffd24d" }, r);
-      el("path", { d:"M-8,-32 l-12,-2 l9,9 z", fill:"#ffd24d" }, r);
-      el("path", { d:"M-1,-45 l-12,1 l10,7 z", fill:"#ffd24d" }, r);
-      var h = el("g", { transform:"translate(3,-77) scale(1.12)" }, r);
-      el("path", { d:"M-11,0 q-14,-7 -18,2 q10,6 18,2 z", fill:"#ff6b57", "stroke-linejoin":"round" }, h);
-      el("ellipse", { cx:-2, cy:0, rx:12.5, ry:12, fill:"#3f8bdc" }, h);
-      el("path", { d:"M-9,-9 l-3,-11 l4.4,3.2 l1.2,-9.4 l4,8.4 l4.2,-5.6 l1.4,12 z", fill:"#ffd24d", "stroke-linejoin":"round" }, h);
-      el("path", { d:"M-10,-9 q-5,-8 -12,-9 q5,6 5,10 z", fill:"#ffc20f", "stroke-linejoin":"round" }, h);
-      el("path", { d:"M-7,1 q13,-1 19,3 q-2,7 -11,7 q-10,0 -9,-10 z", fill:"#3578c9" }, h);
-      el("path", { d:"M-6,-9 q15,-5 23,1 q1,3 -3,4 q-10,1 -21,-1 z", fill:"#3f8bdc" }, h);
-      el("path", { d:"M-4,-4 q17,-1 20,3 q-2,7 -10,7 q-11,0 -11,-10 z", fill:"#8f2534" }, h);
-      el("path", { d:"M1,-4 l2.6,5 l2.6,-5 z M9,-3.4 l2.6,5 l2.6,-5 z", fill:"#fffbe8" }, h);
-      el("path", { d:"M4,4.4 l2,-4.4 l2.6,4.4 z", fill:"#fffbe8" }, h);
-      el("circle", { cx:-1.5, cy:-6.5, r:3.6, fill:"#fffbe8" }, h);
-      el("circle", { cx:-0.6, cy:-6.5, r:2.1, fill:"#e0472e" }, h);
-      el("circle", { cx:0, cy:-7.4, r:.8, fill:"#fff" }, h);
-      el("path", { d:"M-6.5,-10.5 q5,-2 8,1.6", fill:"none", stroke:"#2f6fbd", "stroke-width":2.3, "stroke-linecap":"round" }, h);
-      el("path", { d:"M14,4 q10,4 12,12", fill:"none", stroke:"#ffd24d", "stroke-width":2.8, "stroke-linecap":"round" }, h);
-      el("path", { d:"M10,6.4 q7,6 7,14", fill:"none", stroke:"#ffe066", "stroke-width":2.4, "stroke-linecap":"round" }, h);
-    },
-    magikarp: function(g, d){
-      var rp = el("ellipse", { class:"pb-ripple", cx:2, cy:-4, rx:24, ry:8, fill:"none", stroke:"#eafcff", "stroke-width":2.2, opacity:".55" }, g);
-      rp.style.animationDelay = (-d*0.7).toFixed(2) + "s";
-      var r = wildRoot(g, "pb-float", d);
-      el("path", { d:"M-13,-11 q-11,-9 -15,1 q5,5 15,2 z", fill:"#f2913f" }, r);
-      el("ellipse", { cx:2, cy:-11, rx:17, ry:11, fill:"#f59a45" }, r);
-      el("ellipse", { cx:3, cy:-6, rx:12, ry:5, fill:"#ffd79a" }, r);
-      el("path", { d:"M-3,-20 q3,-8 6,0 q3,-8 6,0 z", fill:"#f7b25f" }, r);
-      el("path", { d:"M-5,-7 q-5,4 1,6 q4,-1 2,-5 z", fill:"#f7b25f" }, r);
-      el("ellipse", { cx:17.5, cy:-11, rx:3.4, ry:3.8, fill:"#ffb56a" }, r);
-      el("ellipse", { cx:18, cy:-7.4, rx:3, ry:3.2, fill:"#ffc287" }, r);
-      el("circle", { cx:10, cy:-14, r:4.2, fill:"#fdf6d8" }, r);
-      el("circle", { cx:10.6, cy:-14, r:2.3, fill:"#2b3a40" }, r);
-      el("circle", { cx:11.3, cy:-14.9, r:.8, fill:"#fff" }, r);
-      el("path", { d:"M18,-14 q7,-2 9,3 M18,-9 q7,2 8,6", fill:"none", stroke:"#e0782c", "stroke-width":1.5, "stroke-linecap":"round" }, r);
-    },
-    bulbasaur: function(g, d){
-      wildShadow(g, 19, 5.6);
-      var r = wildRoot(g, "pb-sway", d);
-      el("circle", { cx:-1, cy:-44, r:12, fill:"#6cbf4a" }, r);
-      el("path", { d:"M-1,-56 q-3,8 0,12 M-11,-40 q7,-3 10,1 M9,-40 q-6,-3 -9,1", fill:"none", stroke:"#4e9f34", "stroke-width":1.8, "stroke-linecap":"round" }, r);
-      el("ellipse", { cx:0, cy:-17, rx:16, ry:14, fill:"#7fd0b4" }, r);
-      el("ellipse", { cx:-8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
-      el("ellipse", { cx:8, cy:-3.6, rx:6.4, ry:4.6, fill:"#6cc3a6" }, r);
-      el("circle", { cx:-10.5, cy:-12, r:2, fill:"#5fb79c", opacity:".8" }, r);
-      el("circle", { cx:10.5, cy:-14, r:1.7, fill:"#5fb79c", opacity:".8" }, r);
-      el("circle", { cx:0, cy:-35, r:13.5, fill:"#8ad8bd" }, r);
-      el("path", { d:"M-11.5,-42 l-2.5,-7 l6.5,3 z", fill:"#8ad8bd" }, r);
-      el("path", { d:"M11.5,-42 l2.5,-7 l-6.5,3 z", fill:"#8ad8bd" }, r);
-      el("ellipse", { cx:-5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
-      el("ellipse", { cx:5.4, cy:-36, rx:3.6, ry:4, fill:"#fff" }, r);
-      el("ellipse", { cx:-5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
-      el("ellipse", { cx:5.4, cy:-36, rx:2.5, ry:3, fill:"#cf5b4a" }, r);
-      el("circle", { cx:-5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
-      el("circle", { cx:5.4, cy:-36, r:1.2, fill:"#2b2b2b" }, r);
-      el("circle", { cx:-4.5, cy:-37.1, r:.5, fill:"#fff" }, r);
-      el("circle", { cx:6.3, cy:-37.1, r:.5, fill:"#fff" }, r);
-      el("path", { d:"M-3.6,-30.6 q3.6,3 7.2,0", fill:"none", stroke:"#4f9b80", "stroke-width":1.7, "stroke-linecap":"round" }, r);
-    },
-    eevee: function(g, d){
-      wildShadow(g, 19, 5.6);
-      var r = wildRoot(g, "pb-bob", d);
-      el("ellipse", { cx:15, cy:-16, rx:9, ry:10, fill:"#a9754a", transform:"rotate(24 15 -16)" }, r);
-      el("ellipse", { cx:20, cy:-23, rx:7.5, ry:8, fill:"#f6e3bf", transform:"rotate(24 20 -23)" }, r);
-      el("ellipse", { cx:-7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
-      el("ellipse", { cx:7.5, cy:-3, rx:6, ry:4.2, fill:"#a9754a" }, r);
-      el("ellipse", { cx:0, cy:-16, rx:14, ry:12.5, fill:"#b8834f" }, r);
-      el("ellipse", { cx:0, cy:-27, rx:11, ry:6.2, fill:"#f6e3bf" }, r);
-      el("circle", { cx:0, cy:-34, r:12.6, fill:"#b8834f" }, r);
-      el("path", { d:"M-10,-41 L-15,-58 L-3,-46 Z", fill:"#b8834f" }, r);
-      el("path", { d:"M10,-41 L15,-58 L3,-46 Z", fill:"#b8834f" }, r);
-      el("path", { d:"M-9.4,-43 L-12.6,-53 L-5,-46 Z", fill:"#e8b48c" }, r);
-      el("path", { d:"M9.4,-43 L12.6,-53 L5,-46 Z", fill:"#e8b48c" }, r);
-      el("circle", { cx:-4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
-      el("circle", { cx:4.6, cy:-35, r:3.1, fill:"#3a2a1e" }, r);
-      el("circle", { cx:-3.8, cy:-36, r:1.1, fill:"#fff" }, r);
-      el("circle", { cx:5.4, cy:-36, r:1.1, fill:"#fff" }, r);
-      el("path", { d:"M-1.4,-30.4 h2.8 l-1.4,1.6 z", fill:"#5b4330" }, r);
-      el("path", { d:"M0,-28.8 q-1.6,2 -3.2,.6 M0,-28.8 q1.6,2 3.2,.6", fill:"none", stroke:"#5b4330", "stroke-width":1.2, "stroke-linecap":"round" }, r);
-      el("circle", { cx:-8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
-      el("circle", { cx:8, cy:-31, r:2.2, fill:"#ff9a8a", opacity:".45" }, r);
-    },
-    charmander: function(g, d){
-      wildShadow(g, 17, 5.2);
-      var r = wildRoot(g, "pb-bob", d);
-      el("path", { d:"M-10,-12 q-12,1 -14,-8", fill:"none", stroke:"#f5913f", "stroke-width":6, "stroke-linecap":"round" }, r);
-      var fl = el("g", { class:"pb-flame" }, r);
-      fl.style.animationDelay = (-d*0.4).toFixed(2) + "s";
-      el("path", { d:"M-24,-19 q-5,-9 1,-15 q1,6 4,7 q-2,-7 2,-11 q4,6 1,12 q4,-2 5,-5 q2,9 -5,13 z", fill:"#ff9a2e" }, fl);
-      el("path", { d:"M-23,-20 q-3,-6 1,-10 q1,4 3,5 q-1,-5 2,-7 q2,5 0,8 q3,-1 3,-3 q1,5 -4,8 z", fill:"#ffe066" }, fl);
-      el("ellipse", { cx:-6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
-      el("ellipse", { cx:6.5, cy:-3, rx:6, ry:4.4, fill:"#f5913f" }, r);
-      el("ellipse", { cx:0, cy:-15, rx:13, ry:12, fill:"#f5913f" }, r);
-      el("ellipse", { cx:0, cy:-12.5, rx:8.6, ry:8, fill:"#ffe0a6" }, r);
-      el("ellipse", { cx:-12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(24 -12.5 -17)" }, r);
-      el("ellipse", { cx:12.5, cy:-17, rx:4.2, ry:6.4, fill:"#f5913f", transform:"rotate(-24 12.5 -17)" }, r);
-      el("circle", { cx:0, cy:-32, r:13, fill:"#f5913f" }, r);
-      el("circle", { cx:-4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
-      el("circle", { cx:4.8, cy:-34, r:3.2, fill:"#2f7f8f" }, r);
-      el("circle", { cx:-4, cy:-35, r:1.2, fill:"#fff" }, r);
-      el("circle", { cx:5.6, cy:-35, r:1.2, fill:"#fff" }, r);
-      el("path", { d:"M-4,-28.6 q4,3.2 8,0", fill:"none", stroke:"#b45f24", "stroke-width":1.7, "stroke-linecap":"round" }, r);
-    },
-    jigglypuff: function(g, d){
-      wildShadow(g, 18, 5.4);
-      var r = wildRoot(g, "pb-bob", d);
-      el("ellipse", { cx:-9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
-      el("ellipse", { cx:9, cy:-3, rx:5.4, ry:3.8, fill:"#f79ec2" }, r);
-      el("path", { d:"M-13,-33 L-19,-45 L-8,-37 Z", fill:"#ffb6cf" }, r);
-      el("path", { d:"M13,-33 L19,-45 L8,-37 Z", fill:"#ffb6cf" }, r);
-      el("circle", { cx:0, cy:-21, r:17.5, fill:"#ffb6cf" }, r);
-      el("path", { d:"M-1,-38.5 q5,-4 7,0 q1.6,3 -2,3", fill:"none", stroke:"#f48fb6", "stroke-width":2.2, "stroke-linecap":"round" }, r);
-      el("ellipse", { cx:-16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(28 -16 -18)" }, r);
-      el("ellipse", { cx:16, cy:-18, rx:4.2, ry:6, fill:"#ffb6cf", transform:"rotate(-28 16 -18)" }, r);
-      el("ellipse", { cx:-5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
-      el("ellipse", { cx:5.6, cy:-24, rx:3.6, ry:4.4, fill:"#3f8fd6" }, r);
-      el("circle", { cx:-4.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
-      el("circle", { cx:6.6, cy:-25.4, r:1.4, fill:"#fff" }, r);
-      el("path", { d:"M-2.6,-17.4 q2.6,2.6 5.2,0", fill:"none", stroke:"#d4597f", "stroke-width":1.8, "stroke-linecap":"round" }, r);
-      el("circle", { cx:-11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
-      el("circle", { cx:11, cy:-19, r:2.6, fill:"#ff8fb8", opacity:".55" }, r);
-    },
-    snorlax: function(g, d){
-      wildShadow(g, 33, 8.5);
-      var r = wildRoot(g, "pb-bob", d);
-      r.style.animationDuration = "5.4s";
-      el("ellipse", { cx:-14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
-      el("ellipse", { cx:14, cy:-5, rx:10.5, ry:6.6, fill:"#3f6875" }, r);
-      el("ellipse", { cx:-14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
-      el("ellipse", { cx:14, cy:-5.6, rx:7.4, ry:4.4, fill:"#efe6c8" }, r);
-      el("ellipse", { cx:0, cy:-24, rx:27, ry:21, fill:"#4e7f8d" }, r);
-      el("ellipse", { cx:0, cy:-19, rx:18.5, ry:14.5, fill:"#efe6c8" }, r);
-      el("ellipse", { cx:-25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(-14 -25 -26)" }, r);
-      el("ellipse", { cx:25, cy:-26, rx:6, ry:9.5, fill:"#446e7b", transform:"rotate(14 25 -26)" }, r);
-      el("path", { d:"M-9,-55 l-2.5,-6.5 l5.5,1.5 z", fill:"#4e7f8d" }, r);
-      el("path", { d:"M9,-55 l2.5,-6.5 l-5.5,1.5 z", fill:"#4e7f8d" }, r);
-      el("circle", { cx:0, cy:-47, r:13, fill:"#4e7f8d" }, r);
-      el("ellipse", { cx:0, cy:-42, rx:8, ry:5.2, fill:"#efe6c8" }, r);
-      el("path", { d:"M-7.6,-48.5 q2.4,-2.2 4.8,0 M2.8,-48.5 q2.4,-2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.9, "stroke-linecap":"round" }, r);
-      el("path", { d:"M-2.4,-40.4 q2.4,2.2 4.8,0", fill:"none", stroke:"#26424b", "stroke-width":1.5, "stroke-linecap":"round" }, r);
-      var z = el("g", { class:"pb-zzz" }, r);
-      z.style.animationDelay = (-d*0.6).toFixed(2) + "s";
-      svgText(z, { x:15, y:-60, "font-size":"12.5", "font-weight":"900", fill:"#8fb6c2", "font-family":"inherit" }, "Z");
-    },
-    pidgey: function(g, d){
-      var r = wildRoot(g, "pb-fly", d);
-      var wl = el("g", { class:"pb-flapL" }, r);
-      el("path", { d:"M-8,-10 q-14,-6 -18,4 q10,6 18,0 z", fill:"#cf9a5c" }, wl);
-      var wr = el("g", { class:"pb-flapR" }, r);
-      el("path", { d:"M8,-10 q14,-6 18,4 q-10,6 -18,0 z", fill:"#cf9a5c" }, wr);
-      el("path", { d:"M-8,-6 l-12,5 l3,-8 z", fill:"#a87a44" }, r);
-      el("ellipse", { cx:0, cy:-9, rx:11, ry:9, fill:"#c9a06a" }, r);
-      el("ellipse", { cx:1, cy:-6, rx:7.4, ry:5, fill:"#f6e6c4" }, r);
-      el("circle", { cx:2, cy:-19, r:7.6, fill:"#c9a06a" }, r);
-      el("path", { d:"M0,-26 q-2,-6 3,-7 q6,-1 4,5 z", fill:"#a87a44" }, r);
-      el("path", { d:"M9,-18 l6,1.4 l-6,2.6 z", fill:"#f0b352" }, r);
-      el("circle", { cx:4.6, cy:-20, r:2, fill:"#2b2b2b" }, r);
-      el("circle", { cx:5.2, cy:-20.7, r:.7, fill:"#fff" }, r);
-      el("path", { d:"M-2,-1 l-2,3 M2,-1 l2,3", stroke:"#e0a83f", "stroke-width":1.8, fill:"none", "stroke-linecap":"round" }, r);
-    },
-    butterfree: function(g, d){
-      var r = wildRoot(g, "pb-float", d);
-      var wl = el("g", { class:"pb-flapL" }, r);
-      el("ellipse", { cx:-13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(-18 -13 -24)" }, wl);
-      el("ellipse", { cx:-10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(14 -10 -8)" }, wl);
-      el("circle", { cx:-15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wl);
-      var wr = el("g", { class:"pb-flapR" }, r);
-      el("ellipse", { cx:13, cy:-24, rx:11, ry:14, fill:"#eef2ff", stroke:"#cdd7f7", "stroke-width":1.1, transform:"rotate(18 13 -24)" }, wr);
-      el("ellipse", { cx:10, cy:-8, rx:7, ry:8, fill:"#e6ecff", stroke:"#cdd7f7", "stroke-width":1, transform:"rotate(-14 10 -8)" }, wr);
-      el("circle", { cx:15, cy:-28, r:2.2, fill:"#3a3a44", opacity:".85" }, wr);
-      el("ellipse", { cx:0, cy:-14, rx:5.4, ry:13, fill:"#8c6fc4" }, r);
-      el("ellipse", { cx:0, cy:-16, rx:3, ry:10, fill:"#b9a5e2", opacity:".65" }, r);
-      el("circle", { cx:0, cy:-30, r:6.4, fill:"#8c6fc4" }, r);
-      el("circle", { cx:-2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
-      el("circle", { cx:2.6, cy:-31, r:2.2, fill:"#e5533d" }, r);
-      el("path", { d:"M-2,-36 q-4,-6 -6,-5 M2,-36 q4,-6 6,-5", fill:"none", stroke:"#7a5fb0", "stroke-width":1.8, "stroke-linecap":"round" }, r);
-      el("path", { d:"M-3,-5 l-4,4 M0,-5 v5 M3,-5 l4,4", stroke:"#8c6fc4", "stroke-width":2, fill:"none", "stroke-linecap":"round" }, r);
+    } else {
+      wildShadow(g, w * 0.42, Math.max(4, w * 0.10));
     }
-  };
+    var r = wildRoot(g, sp.bob, d);
+    if(sp.slow) r.style.animationDuration = "5.4s";
+    var im = el("image", {
+      "class":"artpm", x:(-w/2).toFixed(1), y:(-h).toFixed(1),
+      width:w.toFixed(1), height:h.toFixed(1), preserveAspectRatio:"xMidYMax meet"
+    }, r);
+    im.setAttribute("href", src);
+    im.setAttributeNS(XLINK_NS, "xlink:href", src);
+  }
+
+  var PAINTERS = {};
+  Object.keys(ART_SPECIES).forEach(function(k){
+    PAINTERS[k] = function(g, d){ artWild(g, k, d); };
+  });
 
   function buildWild(){
     var list = LAYOUT.wild || [];
@@ -2577,6 +2570,7 @@
       setTimeout(ensureLayout, 160); setTimeout(ensureLayout, 460);
     });
     setInterval(checkDate, 20000);
+    syncStart();
     if(document.fonts && document.fonts.ready){
       document.fonts.ready.then(function(){ fitMap(); setHero(); updateStopLabels(); });
     }
