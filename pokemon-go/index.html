@@ -136,8 +136,10 @@
   /* ---------- quests ---------- */
   #quests{display:flex;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   #quests::-webkit-scrollbar{display:none}
+  /* 미션이 6개가 아닐 때만 카드 높이를 묶는다(6개일 땐 원래처럼 칸을 꽉 채움) */
+  #quests.capped .quest{max-height:clamp(64px,10.5vh,118px)}
   .quest{
-    position:relative;flex:1 1 0;min-height:clamp(38px,5vh,56px);max-height:clamp(64px,10.5vh,118px);
+    position:relative;flex:1 1 0;min-height:clamp(36px,4.6vh,52px);
     display:flex;align-items:center;gap:clamp(7px,.95vw,13px);
     text-align:left;font:inherit;color:inherit;cursor:pointer;appearance:none;
     background:linear-gradient(180deg,#ffffff,#f2faec);
@@ -1120,6 +1122,7 @@
       frag.appendChild(b);
     }
     questsEl.appendChild(frag);
+    questsEl.classList.toggle("capped", items.length !== 6);
 
     for(var j=0;j<items.length;j++){
       var ball = document.createElement("span");
