@@ -1191,6 +1191,12 @@
     applyProgressInstant();
   }
 
+  /* 이 기기에 다른 기기와 맞출 만한 기록이 있는지 (체크했거나 글자를 고쳤거나). */
+  function syncHasLocalData(){
+    for(var i=0;i<state.done.length;i++) if(state.done[i]) return true;
+    return !syncLabelsAreDefault(null);
+  }
+
   function syncPull(){
     if(!SYNC.on || SYNC.busy || SYNC.applying || document.hidden) return;
     SYNC.busy = true;
@@ -1198,14 +1204,13 @@
       SYNC.busy = false; SYNC.failing = 0; SYNC.ready = true; SYNC.lastOk = Date.now();
       var empty = !doc || typeof doc.at !== "number";
       if(empty){
-        /* 저장 칸이 비었거나 만료됐다 → 이 기기 기록을 한 번 올려 다시 시작한다. */
+        /* 저장 칸이 비었거나 만료됐다. 이 기기에 올릴 기록이 있을 때만 다시 채운다
+           (빈 기록을 먼저 올려 다른 기기의 체크를 덮지 않게). */
         if(!SYNC.seeded){
           SYNC.seeded = true;
-          SYNC.pending = true;
-          syncFlush();
-        } else {
-          syncPill("ok");
+          if(syncHasLocalData()){ SYNC.pending = true; syncFlush(); return; }
         }
+        syncPill("ok");
         return;
       }
       syncPill(SYNC.pending ? "saving" : "ok");
