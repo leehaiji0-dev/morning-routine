@@ -134,9 +134,10 @@
   .hud.done .num{background:radial-gradient(circle at 35% 28%,#ffe98a,#eda41a 70%);color:#5b3d00}
 
   /* ---------- quests ---------- */
-  #quests{display:flex;flex-direction:column;gap:var(--gap);min-height:0}
+  #quests{display:flex;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #quests::-webkit-scrollbar{display:none}
   .quest{
-    position:relative;flex:1 1 0;min-height:0;
+    position:relative;flex:1 1 0;min-height:clamp(38px,5vh,56px);max-height:clamp(64px,10.5vh,118px);
     display:flex;align-items:center;gap:clamp(7px,.95vw,13px);
     text-align:left;font:inherit;color:inherit;cursor:pointer;appearance:none;
     background:linear-gradient(180deg,#ffffff,#f2faec);
@@ -207,6 +208,7 @@
   .fields.two{grid-template-columns:1fr 1fr;margin-bottom:clamp(6px,1vh,10px)}
   .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1vh,10px)}
   .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field > input{min-width:0}
   .field label{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1.15vw,12px);font-weight:900;color:#3b7650;letter-spacing:-.01em}
   .field label .n{
     flex:0 0 auto;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
@@ -224,6 +226,79 @@
   #editDialog .btnrow .ghost{margin-right:auto;background:#eef4ea;color:#3c6346}
   #editDialog .btnrow .save{background:linear-gradient(180deg,#63c94d,#2f9437);color:#fff;box-shadow:0 4px 0 #236f2a;padding:11px 30px}
   #editDialog .btnrow .save:active{box-shadow:0 1px 0 #236f2a}
+
+  /* ---------- 여정 편집 (미션 추가·수정·삭제·순서) ---------- */
+  #editDialog .ehead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+  #editDialog .ehead h3{margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #editDialog .ecount{
+    flex:0 0 auto;font-size:11.5px;font-weight:900;color:#2f7a38;background:#e9f7dd;
+    border:1.5px solid #c8e8b6;border-radius:99px;padding:3px 9px;letter-spacing:-.01em;
+  }
+  #editDialog .ecount.warn{background:#fff4d4;border-color:#eccb66;color:#8a6100}
+  #editDialog .ex{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+    background:#eef4ea;color:#4a7355;font:inherit;font-weight:900;font-size:14px;display:grid;place-items:center;
+  }
+  #editDialog .ex:active{background:#e2ecda}
+  .secrow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:clamp(9px,1.4vh,14px) 0 6px}
+  .secrow span{font-size:clamp(11px,1.15vw,13px);font-weight:900;color:#2f7a38;letter-spacing:-.02em}
+  .secrow em{font-style:normal;font-size:clamp(9.5px,.95vw,11.5px);font-weight:700;color:#7f9f86;word-break:keep-all}
+  .elist{display:flex;flex-direction:column;gap:6px}
+  .erow{
+    display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #dcecd2;border-radius:14px;
+    padding:5px 6px;box-shadow:0 2px 0 rgba(44,110,53,.05);transition:border-color .18s, background .18s;
+  }
+  .erow .eic{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:none;padding:0;cursor:pointer;
+    display:grid;place-items:center;color:#fff;
+    background:radial-gradient(circle at 34% 28%,#8adcff,#2b8ed0 72%);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.18), 0 2px 5px -3px rgba(0,0,0,.5);
+  }
+  .erow .eic svg{width:60%;height:60%;display:block;overflow:visible}
+  .erow .eic:active{transform:scale(.94)}
+  .erow input{
+    flex:1 1 auto;min-width:0;min-height:40px;border:1.5px solid #e2efe0;border-radius:10px;background:#fbfff8;
+    padding:7px 9px;font:inherit;font-weight:800;font-size:16px;line-height:1.25;color:#17361f;
+    letter-spacing:-.02em;-webkit-user-select:text;user-select:text;
+  }
+  .erow input:focus{outline:none;border-color:#4fae4a;background:#fff;box-shadow:0 0 0 3px rgba(79,174,74,.18)}
+  .eops{flex:0 0 auto;display:flex;flex-direction:column;gap:2px}
+  .eops button{
+    width:26px;height:19px;border:1.5px solid #dce9d6;border-radius:7px;background:#f4faef;color:#3c7350;
+    font-size:8.5px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;font-family:inherit;
+  }
+  .eops button:active{background:#e7f5dd}
+  .erow.first .eup,.erow.last .edn{opacity:.28;pointer-events:none}
+  .erow .edel{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1.5px solid #f2d6cf;background:#fff5f2;
+    color:#c1472f;font-family:inherit;font-weight:900;font-size:12.5px;display:grid;place-items:center;cursor:pointer;padding:0;
+  }
+  .erow .edel:active{background:#ffe6df}
+  .erow.empty input::placeholder{color:#a9c2ad}
+  .addbtn{
+    width:100%;margin-top:7px;border:2px dashed #b6dcab;background:#f5fcef;border-radius:13px;min-height:44px;
+    color:#2f7a38;font:inherit;font-weight:900;font-size:14px;cursor:pointer;letter-spacing:-.01em;
+  }
+  .addbtn:active{background:#eaf8de}
+  .addbtn[disabled]{opacity:.45;pointer-events:none}
+  #editDialog .efoot{display:flex;align-items:center;gap:7px;margin-top:clamp(9px,1.5vh,14px)}
+  #editDialog .efoot .dbtn{min-height:46px;white-space:nowrap}
+  #editDialog .efoot .ghost{margin-right:auto;background:#eef4ea;color:#3c6346;padding:11px 14px;border:1.5px solid #dce9d4}
+  #editDialog .efoot .cancel{background:#eef4ea;color:#3c6346;padding:11px 14px;border:1.5px solid #dce9d4}
+  #editDialog .efoot .save{background:linear-gradient(180deg,#63c94d,#2f9437);color:#fff;box-shadow:0 4px 0 #236f2a;padding:11px 22px;flex:1 1 auto;max-width:150px}
+  #editDialog .efoot .save:active{transform:translateY(2px);box-shadow:none}
+
+  @media (max-width:620px){
+    #editDialog{padding:0;grid-template-columns:minmax(0,1fr);align-items:end;justify-items:stretch}
+    #editDialog .ebox{
+      width:auto;min-width:0;max-width:none;max-height:92dvh;border-radius:24px 24px 0 0;
+      padding:14px 13px calc(11px + env(safe-area-inset-bottom));
+      animation:sheetUp .34s cubic-bezier(.2,1.1,.4,1);
+    }
+    @keyframes sheetUp{from{transform:translateY(14%);opacity:.6}to{transform:none;opacity:1}}
+    #editDialog .ehint{font-size:11.5px;margin-bottom:8px}
+    .secrow{margin:10px 0 6px}
+  }
 
   /* 포켓스톱 이름표 */
   #map .stop .lblBg{fill:rgba(255,255,255,.92);stroke:rgba(79,174,74,.5);stroke-width:1.6}
@@ -446,6 +521,92 @@
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
+  /* ---------- 다크 모드 (화면 틀만 어둡게 · 지도 그림은 그대로) ---------- */
+  @media (prefers-color-scheme: dark){
+    body{
+      color:#e7f2e2;
+      background:
+        radial-gradient(80% 60% at 88% 8%, rgba(255,240,170,.12) 0%, rgba(255,240,170,0) 60%),
+        radial-gradient(90% 70% at 10% 0%, #1c2c1d 0%, #17241b 42%, #142420 78%, #122125 100%);
+    }
+    body::before{background:radial-gradient(circle,rgba(140,210,150,.16),rgba(140,210,150,0) 68%)}
+    body::after{background:radial-gradient(circle,rgba(90,170,230,.2),rgba(90,170,230,0) 70%)}
+    .topbar{
+      background:linear-gradient(180deg,rgba(31,45,33,.98),rgba(24,36,27,.96));
+      border-color:rgba(120,200,120,.3);
+      box-shadow:0 10px 26px -18px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    .brand h1{background:linear-gradient(180deg,#cdf3b6,#6ec961 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .brand .sub{color:#a4c6a8}
+    .brand .sub .dot{background:#5d8560}
+    .counter{color:#d6eccb}
+    .counter i,.counter small{color:#8fae95}
+    .bar{background:#2a3a2b;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+    .ball{background:linear-gradient(180deg,#3c4a3c 0 46%,#2c3830 46% 55%,#46543f 55% 100%);box-shadow:inset 0 0 0 1.6px rgba(160,200,160,.28), 0 1px 2px rgba(0,0,0,.5)}
+    .ball::after{background:#dfe9dc}
+    .ball.on{background:linear-gradient(180deg,#ff6150 0 45%,#1d1d1d 45% 56%,#fbfbfb 56% 100%)}
+    .tool{
+      background:linear-gradient(180deg,#27372b,#1f2d24);border-color:rgba(120,200,120,.24);color:#d9ebd2;
+      box-shadow:0 2px 0 rgba(0,0,0,.4);
+    }
+    .tool:hover{background:linear-gradient(180deg,#2c3e30,#233326)}
+    .tool.on{background:linear-gradient(180deg,#45411e,#353216);border-color:#9d8c22;color:#ffe98a;box-shadow:0 0 0 2px rgba(255,214,70,.2),0 2px 0 rgba(0,0,0,.4)}
+    .tool.edit{background:linear-gradient(180deg,#3d3820,#302c18);border-color:rgba(210,164,38,.4);color:#ffdf8a}
+    .tool.edit:hover{background:linear-gradient(180deg,#47411f,#39331a)}
+    .quest{
+      background:linear-gradient(180deg,#24341f,#1a2717);border-color:rgba(120,200,120,.22);
+      box-shadow:0 4px 0 rgba(0,0,0,.3), 0 12px 24px -22px rgba(0,0,0,.9);
+    }
+    .quest:hover{background:linear-gradient(180deg,#293b24,#1e2c1a);border-color:rgba(120,200,120,.4)}
+    .quest .name{color:#dcefd5}
+    .quest .check{background:#16211a;border-color:#41603f}
+    .quest.done{background:linear-gradient(180deg,#2f3d1f,#22301a);border-color:#6cab4a}
+    .quest.done .name{color:#e9f8cf}
+    .hud{background:rgba(22,34,24,.92);border-color:rgba(255,255,255,.12);color:#dcefd6}
+    .hud .lbl{color:#8fae95}
+    .hud.done{background:linear-gradient(180deg,#3f3818,#332d13);border-color:#a08323;color:#ffe9a0}
+    #mapWrap{box-shadow:0 22px 45px -30px rgba(0,0,0,.95), inset 0 0 0 2.5px rgba(255,255,255,.18), inset 0 -20px 40px -30px rgba(0,0,0,.6)}
+
+    /* 편집 시트 */
+    #editDialog .ebox{
+      background:
+        radial-gradient(circle at 50% -30%,rgba(255,232,140,.12),rgba(255,232,140,0) 62%),
+        linear-gradient(180deg,#202d20,#19251a 62%,#141f14);
+      box-shadow:0 36px 74px -30px rgba(0,0,0,.9), inset 0 0 0 2px rgba(255,255,255,.07), inset 0 0 0 5px rgba(255,212,80,.07);
+    }
+    #editDialog h3{color:#dcefd5}
+    #editDialog .ehint{color:#a3c0a8}
+    #editDialog .ehint b{color:#8fd97a}
+    #editDialog .ecount{background:#22331f;border-color:#3c5c3a;color:#a4e08d}
+    #editDialog .ecount.warn{background:#3a3319;border-color:#7a6a22;color:#ffe08a}
+    #editDialog .ex{background:#25331f;color:#c3dbc0}
+    .secrow span{color:#8fd97a}
+    .secrow em{color:#83a48a}
+    .erow{background:#1b271b;border-color:#30462f;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+    .erow input{background:#141f15;border-color:#2e4530;color:#e8f4e1}
+    .erow input:focus{background:#182617;border-color:#5cb84f}
+    .eops button{background:#223020;border-color:#2e4530;color:#a9d3a4}
+    .eops button:active{background:#2b3d27}
+    .erow .edel{background:#2b1e1a;border-color:#4a2d26;color:#ff9d84}
+    .addbtn{background:#1b2a1b;border-color:#3a5a38;color:#a4e08d}
+    .addbtn:active{background:#233523}
+    #editDialog .efoot .ghost,#editDialog .efoot .cancel{background:#25331f;color:#cfe3c6;border-color:#3a5138}
+    .field label{color:#9dc4a0}
+    .field input{background:#141f15;border-color:#2e4530;color:#e8f4e1}
+    .field input:focus{border-color:#5cb84f}
+    /* 다시 시작 대화상자 */
+    .dbox{background:linear-gradient(180deg,#202d20,#182318);box-shadow:0 30px 60px -28px rgba(0,0,0,.9), inset 0 0 0 2px rgba(255,255,255,.07)}
+    .dbox h3{color:#e6f3e0}
+    .dbox p{color:#a8c4ac}
+    .dbtn.cancel{background:#25331f;color:#cfe3c6}
+    /* 축하 화면 */
+    .cbox{background:radial-gradient(circle at 50% -20%,rgba(255,229,120,.22),rgba(255,229,120,0) 60%),linear-gradient(180deg,#243021,#1b2619 65%,#16210f);box-shadow:0 44px 90px -34px rgba(0,0,0,.9), inset 0 0 0 2px rgba(255,255,255,.08), inset 0 0 0 5px rgba(255,212,80,.12)}
+    .cbox .csub{color:#a8e08f}
+    .cbox .cdesc{color:#a8c4ac}
+    .cbox .cdate{color:#8fae95}
+    #toast{background:#25331f;color:#e8f4e1;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+  }
+
 </style>
 </head>
 <body>
@@ -477,7 +638,7 @@
     </div>
 
     <div class="tools">
-      <button class="tool edit" id="btnEdit" type="button" title="글자 수정"><span class="ico">✏️</span><span class="lbl">글자 수정</span></button>
+      <button class="tool edit" id="btnEdit" type="button" title="미션 추가·수정·삭제"><span class="ico">✏️</span><span class="lbl">여정 편집</span></button>
       <button class="tool" id="btnSound" type="button" title="소리 켜기/끄기"><span class="ico">🔊</span><span class="lbl">소리</span></button>
       <button class="tool" id="btnWake" type="button" title="화면이 꺼지지 않게 유지"><span class="ico">💡</span><span class="lbl">화면 꺼짐 방지</span></button>
       <button class="tool" id="btnFull" type="button" title="전체화면"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
@@ -678,8 +839,12 @@
 
 <div class="overlay dim fade" id="editDialog" aria-hidden="true">
   <div class="ebox" role="dialog" aria-modal="true" aria-labelledby="editHeading">
-    <h3 id="editHeading">✏️ 글자 수정</h3>
-    <p class="ehint">바꿀 칸을 눌러 고치고 <b>저장</b>을 누르면 바로 적용돼요. 비워 둔 칸은 원래 문구로 채워집니다.</p>
+    <div class="ehead">
+      <h3 id="editHeading">✏️ 여정 편집</h3>
+      <span class="ecount" id="editCount">6개</span>
+      <button class="ex" id="closeEditX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="ehint">미션을 <b>추가·수정·삭제</b>하고 ▲▼로 순서를 바꿀 수 있어요. <b>저장</b>을 누르면 지도도 미션 수에 맞춰 바뀌고, 이미 체크한 미션은 그대로 남아요.</p>
     <div class="escroll">
       <div class="fields two">
         <div class="field">
@@ -691,17 +856,12 @@
           <input id="edSub" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
         </div>
       </div>
-      <div class="mgrid">
-        <div class="field"><label for="edM0"><span class="n">1</span>미션</label><input id="edM0" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-        <div class="field"><label for="edM1"><span class="n">2</span>미션</label><input id="edM1" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-        <div class="field"><label for="edM2"><span class="n">3</span>미션</label><input id="edM2" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-        <div class="field"><label for="edM3"><span class="n">4</span>미션</label><input id="edM3" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-        <div class="field"><label for="edM4"><span class="n">5</span>미션</label><input id="edM4" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-        <div class="field"><label for="edM5"><span class="n">6</span>미션</label><input id="edM5" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
-      </div>
+      <div class="secrow"><span>오늘의 미션</span><em>그림을 누르면 모양이 바뀌어요 · 최대 9개</em></div>
+      <div class="elist" id="editList"></div>
+      <button class="addbtn" id="editAdd" type="button">+ 미션 추가</button>
     </div>
-    <div class="btnrow">
-      <button class="dbtn ghost" id="restoreEdit" type="button">기본값으로 되돌리기</button>
+    <div class="efoot">
+      <button class="dbtn ghost" id="restoreEdit" type="button">기본값</button>
       <button class="dbtn cancel" id="cancelEdit" type="button">취소</button>
       <button class="dbtn save" id="saveEdit" type="button">저장</button>
     </div>
@@ -724,6 +884,7 @@
     "ABC egg 드라이빙테스트 레벨7까지 완료"
   ];
   var MISSIONS = DEFAULT_MISSIONS.slice();
+  var MAX_ITEMS = 9, MIN_ITEMS = 1;
   var MISSION_ICONS = [
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C9.9 4.9 7.3 4.4 4.2 5.1v13c3.1-.7 5.7-.2 7.8 1.3 2.1-1.5 4.7-2 7.8-1.3v-13c-3.1-.7-5.7-.2-7.8 1.3z"/><path d="M12 6.4v13"/></svg>',
     '<svg viewBox="0 0 24 24"><text x="12" y="17.4" text-anchor="middle" font-size="15.5" font-weight="900" fill="currentColor" font-family="inherit">한</text></svg>',
@@ -733,6 +894,10 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M3.6 10.6h16.8M12 14.4v6.2"/></svg>'
   ];
   var BALL_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#243b46" stroke-width="2"/><path d="M2.6 12a9.4 9.4 0 0 1 18.8 0z" fill="#ff5b4a"/><rect x="2.6" y="10.9" width="18.8" height="2.2" fill="#243b46"/><circle cx="12" cy="12" r="3.4" fill="#243b46"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>';
+  MISSION_ICONS.push(
+    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.1l2.66 5.72 6.24.82-4.6 4.3 1.22 6.16L12 17.15l-5.52 2.95 1.22-6.16-4.6-4.3 6.24-.82z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.3"/><path d="M3.7 12h16.6"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg>'
+  );
   var TOTAL = MISSIONS.length;
   var STORE_KEY = "kh_pokemongo_quest_v1";
   var SOUND_KEY = "kh_pokemongo_quest_v1_sound";
@@ -740,6 +905,18 @@
   var DEFAULT_TITLE = "포켓몬고를 위한 여정";
   var DEFAULT_SUB = "경환 트레이너의 오늘";
   var labels = { title: DEFAULT_TITLE, sub: DEFAULT_SUB, missions: MISSIONS.slice() };
+
+  /* 미션 목록 — {id, name, icon}. id는 순서가 바뀌어도 체크 상태를 따라가게 해 준다. */
+  var items = MISSIONS.map(function(name, i){ return { id: "g" + i, name: name, icon: i % MISSION_ICONS.length }; });
+  function iconSVG(ix){
+    var n = MISSION_ICONS.length;
+    return MISSION_ICONS[(((ix | 0) % n) + n) % n];
+  }
+  function newItemId(){ return "m" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+  function syncMissionNames(){
+    labels.missions = items.map(function(it){ return it.name; });
+    MISSIONS = labels.missions;
+  }
 
   var questsEl = document.getElementById("quests");
   var ballsEl = document.getElementById("balls");
@@ -795,55 +972,81 @@
   var rafId = null, lastTs = 0, lastPassed = 0;
   var celebrating = false;
 
-  function freshDone(){ var a=[]; for(var i=0;i<TOTAL;i++) a.push(false); return a; }
+  function freshDone(){ var a=[]; for(var i=0;i<items.length;i++) a.push(false); return a; }
+  function syncStateIds(){ state.ids = items.map(function(it){ return it.id; }); }
 
+  /* 체크는 미션 id에 붙여 둔다 — 미션을 지우거나 순서를 바꿔도 남은 미션의 체크는 그대로 따라간다. */
   function loadState(){
     var raw = null;
     try { raw = localStorage.getItem(STORE_KEY); } catch(e){}
     var data = null;
     if(raw){ try { data = JSON.parse(raw); } catch(e){} }
-    if(data && data.date === todayKey() && data.done && data.done.length === TOTAL){
-      state.date = data.date;
-      state.done = data.done.map(function(v){ return !!v; });
+    state.date = todayKey();
+    state.done = freshDone();
+    state.celebrated = false;
+    if(data && data.date === todayKey() && Object.prototype.toString.call(data.done) === "[object Array]"){
+      var srcIds = Object.prototype.toString.call(data.ids) === "[object Array]" ? data.ids : items.map(function(it){ return it.id; });
+      for(var i=0;i<items.length;i++){
+        var k = srcIds.indexOf(items[i].id);
+        if(k >= 0 && k < data.done.length) state.done[i] = !!data.done[k];
+      }
       state.celebrated = !!data.celebrated;
-    } else {
-      state.date = todayKey();
-      state.done = freshDone();
-      state.celebrated = false;
-      saveState();
     }
+    syncStateIds();
     try { if(localStorage.getItem(SOUND_KEY) === "off") soundOn = false; } catch(e){}
   }
   function saveState(){
+    syncStateIds();
+    state.date = todayKey();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
   }
   function countDone(){
-    var n=0; for(var i=0;i<TOTAL;i++) if(state.done[i]) n++;
+    var n=0; for(var i=0;i<state.done.length;i++) if(state.done[i]) n++;
     return n;
   }
 
-  /* ================= 글자(제목·미션 이름) ================= */
+  /* ================= 글자·미션 목록 ================= */
   function loadLabels(){
     var raw = null;
     try { raw = localStorage.getItem(LABEL_KEY); } catch(e){}
     var d = null;
     if(raw){ try { d = JSON.parse(raw); } catch(e){} }
+    var names = null, ids = null, icons = null;
     if(d && typeof d === "object"){
       if(typeof d.title === "string" && d.title.trim()) labels.title = d.title.trim();
       if(typeof d.sub === "string" && d.sub.trim()) labels.sub = d.sub.trim();
-      if(Object.prototype.toString.call(d.missions) === "[object Array]"){
-        for(var i=0;i<TOTAL;i++){
-          var v = d.missions[i];
-          if(typeof v === "string" && v.trim()) labels.missions[i] = v.trim();
-        }
-      }
+      if(Object.prototype.toString.call(d.missions) === "[object Array]" && d.missions.length) names = d.missions;
+      if(Object.prototype.toString.call(d.ids) === "[object Array]") ids = d.ids;
+      if(Object.prototype.toString.call(d.icons) === "[object Array]") icons = d.icons;
     }
-    MISSIONS = labels.missions;
+    var src = names || DEFAULT_MISSIONS;
+    var next = [];
+    for(var i=0;i<src.length && next.length<MAX_ITEMS;i++){
+      var nm = typeof src[i] === "string" ? src[i].replace(/\s+/g, " ").trim() : "";
+      if(!nm) continue;
+      var id = (ids && typeof ids[i] === "string" && ids[i]) ? ids[i] : "g" + i;
+      var ic = (icons && typeof icons[i] === "number" && isFinite(icons[i])) ? icons[i] : next.length;
+      next.push({ id: id, name: nm, icon: ic });
+    }
+    if(!next.length){
+      for(var j=0;j<DEFAULT_MISSIONS.length;j++) next.push({ id: "g" + j, name: DEFAULT_MISSIONS[j], icon: j });
+    }
+    items = next;
+    for(var k=0;k<items.length;k++){
+      items[k].icon = (((items[k].icon | 0) % MISSION_ICONS.length) + MISSION_ICONS.length) % MISSION_ICONS.length;
+    }
+    TOTAL = items.length;
+    syncMissionNames();
+    syncStateIds();
   }
   function saveLabels(){
     try {
       localStorage.setItem(LABEL_KEY, JSON.stringify({
-        title: labels.title, sub: labels.sub, missions: labels.missions
+        title: labels.title,
+        sub: labels.sub,
+        missions: items.map(function(it){ return it.name; }),
+        ids: items.map(function(it){ return it.id; }),
+        icons: items.map(function(it){ return it.icon; })
       }));
     } catch(e){}
   }
@@ -901,30 +1104,30 @@
   /* ================= 카드 ================= */
   function buildCards(){
     var frag = document.createDocumentFragment();
-    for(var i=0;i<TOTAL;i++){
+    for(var i=0;i<items.length;i++){
       var b = document.createElement("button");
       b.type = "button";
       b.className = "quest";
       b.dataset.i = String(i);
       b.setAttribute("aria-pressed", "false");
       b.innerHTML =
-        '<span class="num" aria-hidden="true">' + MISSION_ICONS[i] + '</span>' +
+        '<span class="num" aria-hidden="true">' + iconSVG(items[i].icon) + '</span>' +
         '<span class="name"></span>' +
         '<span class="check" aria-hidden="true">' +
           '<svg viewBox="0 0 24 24"><path d="M4.5 12.6l5 5L19.5 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '</span>';
-      b.querySelector(".name").textContent = MISSIONS[i];
+      b.querySelector(".name").textContent = items[i].name;
       frag.appendChild(b);
     }
     questsEl.appendChild(frag);
 
-    for(var j=0;j<TOTAL;j++){
+    for(var j=0;j<items.length;j++){
       var ball = document.createElement("span");
       ball.className = "ball";
       ballsEl.appendChild(ball);
     }
     var cBalls = document.getElementById("cBalls");
-    for(var k=0;k<TOTAL;k++){
+    for(var k=0;k<items.length;k++){
       var cb = document.createElement("span");
       cb.className = "ball on";
       cBalls.appendChild(cb);
@@ -993,6 +1196,7 @@
     }
   };
   var LAYOUT = null;
+  var LAYOUT_KEY = "wide";
   var segPaths = [], goldPaths = [], stopNodes = [], stopLabelNodes = [], routeSamples = [];
 
   function curveD(a, b, idx){
@@ -1208,6 +1412,7 @@
 
   /* 포켓스톱 이름표 — 수정한 미션 이름을 맵 위에도 보여 줍니다 */
   var STOP_LBL_FS = 13, STOP_LBL_MAX = 118;
+  var stopLblMax = 118;   /* 미션이 많으면 이름표도 좁게 */
   function charWidth(ch, fs){
     var c = ch.charCodeAt(0);
     if(c === 32) return fs * 0.34;
@@ -1234,21 +1439,21 @@
     var txt = labels.missions[i] || "";
     node.txt.textContent = txt;
     var w = stopTextWidth(node, txt);
-    while(txt.length > 1 && w > STOP_LBL_MAX){
+    while(txt.length > 1 && w > stopLblMax){
       txt = txt.slice(0, -1);
       node.txt.textContent = txt.replace(/\s+$/, "") + "\u2026";
       w = stopTextWidth(node, txt);
     }
-    var bw = Math.max(30, Math.min(STOP_LBL_MAX, w) + 22);
+    var bw = Math.max(30, Math.min(stopLblMax, w) + 22);
     node.bg.setAttribute("x", (-bw/2).toFixed(1));
     node.bg.setAttribute("width", bw.toFixed(1));
   }
   function updateStopLabels(){
-    for(var i=0;i<TOTAL;i++) setStopLabel(i);
+    for(var i=0;i<stopLabelNodes.length;i++) setStopLabel(i);
   }
 
   function buildStops(){
-    for(var i=0;i<TOTAL;i++){
+    for(var i=0;i<LAYOUT.stops.length;i++){
       var s = LAYOUT.stops[i];
       var g = el("g", { class:"stop", transform:"translate(" + s.x + "," + s.y + ") scale(" + (LAYOUT.stopScale || 1) + ")" }, stopLayer);
       var halo = el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
@@ -1619,11 +1824,37 @@
 
   function clearLayer(g){ while(g.firstChild) g.removeChild(g.firstChild); }
 
+  /* 미션 수에 맞춰 포켓스톱 자리를 만든다. 6개일 땐 원래 손으로 놓은 자리를 그대로 쓰고,
+     다르면 기본 6스톱 사이를 균등하게 나눠 쓴다(같은 자리에 몰리지 않게). */
+  function stopsFor(n){
+    var base = LAYOUTS[LAYOUT_KEY].stops;
+    if(n === base.length) return base.map(function(p){ return { x:p.x, y:p.y }; });
+    var span = base.length - 1, out = [];
+    for(var k=0;k<n;k++){
+      var t = span * (k+1) / (n+1);
+      var i = Math.min(span-1, Math.floor(t));
+      var f = t - i;
+      var a = base[i], b = base[i+1];
+      out.push({ x: Math.round(a.x + (b.x - a.x) * f), y: Math.round(a.y + (b.y - a.y) * f) });
+    }
+    return out;
+  }
+
   function buildMap(layout){
     clearLayer(routeLayer); clearLayer(stopLayer); clearLayer(scenery);
     clearLayer(patches); clearLayer(pondLayer); clearLayer(heroLayer); clearLayer(wildLayer);
     segPaths = []; goldPaths = []; stopNodes = []; stopLabelNodes = [];
-    LAYOUT = layout;
+    LAYOUT_KEY = layout.key;
+    LAYOUT = {
+      key: layout.key, W: layout.W, H: layout.H,
+      start: { x: layout.start.x, y: layout.start.y },
+      stops: stopsFor(items.length),
+      gym: layout.gym, door: layout.door, pond: layout.pond, bounds: layout.bounds,
+      heroScale: layout.heroScale,
+      stopScale: layout.stopScale * (items.length > 6 ? Math.max(0.62, 6.4 / items.length) : 1),
+      wild: layout.wild
+    };
+    stopLblMax = Math.max(70, Math.min(118, Math.round(700 / items.length)));
     seed = layout.key === "wide" ? 20261205 : 77120531;
     buildRoute();
     buildScenery();
@@ -1845,6 +2076,7 @@
 
   function openCelebration(){
     celebrating = true;
+    document.getElementById("cDesc").innerHTML = TOTAL + "개의 여정을 모두 마쳤어요.<br>오늘 정말 멋졌어요!";
     document.getElementById("cDate").textContent = prettyDate() + " · 경환 트레이너의 기록";
     celebrateEl.classList.add("show");
     celebrateEl.setAttribute("aria-hidden", "false");
@@ -2039,22 +2271,75 @@
   });
   resetDialog.addEventListener("click", function(e){ if(e.target === resetDialog) closeReset(); });
 
-  /* ================= 글자 수정 모달 ================= */
+  /* ================= 여정 편집 (미션 추가·수정·삭제·순서) ================= */
   var editDialog = document.getElementById("editDialog");
   var edTitle = document.getElementById("edTitle");
   var edSub = document.getElementById("edSub");
-  var edMissionInputs = [];
-  for(var ei=0; ei<TOTAL; ei++){
-    var ein = document.getElementById("edM" + ei);
-    if(ein) edMissionInputs.push(ein);
+  var edList = document.getElementById("editList");
+  var editCount = document.getElementById("editCount");
+  var editAdd = document.getElementById("editAdd");
+
+  function edRows(){ return edList.querySelectorAll(".erow"); }
+  function refillOps(){
+    var rows = edRows();
+    for(var i=0;i<rows.length;i++){
+      rows[i].classList.toggle("first", i === 0);
+      rows[i].classList.toggle("last", i === rows.length - 1);
+      var inp = rows[i].querySelector("input");
+      if(inp) inp.setAttribute("aria-label", (i+1) + "번째 미션 이름");
+    }
+    editCount.textContent = rows.length + "개";
+    editCount.classList.toggle("warn", rows.length >= MAX_ITEMS);
+    editAdd.disabled = rows.length >= MAX_ITEMS;
+    editAdd.textContent = rows.length >= MAX_ITEMS ? "미션은 " + MAX_ITEMS + "개까지예요" : "+ 미션 추가";
+  }
+
+  function editRow(it){
+    var row = document.createElement("div");
+    row.className = "erow" + (it.name ? "" : " empty");
+    row.dataset.id = it.id;
+    row.dataset.icon = String(it.icon || 0);
+    row.innerHTML =
+      '<button class="eic" type="button" aria-label="미션 그림 바꾸기" title="누를 때마다 그림이 바뀌어요">' + iconSVG(it.icon || 0) + '</button>' +
+      '<input type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="예) 받아쓰기 한 장">' +
+      '<div class="eops">' +
+        '<button class="eup" type="button" aria-label="위로 옮기기">▲</button>' +
+        '<button class="edn" type="button" aria-label="아래로 옮기기">▼</button>' +
+      '</div>' +
+      '<button class="edel" type="button" aria-label="이 미션 지우기">✕</button>';
+    var inp = row.querySelector("input");
+    inp.value = it.name || "";
+    inp.addEventListener("input", function(){ row.classList.toggle("empty", !inp.value.trim()); });
+    row.querySelector(".eic").addEventListener("click", function(){
+      var ic = ((parseInt(row.dataset.icon, 10) || 0) + 1) % MISSION_ICONS.length;
+      row.dataset.icon = String(ic);
+      this.innerHTML = iconSVG(ic);
+      tone(1046, 0, 0.05, "sine", 0.02);
+    });
+    row.querySelector(".eup").addEventListener("click", function(){
+      var prev = row.previousElementSibling;
+      if(prev) edList.insertBefore(row, prev);
+      refillOps();
+    });
+    row.querySelector(".edn").addEventListener("click", function(){
+      var next = row.nextElementSibling;
+      if(next) edList.insertBefore(next, row);
+      refillOps();
+    });
+    row.querySelector(".edel").addEventListener("click", function(){
+      if(edRows().length <= MIN_ITEMS){ toast("미션은 최소 1개는 있어야 해요"); return; }
+      row.remove();
+      refillOps();
+    });
+    return row;
   }
 
   function fillEditForm(){
     edTitle.value = labels.title;
     edSub.value = labels.sub;
-    for(var i=0;i<TOTAL;i++){
-      if(edMissionInputs[i]) edMissionInputs[i].value = labels.missions[i];
-    }
+    edList.innerHTML = "";
+    for(var i=0;i<items.length;i++) edList.appendChild(editRow(items[i]));
+    refillOps();
   }
   function openEdit(){
     closeCelebration();
@@ -2072,35 +2357,76 @@
   function restoreEditDefaults(){
     edTitle.value = DEFAULT_TITLE;
     edSub.value = DEFAULT_SUB;
-    for(var i=0;i<TOTAL;i++){
-      if(edMissionInputs[i]) edMissionInputs[i].value = DEFAULT_MISSIONS[i];
+    edList.innerHTML = "";
+    for(var i=0;i<DEFAULT_MISSIONS.length;i++){
+      edList.appendChild(editRow({ id:"g" + i, name:DEFAULT_MISSIONS[i], icon:i }));
     }
-    toast("원래 문구로 채웠어요 · 저장을 누르면 적용돼요");
+    refillOps();
+    toast("기본 미션 6개로 채웠어요 · 저장을 누르면 적용돼요");
     try{ edTitle.blur(); }catch(e){}
   }
-  function saveEditForm(){
-    var t = (edTitle.value || "").replace(/\s+/g, " ").trim();
-    var s = (edSub.value || "").replace(/\s+/g, " ").trim();
-    var next = [], filled = 0;
-    for(var i=0;i<TOTAL;i++){
-      var v = (edMissionInputs[i] ? edMissionInputs[i].value : "").replace(/\s+/g, " ").trim();
-      if(!v){ v = DEFAULT_MISSIONS[i]; filled++; }
-      next[i] = v;
-    }
-    labels.title = t || DEFAULT_TITLE;
-    labels.sub = s || DEFAULT_SUB;
-    labels.missions = next;
-    MISSIONS = next;
-    saveLabels();
+
+  /* 편집 결과를 화면·지도·저장값에 한 번에 반영 */
+  function applyEditedItems(next){
+    var keep = {};
+    for(var k=0;k<items.length;k++) keep[items[k].id] = !!state.done[k];
+    items = next;
+    TOTAL = items.length;
+    syncMissionNames();
+    state.done = items.map(function(it){ return keep[it.id] ? true : false; });
+    syncStateIds();
+    if(countDone() < TOTAL) state.celebrated = false;
+
+    questsEl.innerHTML = "";
+    ballsEl.innerHTML = "";
+    document.getElementById("cBalls").innerHTML = "";
+    buildCards();
     applyLabels();
+    buildMap(pickLayout());
+    renderChrome();
+    applyProgressInstant();
+  }
+
+  function saveEditForm(){
+    var rows = edRows();
+    var next = [], blank = 0, used = {};
+    for(var i=0;i<rows.length;i++){
+      var row = rows[i];
+      var v = (row.querySelector("input").value || "").replace(/\s+/g, " ").trim();
+      if(!v){ blank++; continue; }
+      var id = row.dataset.id || newItemId();
+      if(used[id]) id = newItemId();
+      used[id] = 1;
+      next.push({ id:id, name:v, icon: parseInt(row.dataset.icon, 10) || 0 });
+    }
+    if(!next.length){ toast("미션은 최소 1개는 있어야 해요"); return; }
+    if(next.length > MAX_ITEMS) next = next.slice(0, MAX_ITEMS);
+
+    labels.title = (edTitle.value || "").replace(/\s+/g, " ").trim() || DEFAULT_TITLE;
+    labels.sub = (edSub.value || "").replace(/\s+/g, " ").trim() || DEFAULT_SUB;
+    applyEditedItems(next);
+    saveLabels();
+    saveState();
     closeEdit();
     sfxCheck();
-    toast(filled ? "저장했어요 (비운 " + filled + "칸은 원래 문구로)" : "글자를 저장했어요");
+    toast(blank ? "저장했어요 · 미션 " + TOTAL + "개 (빈 칸 " + blank + "개는 뺐어요)" : "저장했어요 · 미션 " + TOTAL + "개");
   }
+
   document.getElementById("btnEdit").addEventListener("click", openEdit);
   document.getElementById("cancelEdit").addEventListener("click", closeEdit);
+  document.getElementById("closeEditX").addEventListener("click", closeEdit);
   document.getElementById("restoreEdit").addEventListener("click", restoreEditDefaults);
   document.getElementById("saveEdit").addEventListener("click", saveEditForm);
+  editAdd.addEventListener("click", function(){
+    var rows = edRows();
+    if(rows.length >= MAX_ITEMS){ toast("미션은 " + MAX_ITEMS + "개까지 넣을 수 있어요"); return; }
+    var row = editRow({ id:newItemId(), name:"", icon:rows.length });
+    edList.appendChild(row);
+    refillOps();
+    var sc = editDialog.querySelector(".escroll");
+    if(sc) sc.scrollTop = sc.scrollHeight;
+    row.querySelector("input").focus();
+  });
   editDialog.addEventListener("click", function(e){ if(e.target === editDialog) closeEdit(); });
   editDialog.addEventListener("keydown", function(e){
     if(e.key === "Enter" && e.target && e.target.tagName === "INPUT"){
@@ -2185,8 +2511,9 @@
 
   /* ================= 시작 ================= */
   function boot(){
-    loadState();
     loadLabels();
+    TOTAL = items.length;
+    loadState();
     document.getElementById("dateLine").textContent = prettyDate();
     syncSoundBtn();
     buildCards();
