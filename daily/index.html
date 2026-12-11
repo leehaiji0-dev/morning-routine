@@ -2021,6 +2021,7 @@
       SYNC.pulling = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
       evSyncMerge(d && d.ev);
+      evSyncCompare(d && d.ev);
       if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
         /* 저장 칸이 비었거나(만료·초기화) 이 기기에 기록이 있으면 다시 올린다. */
         if (!storeIsBlank(store)) {
@@ -2100,6 +2101,7 @@
       SYNC.booted = true; SYNC.seen = true; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
       evSyncMerge(d && d.ev);
+      evSyncCompare(d && d.ev);
       if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
         syncNote('boot: server empty → push local');
         store._updatedAt = Date.now();
@@ -3468,6 +3470,16 @@
     var days = {};
     Object.keys(ev.days || {}).forEach(function (k) { var v = Math.round(ev.days[k] || 0); if (v > 0) days[k] = v; });
     return { days: days };
+  }
+  function evSigOf(days) {
+    var out = {};
+    Object.keys(days || {}).forEach(function (k) { var v = Math.round(Number(days[k]) || 0); if (v > 0) out[k] = v; });
+    return JSON.stringify(out);
+  }
+  /* 저장 칸 판과 맞춘 뒤, 이 기기에만 있는 기록이 있으면 올린다. */
+  function evSyncCompare(payload) {
+    EV_SYNC_SIG = evSigOf(payload && payload.days);
+    evSyncTouch();
   }
   function evSyncMerge(payload) {
     if (!payload || typeof payload !== 'object' || !payload.days) return false;
