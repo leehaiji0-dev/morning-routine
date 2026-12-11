@@ -1933,7 +1933,7 @@
     if (SYNC.fails > 0) { syncMergeThenPush(); return; }   /* 끊겼다 붙었으면 먼저 서버 판과 합친다 */
     var at = store._updatedAt || Date.now();
     var body;
-    try { body = JSON.stringify({ v: 1, app: 'kh-daily', at: at, store: trimStore(clone(store)) }); } catch (e) { syncNote('build fail ' + e); return; }
+    try { body = JSON.stringify({ v: 1, app: 'kh-daily', at: at, store: trimStore(clone(store)), ev: evSyncPayload() }); } catch (e) { syncNote('build fail ' + e); return; }
     SYNC.busy = true;
     SYNC.dirty = false;
     SYNC.pushes++;
@@ -1971,6 +1971,7 @@
       return r.json();
     }).then(function (d) {
       var raw = (d && d.store) ? d.store : null;
+      evSyncMerge(d && d.ev);
       if (raw && typeof raw._updatedAt === 'number' && raw._updatedAt > (store._updatedAt || 0)) {
         mergeRemoteIntoStore(buildStore(raw));
         store._updatedAt = Math.max(Date.now(), raw._updatedAt + 1);
@@ -2019,6 +2020,7 @@
     }).then(function (d) {
       SYNC.pulling = false; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
+      evSyncMerge(d && d.ev);
       if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
         /* 저장 칸이 비었거나(만료·초기화) 이 기기에 기록이 있으면 다시 올린다. */
         if (!storeIsBlank(store)) {
@@ -2097,6 +2099,7 @@
       SYNC.booting = false;
       SYNC.booted = true; SYNC.seen = true; SYNC.fails = 0; SYNC.lastSync = Date.now();
       var raw = (d && d.store) ? d.store : null;
+      evSyncMerge(d && d.ev);
       if (!raw || typeof raw._updatedAt !== 'number' || !raw.settings) {
         syncNote('boot: server empty → push local');
         store._updatedAt = Date.now();
@@ -3444,6 +3447,7 @@
     Object.keys(ev.days).forEach(function (k) { if (k < ck) delete ev.days[k]; });
     evSettle(Date.now());
     evSave();
+    EV_LOADED = true;
   }
 
   function evSave() {
@@ -3453,6 +3457,38 @@
         settleAt: ev.settleAt, rem: ev.rem, celebrated: ev.celebrated
       }));
     } catch (e) {}
+    evSyncTouch();
+  }
+
+  /* 영어 영상 시간도 두 기기가 같이 본다 — 같은 저장 칸의 ev 칸에 날짜별로 큰 값을 남긴다.
+     재생 중에는 바로바로 올리지 않고 5분에 한 번만 올린다(저장 칸을 자주 건드리지 않게). */
+  var EV_LOADED = false;
+  var EV_SYNC_SIG = '', EV_SYNC_LAST = 0;
+  function evSyncPayload() {
+    var days = {};
+    Object.keys(ev.days || {}).forEach(function (k) { var v = Math.round(ev.days[k] || 0); if (v > 0) days[k] = v; });
+    return { days: days };
+  }
+  function evSyncMerge(payload) {
+    if (!payload || typeof payload !== 'object' || !payload.days) return false;
+    var changed = false;
+    Object.keys(payload.days).forEach(function (k) {
+      var v = Math.round(Number(payload.days[k]) || 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !(v > 0)) return;
+      if (v > (ev.days[k] || 0)) { ev.days[k] = Math.min(EV_MAX_DAY, v); changed = true; }
+    });
+    if (changed) { EV_SYNC_SIG = JSON.stringify(evSyncPayload().days); evSave(); evPaint(); }
+    return changed;
+  }
+  function evSyncTouch() {
+    if (!EV_LOADED) return;
+    var sig = JSON.stringify(evSyncPayload().days);
+    if (sig === EV_SYNC_SIG) return;
+    EV_SYNC_SIG = sig;
+    var now = Date.now();
+    if (ev.runningSince != null && now - EV_SYNC_LAST < 300000) return;
+    EV_SYNC_LAST = now;
+    syncPushSoon();
   }
 
   /* 켜져 있는 동안의 경과 시간을 날짜별(자정 기준)로 나눠 실제 초로 쌓는다. */
