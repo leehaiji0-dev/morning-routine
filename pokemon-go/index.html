@@ -302,18 +302,107 @@
     .secrow{margin:10px 0 6px}
   }
 
-  /* 포켓스톱 이름표 */
-  #map .stop .lblBg{fill:rgba(255,255,255,.92);stroke:rgba(79,174,74,.5);stroke-width:1.6}
-  #map .stop .lblTxt{
-    font-family:inherit;font-weight:800;font-size:13px;letter-spacing:-.02em;
-    fill:#1c4a26;text-anchor:middle;
+  /* ---------- 스탑워치 (공부·독서·문제 풀기) ---------- */
+  .tool.stopw{background:linear-gradient(180deg,#f8fcff,#e8f4ff);border-color:rgba(58,138,198,.3);color:#2d5e84}
+  .tool.stopw:hover{background:linear-gradient(180deg,#f3faff,#dcefff)}
+  .tool.stopw .tm{display:none;font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:clamp(11px,1.05vw,13px)}
+  .tool.stopw.has .lbl,.tool.stopw.live .lbl{display:none}
+  .tool.stopw.has .tm,.tool.stopw.live .tm{display:inline}
+  .tool.stopw.has{border-color:#93c3e4;background:linear-gradient(180deg,#f5fbff,#e0f0fd);color:#245b80}
+  .tool.stopw.live{border-color:#8fcf74;background:linear-gradient(180deg,#f6fdf0,#dcf3c8);color:#2f7a1e;box-shadow:0 0 0 2px rgba(120,206,90,.22),0 2px 0 rgba(31,86,40,.1)}
+  .tool.stopw.live .tm{color:#2f7a1e}
+  .tool.stopw.live .ico{animation:swTick 1.6s ease-in-out infinite}
+  @keyframes swTick{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+
+  #swSheet .swbox{
+    position:relative;z-index:2;width:min(430px,94vw);max-height:min(92dvh,780px);
+    display:flex;flex-direction:column;text-align:left;
+    background:
+      radial-gradient(circle at 50% -30%,rgba(255,232,140,.42),rgba(255,232,140,0) 62%),
+      linear-gradient(180deg,#ffffff,#f6fcef 62%,#eef8e2);
+    border-radius:26px;padding:clamp(13px,2vw,20px) clamp(13px,2vw,22px) clamp(11px,1.8vh,16px);
+    box-shadow:0 36px 74px -30px rgba(0,0,0,.62), inset 0 0 0 2px rgba(255,255,255,.92), inset 0 0 0 5px rgba(255,212,80,.16);
+    animation:boxPop .42s cubic-bezier(.2,1.4,.4,1);
   }
-  #map .stop.done .lblBg{fill:rgba(255,250,232,.95);stroke:rgba(232,164,26,.6)}
-  #map .stop.done .lblTxt{fill:#7a5606}
+  #swSheet .shead{display:flex;align-items:center;gap:8px;margin:0 0 3px}
+  #swSheet .shead h3{margin:0;flex:1 1 auto;min-width:0;font-size:clamp(16px,2.1vw,20px);font-weight:900;letter-spacing:-.03em;color:#1d4f2a}
+  #swSheet .scnt{background:#eef8e2;border:1.5px solid #d3e8c2;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:900;color:#3d7a40;white-space:nowrap}
+  #swSheet .ex{
+    appearance:none;border:1.5px solid #dce9d4;background:#eef4ea;color:#3c6346;cursor:pointer;font:inherit;font-weight:900;
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:14px;flex:0 0 auto;
+  }
+  #swSheet .ex:active{background:#e2ecda}
+  #swSheet .shint{margin:0 0 clamp(8px,1.3vh,12px);font-size:clamp(11px,1.25vw,12.5px);font-weight:700;color:#5b8264;line-height:1.45;word-break:keep-all}
+  #swSheet .shint b{color:#2f8f36}
+
+  #swSheet .swhero{display:flex;flex-direction:column;align-items:center;gap:2px;background:#f3f9ec;border:2.5px solid #dcecd0;border-radius:18px;padding:11px 13px 12px}
+  #swSheet .swclock{
+    font-family:'DSEG7 Classic',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    font-size:clamp(34px,10vw,46px);font-weight:900;line-height:1.05;letter-spacing:.02em;
+    color:#17361f;font-variant-numeric:tabular-nums;
+  }
+  #swSheet .swstate{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#5b8264;letter-spacing:-.02em}
+  #swSheet .swstate i{width:8px;height:8px;border-radius:50%;background:#a9c6b0;display:block;flex:0 0 auto}
+  #swSheet .swhero.live{background:#edf9dd;border-color:#c9deb1}
+  #swSheet .swhero.live .swclock{color:#1f6b29}
+  #swSheet .swhero.live .swstate{color:#2b7a33}
+  #swSheet .swhero.live .swstate i{background:#57b93c;animation:swPulse 1.15s ease-in-out infinite}
+  @keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(87,185,60,.5);opacity:1}55%{box-shadow:0 0 0 5px rgba(87,185,60,0);opacity:.45}}
+
+  #swSheet .swbtns{display:flex;gap:7px;margin-top:10px;align-items:stretch}
+  #swSheet .swmain{
+    flex:1 1 46%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:16px;border:2.5px solid #3f8a2c;color:#fff;cursor:pointer;font-family:inherit;
+    background:linear-gradient(180deg,#8fd46e,#4e9a34);box-shadow:0 4px 0 rgba(63,138,44,.34);
+    font-size:16px;font-weight:900;letter-spacing:-.03em;
+  }
+  #swSheet .swmain .ico{font-size:15px;line-height:1}
+  #swSheet .swmain:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(63,138,44,.34)}
+  #swSheet .swmain.on{border-color:#c08a16;background:linear-gradient(180deg,#ffd75e,#f5b93f);color:#4a3a2e;box-shadow:0 4px 0 rgba(190,140,20,.32)}
+  #swSheet .swsub{
+    flex:1 1 27%;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border-radius:14px;border:2.5px solid #dce9d4;background:#fff;color:#4a7355;cursor:pointer;font-family:inherit;
+    font-size:12px;font-weight:900;letter-spacing:-.02em;
+  }
+  #swSheet .swsub .ico{font-size:16px;line-height:1}
+  #swSheet .swsub:active{transform:translateY(2px)}
+  #swSheet .swsub:disabled{opacity:.42;cursor:default;transform:none}
+  #swSheet .swsub.armed{background:#ffe9a8;border-color:#e0a81c;color:#7a5b0a}
+
+  #swSheet .swlaps{background:#f3f9ec;border:2px solid #dcecd0;border-radius:15px;padding:9px 10px 10px;margin-top:10px;min-height:0;overflow:auto}
+  #swSheet .swlaps-head{display:flex;align-items:center;font-size:11.5px;font-weight:900;color:#5b8264;letter-spacing:-.02em}
+  #swSheet .swlaps-head span{margin-left:auto;font-size:11px;color:#5b8264;opacity:.8}
+  #swSheet .swlap-list{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:184px;overflow:auto;-webkit-overflow-scrolling:touch}
+  #swSheet .swlap{display:flex;align-items:baseline;gap:8px;background:#fff;border:1.5px solid #dcecd0;border-radius:10px;padding:5px 9px;font-variant-numeric:tabular-nums}
+  #swSheet .swlap .n{font-size:10.5px;font-weight:900;color:#5b8264;min-width:24px}
+  #swSheet .swlap .split{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:14px;font-weight:900;color:#17361f;letter-spacing:-.01em}
+  #swSheet .swlap .tot{margin-left:auto;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;font-weight:900;color:#5b8264}
+  #swSheet .swlap:first-child{background:#edf9dd;border-color:#c9deb1}
+  #swSheet .swlap:first-child .split{color:#21682b}
+  #swSheet .swlap-empty{margin:9px 0 5px;font-size:11px;font-weight:800;color:#5b8264;text-align:center;line-height:1.5;opacity:.85}
+  #swSheet .swlap-empty.hide{display:none}
+  #swSheet .sfoot{display:flex;gap:8px;margin-top:clamp(9px,1.5vh,14px)}
+  #swSheet .sfoot .dbtn{flex:1 1 auto;min-height:46px;justify-content:center}
 
   @media (max-width:620px){
-    #map .stop .stopLbl{display:none}
+    #swSheet{padding:0;grid-template-columns:minmax(0,1fr);align-items:end;justify-items:stretch}
+    #swSheet .swbox{
+      width:auto;min-width:0;max-width:none;max-height:92dvh;border-radius:24px 24px 0 0;
+      padding:14px 13px calc(11px + env(safe-area-inset-bottom));
+      animation:sheetUp .34s cubic-bezier(.2,1.1,.4,1);
+    }
+    #swSheet .shint{font-size:11px;margin-bottom:7px}
+    #swSheet .swclock{font-size:clamp(32px,11vw,42px)}
+    #swSheet .swbtns{gap:6px}
+    #swSheet .swmain{min-height:54px;font-size:15px}
+    #swSheet .swsub{min-height:54px}
   }
+
+  /* 포켓스톱 — 3D 이미지(미완료 파랑 / 완료 보라). 지도 위에는 글자 이름표를 두지 않는다. */
+  #map .stop .psBlue{opacity:1;transition:opacity .32s ease}
+  #map .stop .psPurple{opacity:0;transition:opacity .32s ease}
+  #map .stop.done .psBlue{opacity:0}
+  #map .stop.done .psPurple{opacity:1}
   @media (max-width:560px){
     .mgrid,.fields.two{grid-template-columns:1fr}
     #editDialog .btnrow .ghost{margin-right:0;flex:1 1 auto}
@@ -339,6 +428,10 @@
     .brand .sub{display:flex;gap:0;margin-top:3px}
     #dateLine,.brand .sub .dot,#subLine{display:none}
     .syncpill{font-size:9.5px;padding:1px 6px}
+    /* 도구가 6개라 버튼을 조금 좁힌다 */
+    .tools{gap:3px}
+    .tool{padding:6px 7px}
+    .tool .ico{font-size:1.12em}
     .balls,.bar{display:none}
     .tool .lbl{display:none}
     .tool{padding:7px 9px}
@@ -352,6 +445,10 @@
     #mapWrap{border-radius:18px}
     .hud{font-size:10px;padding:4px 10px 4px 5px;max-width:86%}
     .hud .lbl{display:none}
+    .tool{padding:6px}
+    .tool .ico{font-size:1.05em}
+    /* 좁은 폰에서는 제목 자리를 지키고, 재는 시간은 스탑워치 안에서 본다. */
+    .tool.stopw .tm{display:none}
   }
   @media (max-height:520px){
     .brand .sub{display:none}
@@ -364,39 +461,19 @@
   #map .routeBase{fill:none;stroke:#f6e9c4;stroke-width:42;stroke-linecap:round;stroke-linejoin:round}
   #map .routeDash{fill:none;stroke:#fffdf2;stroke-width:3.6;stroke-linecap:round;stroke-dasharray:9 15;opacity:.9}
   #map .routeGold{fill:none;stroke:#ffce3a;stroke-width:6.5;stroke-linecap:round;opacity:.95;filter:url(#goldGlow)}
-  #map .stop .pole{fill:#b3c2cf}
-  #map .stop .poleHi{fill:#dbe6ef}
-  #map .stop .cubTop{fill:#a6e6ff}
-  #map .stop .cubL{fill:#3ba6e6}
-  #map .stop .cubR{fill:#2379bd}
-  #map .stop .cubRing{stroke:#fff;stroke-opacity:.6}
-  #map .stop .cubCore{fill:#eafaff;opacity:.9}
   #map .stop .stopShadow{fill:#1c4a24;opacity:.18}
-  #map .stop .badgeCircle{fill:#fff;stroke:#2a8ccd;stroke-width:2.4}
-  #map .stop .badgeText{fill:#fff;font-weight:900;font-size:17px;text-anchor:middle;font-family:inherit}
-  #map .stop .ballRed{fill:#ff5b4a}
-  #map .stop .ballBand{fill:#243b46}
-  #map .stop .ballCore{fill:#243b46}
-  #map .stop .ballCoreIn{fill:#fff}
-  #map .stop .stopRing{fill:none;stroke:#fff;stroke-width:2.6;opacity:0}
+  #map .stop .psBody{transform-box:fill-box;transform-origin:center bottom}
   #map .stop .stopCheck path{fill:none;stroke:#2f8f36;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
   #map .stop .stopCheck{opacity:0}
   #map .stop .halo{opacity:0}
   #map .stop.open .halo{opacity:.3;animation:haloPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  #map .stop.open .cube{animation:cubeBob 2.9s ease-in-out infinite}
-  #map .stop.open .badgeCircle{stroke:#2a8ccd}
-  #map .stop.done .cubTop{fill:#ffe27a}
-  #map .stop.done .cubL{fill:#f2b11c}
-  #map .stop.done .cubR{fill:#c98a0d}
-  #map .stop.done .cubCore{fill:#fff8d6}
+  #map .stop.open .psBody{animation:stopBob 3.6s ease-in-out infinite}
   #map .stop.done .halo{opacity:.4}
-  #map .stop.done .stopBadge{opacity:0}
   #map .stop.done .stopCheck{animation:checkIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
-  @keyframes pulseRing{0%{opacity:.85;r:20}70%{opacity:0;r:48}100%{opacity:0;r:48}}
   @keyframes haloPulse{0%,100%{opacity:.32;transform:scale(.92)}50%{opacity:.6;transform:scale(1.06)}}
-  @keyframes cubeBob{0%,100%{transform:translate(0,-62px)}50%{transform:translate(0,-68px)}}
-  @keyframes checkIn{0%{opacity:0;transform:translate(0,-74px) scale(.2)}70%{opacity:1;transform:translate(0,-74px) scale(1.16)}100%{opacity:1;transform:translate(0,-74px) scale(1)}}
-  #map .stop .stopCheck{transform:translate(0,-74px)}
+  @keyframes stopBob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-5px)}}
+  @keyframes checkIn{0%{opacity:0;transform:translate(0,-72px) scale(.2)}70%{opacity:1;transform:translate(0,-72px) scale(1.16)}100%{opacity:1;transform:translate(0,-72px) scale(1)}}
+  #map .stop .stopCheck{transform:translate(0,-72px)}
 
   .heroInner{animation:heroBob 1.5s ease-in-out infinite}
   @keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -522,6 +599,8 @@
   /* 글자 수정 모달이 열려 있을 때는 토스트를 위쪽에 띄워 버튼을 가리지 않게 */
   #editDialog.show ~ #toast{bottom:auto;top:max(12px, env(safe-area-inset-top));transform:translate(-50%,-14px)}
   #editDialog.show ~ #toast.show{transform:translate(-50%,0)}
+  #swSheet.show ~ #toast{bottom:auto;top:max(12px, env(safe-area-inset-top));transform:translate(-50%,-14px)}
+  #swSheet.show ~ #toast.show{transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -610,6 +689,30 @@
     .cbox .cdesc{color:#a8c4ac}
     .cbox .cdate{color:#8fae95}
     #toast{background:#25331f;color:#e8f4e1;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+    /* 스탑워치 */
+    .tool.stopw{background:linear-gradient(180deg,#1d2a35,#22313f);border-color:#3a5570;color:#bad6ee}
+    .tool.stopw.has{background:linear-gradient(180deg,#1f2f3d,#243648);border-color:#456a8a;color:#c6e2f7}
+    .tool.stopw.live{background:linear-gradient(180deg,#1f2e19,#25381c);border-color:#4e7a38;color:#a7e084}
+    .tool.stopw.live .tm{color:#a7e084}
+    #swSheet .swbox{background:radial-gradient(circle at 50% -30%,rgba(255,232,140,.16),rgba(255,232,140,0) 62%),linear-gradient(180deg,#232f22,#1b2619 62%,#16210f);box-shadow:0 36px 74px -30px rgba(0,0,0,.9), inset 0 0 0 2px rgba(255,255,255,.08), inset 0 0 0 5px rgba(255,212,80,.12)}
+    #swSheet .shead h3{color:#dcefd5}
+    #swSheet .scnt{background:#22331f;border-color:#3c5c3a;color:#a4e08d}
+    #swSheet .ex{background:#25331f;border-color:#3a5138;color:#c3dbc0}
+    #swSheet .shint{color:#a3c0a8}
+    #swSheet .shint b{color:#8fd97a}
+    #swSheet .swhero,#swSheet .swlaps{background:#1b271b;border-color:#30462f}
+    #swSheet .swhero.live{background:#1f2e19;border-color:#4a6f36}
+    #swSheet .swclock{color:#eaf6e2}
+    #swSheet .swhero.live .swclock,#swSheet .swhero.live .swstate{color:#a7e084}
+    #swSheet .swstate,#swSheet .swlaps-head{color:#9fbfa3}
+    #swSheet .swsub{background:#223020;border-color:#2e4530;color:#cfe3c6}
+    #swSheet .swsub.armed{background:#4a3a12;border-color:#8a6a1e;color:#ffd98a}
+    #swSheet .swlap{background:#141f15;border-color:#2e4530}
+    #swSheet .swlap .split{color:#e8f4e1}
+    #swSheet .swlap .n,#swSheet .swlap .tot{color:#9fbfa3}
+    #swSheet .swlap:first-child{background:#1f2e19;border-color:#4a6f36}
+    #swSheet .swlap:first-child .split{color:#a7e084}
+    #swSheet .swlap-empty{color:#9fbfa3}
   }
 
   /* 동기화 상태 알약 */
@@ -663,6 +766,7 @@
 
     <div class="tools">
       <button class="tool edit" id="btnEdit" type="button" title="미션 추가·수정·삭제"><span class="ico">✏️</span><span class="lbl">여정 편집</span></button>
+      <button class="tool stopw" id="btnStopwatch" type="button" title="스탑워치 (공부·독서·문제 풀기)"><span class="ico">⏱️</span><span class="lbl">스탑워치</span><b class="tm" id="swPillTime">00:00</b></button>
       <button class="tool" id="btnSound" type="button" title="소리 켜기/끄기"><span class="ico">🔊</span><span class="lbl">소리</span></button>
       <button class="tool" id="btnWake" type="button" title="화면이 꺼지지 않게 유지"><span class="ico">💡</span><span class="lbl">화면 꺼짐 방지</span></button>
       <button class="tool" id="btnFull" type="button" title="전체화면"><span class="ico">⛶</span><span class="lbl">전체화면</span></button>
@@ -778,6 +882,40 @@
       <button class="dbtn ghost" id="restoreEdit" type="button">기본값</button>
       <button class="dbtn cancel" id="cancelEdit" type="button">취소</button>
       <button class="dbtn save" id="saveEdit" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay dim fade" id="swSheet" aria-hidden="true">
+  <div class="swbox" role="dialog" aria-modal="true" aria-labelledby="swTitle">
+    <div class="shead">
+      <h3 id="swTitle">⏱️ 스탑워치</h3>
+      <span class="scnt">공부·독서·문제 풀기</span>
+      <button class="ex" id="closeSwX" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="shint">시작을 누르면 시간이 흐르고, <b>구간</b>을 누르면 지금까지 잰 시간이 차곡차곡 쌓여요. 기록은 이 기기에만 저장돼요.</p>
+    <div class="swhero" id="swHero">
+      <div class="swclock" id="swClock">00:00.0</div>
+      <div class="swstate"><i></i><span id="swStateTxt">멈춤 · 시작을 누르면 시간을 재요</span></div>
+    </div>
+    <div class="swbtns">
+      <button class="swmain" id="swToggle" type="button" aria-pressed="false">
+        <span class="ico" id="swToggleIco">▶</span><span id="swToggleTxt">시작</span>
+      </button>
+      <button class="swsub" id="swLap" type="button" disabled>
+        <span class="ico">🏁</span><span>구간</span>
+      </button>
+      <button class="swsub" id="swReset" type="button">
+        <span class="ico">↺</span><span id="swResetTxt">초기화</span>
+      </button>
+    </div>
+    <div class="swlaps">
+      <div class="swlaps-head">구간 기록 <span id="swLapCount">0개</span></div>
+      <ol class="swlap-list" id="swLapList"></ol>
+      <p class="swlap-empty" id="swLapEmpty">아직 기록이 없어요. 구간을 누르면 여기에 차곡차곡 쌓여요.</p>
+    </div>
+    <div class="sfoot">
+      <button class="dbtn cancel" id="closeSw" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -1001,6 +1139,7 @@
   };
   var syncMeta = { at: 0, labelsAt: 0, dayAt: 0 };
 
+  /* @transport-start */
   /* 저장 칸 연결 — 깃허브 페이지는 jsonstorage.com 빈에 바로 붙는다. */
   var SYNC_URL = "https://jsonstorage.com/exkF1bRzCBnjco";
   var SYNC_KEY = "OmHThl56TIOJfwDoXYlvPF_v9TlBgTPj";
@@ -1021,6 +1160,7 @@
       return true;
     });
   }
+  /* @transport-end */
 
   function syncLoadMeta(){
     try {
@@ -1587,46 +1727,26 @@
     drawGym(LAYOUT.gym.x, LAYOUT.gym.y);
   }
 
-  /* 포켓스톱 이름표 — 수정한 미션 이름을 맵 위에도 보여 줍니다 */
-  var STOP_LBL_FS = 13, STOP_LBL_MAX = 118;
-  var stopLblMax = 118;   /* 미션이 많으면 이름표도 좁게 */
-  function charWidth(ch, fs){
-    var c = ch.charCodeAt(0);
-    if(c === 32) return fs * 0.34;
-    if(c >= 0xD800 && c <= 0xDFFF) return fs * 0.9;
-    if(c >= 0x1100 && c <= 0x11FF) return fs;
-    if(c >= 0x2E80 && c <= 0x303F) return fs;
-    if(c >= 0x3040 && c <= 0xD7A3) return fs;
-    if(c === 46 || c === 44 || c === 39) return fs * 0.3;
-    if(c >= 65 && c <= 90) return fs * 0.7;
-    return fs * 0.57;
-  }
-  function stopTextWidth(node, txt){
-    var w = 0;
-    try { if(node.getComputedTextLength) w = node.getComputedTextLength(); } catch(e){ w = 0; }
-    if(!w || !isFinite(w)){
-      w = 0;
-      for(var i=0;i<txt.length;i++) w += charWidth(txt.charAt(i), STOP_LBL_FS);
-    }
-    return w;
-  }
+  /* 포켓스톱 이름은 지도에 글자로 그리지 않고, 마우스를 올렸을 때·스크린리더가 읽는 이름(title·aria-label)으로만 남깁니다.
+     순서 없이 아무거나 먼저 할 수 있는데 포켓스톱 아래에 순서대로 이름이 적혀 헷갈린다는 지적을 반영했습니다. */
   function setStopLabel(i){
     var node = stopLabelNodes[i];
     if(!node) return;
     var txt = labels.missions[i] || "";
-    node.txt.textContent = txt;
-    var w = stopTextWidth(node, txt);
-    while(txt.length > 1 && w > stopLblMax){
-      txt = txt.slice(0, -1);
-      node.txt.textContent = txt.replace(/\s+$/, "") + "\u2026";
-      w = stopTextWidth(node, txt);
-    }
-    var bw = Math.max(30, Math.min(stopLblMax, w) + 22);
-    node.bg.setAttribute("x", (-bw/2).toFixed(1));
-    node.bg.setAttribute("width", bw.toFixed(1));
+    node.title.textContent = txt;
+    node.g.setAttribute("aria-label", (i + 1) + "번째 포켓스톱 " + txt);
   }
   function updateStopLabels(){
     for(var i=0;i<stopLabelNodes.length;i++) setStopLabel(i);
+  }
+
+  /* 3D 포켓스톱 그림 — 발밑(y=4)을 지면에 맞추고 높이만 같게 두 장을 포갬니다. */
+  var STOP_IMG_H = 92, STOP_IMG_W = 65.1, STOP_IMG_Y = 4 - 92, STOP_IMG_X = -65.1 / 2;
+  function addStopArt(g, src, cls){
+    var im = el("image", { "class":cls, x:STOP_IMG_X.toFixed(1), y:STOP_IMG_Y,
+      width:STOP_IMG_W.toFixed(1), height:STOP_IMG_H, preserveAspectRatio:"xMidYMax meet" }, g);
+    im.setAttribute("href", src);
+    im.setAttributeNS(XLINK_NS, "xlink:href", src);
   }
 
   function buildStops(){
@@ -1635,33 +1755,19 @@
       var g = el("g", { class:"stop", transform:"translate(" + s.x + "," + s.y + ") scale(" + (LAYOUT.stopScale || 1) + ")" }, stopLayer);
       var halo = el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
       halo.style.animationDelay = (-(i*0.62)).toFixed(2) + "s";
-      el("ellipse", { class:"stopShadow", cx:0, cy:5, rx:26, ry:8 }, g);
-      el("rect", { class:"pole", x:-3.6, y:-42, width:7.2, height:47, rx:3.6 }, g);
-      el("rect", { class:"poleHi", x:-3.6, y:-42, width:2.8, height:47, rx:1.4 }, g);
-      var cube = el("g", { class:"cube", transform:"translate(0,-62)" }, g);
-      cube.style.animationDelay = (-(i*0.45)).toFixed(2) + "s";
-      el("polygon", { class:"cubTop", points:"0,-19 23,-7 0,5 -23,-7" }, cube);
-      el("polygon", { class:"cubL", points:"-23,-7 0,5 0,27 -23,15" }, cube);
-      el("polygon", { class:"cubR", points:"23,-7 0,5 0,27 23,15" }, cube);
-      el("ellipse", { class:"cubRing", cx:0, cy:-7, rx:12.5, ry:6.2, fill:"none", "stroke-width":1.7 }, cube);
-      el("circle", { class:"cubCore", cx:0, cy:-7, r:3.6 }, cube);
-      el("circle", { class:"stopRing", cx:0, cy:-62, r:22 }, g);
+      el("ellipse", { class:"stopShadow", cx:0, cy:5, rx:25, ry:8 }, g);
 
-      var badge = el("g", { class:"stopBadge", transform:"translate(0,-108)" }, g);
-      el("circle", { class:"badgeCircle", r:15.2 }, badge);
-      el("path", { class:"ballRed", d:"M-9,0 a9,9 0 0 1 18,0 z" }, badge);
-      el("rect", { class:"ballBand", x:-9, y:-1.3, width:18, height:2.6 }, badge);
-      el("circle", { class:"ballCore", r:3.6 }, badge);
-      el("circle", { class:"ballCoreIn", r:2.1 }, badge);
+      var body = el("g", { class:"psBody" }, g);
+      body.style.animationDelay = (-(i*0.45)).toFixed(2) + "s";
+      addStopArt(body, "images/pokestop-blue.png", "psBlue");
+      addStopArt(body, "images/pokestop-purple.png", "psPurple");
 
-      var check = el("g", { class:"stopCheck", transform:"translate(0,-74)" }, g);
+      var check = el("g", { class:"stopCheck", transform:"translate(0,-72)" }, g);
       el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
       el("path", { d:"M-6,0.5 L-1.6,5 L6.4,-5" }, check);
 
-      var lblG = el("g", { class:"stopLbl", transform:"translate(0,24)" }, g);
-      var lblBg = el("rect", { class:"lblBg", x:-60, y:0, width:120, height:23, rx:11.5 }, lblG);
-      var lblTx = el("text", { class:"lblTxt", x:0, y:16 }, lblG);
-      stopLabelNodes[i] = { bg:lblBg, txt:lblTx };
+      var ttl = el("title", {}, g);
+      stopLabelNodes[i] = { g:g, title:ttl };
       setStopLabel(i);
 
       g.dataset.i = String(i);
@@ -1900,7 +2006,6 @@
       stopScale: layout.stopScale * (items.length > 6 ? Math.max(0.62, 6.4 / items.length) : 1),
       wild: layout.wild
     };
-    stopLblMax = Math.max(70, Math.min(118, Math.round(700 / items.length)));
     seed = layout.key === "wide" ? 20261205 : 77120531;
     buildRoute();
     buildScenery();
@@ -1910,6 +2015,7 @@
     fitMap();
     setHero();
     updateRouteVisual();
+    svg.setAttribute("aria-label", "포켓스톱 " + LAYOUT.stops.length + "곳을 지나는 여정 지도");
   }
 
   /* ================= 진행 애니메이션 ================= */
@@ -2503,6 +2609,7 @@
         return;
       }
       if(editDialog.classList.contains("show")){ closeEdit(); return; }
+      if(swSheet.classList.contains("show")){ closeSw(); return; }
       if(celebrateEl.classList.contains("show")){ closeCelebration(); return; }
       if(resetDialog.classList.contains("show")){ closeReset(); return; }
       if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
@@ -2511,9 +2618,210 @@
     if(typing) return;
     if(e.key >= "1" && e.key <= "9"){
       var idx = parseInt(e.key, 10) - 1;
-      if(idx < TOTAL && !celebrating && !resetDialog.classList.contains("show") && !editDialog.classList.contains("show")) toggleQuest(idx);
+      if(idx < TOTAL && !celebrating && !resetDialog.classList.contains("show") && !editDialog.classList.contains("show") && !swSheet.classList.contains("show")) toggleQuest(idx);
     }
   });
+
+  /* ================= 스탑워치 (공부·독서·문제 풀기) =================
+     데일리 루틴의 스탑워치와 같은 방식 — 시작·일시정지·구간 기록·초기화.
+     기록은 이 기기 저장소(kh_pokemongo_sw_v1)에만 남기고 동기화 빈에는 올리지 않는다. */
+  var SW_KEY = "kh_pokemongo_sw_v1";
+  var SW_MAX = 99 * 3600000 + 59 * 60000 + 59000;   /* 99:59:59 까지 */
+  var SW_LAPS = 200;
+  var swSheet = document.getElementById("swSheet");
+  var sw = { runningSince: null, elapsedMs: 0, laps: [], armed: 0 };
+  var swTimer = null, swLapSig = "";
+
+  function swPad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function swLoad(){
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(SW_KEY) || "null"); } catch(e){ raw = null; }
+    sw = { runningSince: null, elapsedMs: 0, laps: [], armed: 0 };
+    if(raw && typeof raw === "object"){
+      var ms = Math.round(Number(raw.elapsedMs) || 0);
+      if(ms > 0) sw.elapsedMs = Math.min(SW_MAX, ms);
+      var rs = Number(raw.runningSince);
+      if(rs > 0 && rs <= Date.now() + 60000) sw.runningSince = rs;
+      if(Object.prototype.toString.call(raw.laps) === "[object Array]"){
+        raw.laps.slice(-SW_LAPS).forEach(function(l){
+          if(!l || typeof l !== "object") return;
+          var at = Math.round(Number(l.at) || 0), tot = Math.round(Number(l.total) || 0);
+          if(at > 0) sw.laps.push({ at: Math.min(SW_MAX, at), total: Math.min(SW_MAX, tot) });
+        });
+      }
+    }
+    if(sw.elapsedMs >= SW_MAX) sw.runningSince = null;
+    swSave();
+    if(sw.runningSince != null) swLoop();
+    swPaint();
+  }
+  function swSave(){
+    try{
+      localStorage.setItem(SW_KEY, JSON.stringify({
+        v: 1, runningSince: sw.runningSince, elapsedMs: Math.round(sw.elapsedMs), laps: sw.laps
+      }));
+    }catch(e){}
+  }
+  function swElapsed(now){
+    if(sw.runningSince == null) return Math.max(0, Math.min(SW_MAX, sw.elapsedMs));
+    var ms = sw.elapsedMs + Math.max(0, (now || Date.now()) - sw.runningSince);
+    return Math.max(0, Math.min(SW_MAX, ms));
+  }
+  function swTxt(ms, tenth){
+    ms = Math.max(0, Math.min(SW_MAX, Math.round(ms || 0)));
+    var t = Math.floor(ms / 100);
+    var d = t % 10, sec = Math.floor(t / 10);
+    var s = sec % 60, m = Math.floor(sec / 60) % 60, h = Math.floor(sec / 3600);
+    var out = (h > 0 ? h + ":" + swPad2(m) : swPad2(m)) + ":" + swPad2(s);
+    return tenth ? out + "." + d : out;
+  }
+  function swPaintLaps(){
+    var list = document.getElementById("swLapList"), empty = document.getElementById("swLapEmpty");
+    if(!list) return;
+    var sig = sw.laps.length + "|" + (sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0);
+    if(sig === swLapSig) return;
+    swLapSig = sig;
+    var html = "";
+    for(var i=sw.laps.length-1;i>=0;i--){
+      var l = sw.laps[i];
+      html += '<li class="swlap"><span class="n">#' + (i+1) + '</span>' +
+        '<span class="split">' + swTxt(l.at, true) + '</span>' +
+        '<span class="tot">(합계 ' + swTxt(l.total, true) + ')</span></li>';
+    }
+    list.innerHTML = html;
+    var cnt = document.getElementById("swLapCount");
+    if(cnt) cnt.textContent = sw.laps.length + "개";
+    if(empty) empty.classList.toggle("hide", sw.laps.length > 0);
+  }
+  function swPaint(){
+    var live = sw.runningSince != null;
+    var ms = swElapsed(Date.now());
+
+    var pill = document.getElementById("btnStopwatch");
+    if(pill){
+      pill.classList.toggle("live", live);
+      pill.classList.toggle("has", !live && ms > 0);
+      var tm = document.getElementById("swPillTime");
+      if(tm) tm.textContent = swTxt(ms, false);
+      pill.title = live ? "스탑워치 · 재는 중 " + swTxt(ms, true)
+        : ms > 0 ? "스탑워치 · 멈춤 " + swTxt(ms, true) + " (눌러서 이어서 재기)"
+        : "스탑워치 (공부·독서·문제 풀기)";
+    }
+
+    if(!swSheet || !swSheet.classList.contains("show")) return;
+
+    var hero = document.getElementById("swHero");
+    if(hero) hero.classList.toggle("live", live);
+    var clock = document.getElementById("swClock");
+    if(clock) clock.textContent = swTxt(ms, true);
+    var st = document.getElementById("swStateTxt");
+    if(st) st.textContent = live ? "재는 중 · 시간이 흐르고 있어요"
+      : ms > 0 ? "멈춤 · 시작을 누르면 이어서 재요"
+      : "멈춤 · 시작을 누르면 시간을 재요";
+    var tg = document.getElementById("swToggle");
+    if(tg){
+      tg.classList.toggle("on", live);
+      tg.setAttribute("aria-pressed", live ? "true" : "false");
+    }
+    var tgi = document.getElementById("swToggleIco"), tgt = document.getElementById("swToggleTxt");
+    if(tgi) tgi.textContent = live ? "⏸" : "▶";
+    if(tgt) tgt.textContent = live ? "일시정지" : (ms > 0 ? "이어서" : "시작");
+    var lapBtn = document.getElementById("swLap");
+    if(lapBtn) lapBtn.disabled = !(live || ms > 0);
+    swPaintLaps();
+  }
+  /* 재는 동안에만 0.1초마다 화면을 새로 그린다. */
+  function swLoop(){
+    if(swTimer) return;
+    swTimer = setInterval(function(){
+      if(sw.runningSince == null){ clearInterval(swTimer); swTimer = null; swPaint(); return; }
+      swPaint();
+    }, 100);
+  }
+  function swStart(){
+    if(sw.runningSince != null) return;
+    if(swElapsed() >= SW_MAX){ toast("99시간 59분 59초가 넘어 더 잴 수 없어요"); return; }
+    sw.runningSince = Date.now();
+    swSave();
+    swLoop();
+    swPaint();
+    sfxCheck();
+    toast("스탑워치 시작! 시간을 재고 있어요");
+  }
+  function swPause(){
+    if(sw.runningSince == null) return;
+    sw.elapsedMs = swElapsed();
+    sw.runningSince = null;
+    swSave();
+    swPaint();
+    sfxUncheck();
+    toast("일시정지 · " + swTxt(sw.elapsedMs, true) + " 쟀어요");
+  }
+  function swToggle(){ if(sw.runningSince != null) swPause(); else swStart(); }
+  function swLapNow(){
+    var ms = swElapsed();
+    if(ms <= 0){ toast("시작을 먼저 눌러 주세요"); return; }
+    var prev = sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0;
+    var at = Math.max(0, ms - prev);
+    sw.laps.push({ at: Math.round(at), total: Math.round(ms) });
+    while(sw.laps.length > SW_LAPS) sw.laps.shift();
+    swSave();
+    swPaint();
+    tone(1046, 0, 0.09, "sine", 0.05);
+    toast("구간 #" + sw.laps.length + " · " + swTxt(at, true) + " (합계 " + swTxt(ms, true) + ")");
+  }
+  /* 초기화는 4초 안에 두 번 눌러야 실행한다. */
+  function swResetNow(btn){
+    var now = Date.now();
+    var txt = document.getElementById("swResetTxt");
+    if(sw.armed && now - sw.armed < 4000){
+      sw.armed = 0;
+      btn.classList.remove("armed");
+      if(txt) txt.textContent = "초기화";
+      sw.runningSince = null;
+      sw.elapsedMs = 0;
+      sw.laps = [];
+      swSave();
+      swPaint();
+      sfxUncheck();
+      toast("스탑워치를 00:00.0으로 돌렸어요");
+      return;
+    }
+    sw.armed = now;
+    btn.classList.add("armed");
+    if(txt) txt.textContent = "한 번 더!";
+    setTimeout(function(){
+      if(sw.armed && Date.now() - sw.armed >= 3900){
+        sw.armed = 0;
+        btn.classList.remove("armed");
+        if(txt) txt.textContent = "초기화";
+      }
+    }, 4000);
+    toast("한 번 더 누르면 0으로 돌아가요");
+  }
+  function openSw(){
+    closeEdit();
+    closeCelebration();
+    closeReset();
+    swLapSig = "";
+    swSheet.classList.add("show");
+    swSheet.setAttribute("aria-hidden", "false");
+    swPaint();
+    if(sw.runningSince != null) swLoop();
+  }
+  function closeSw(){
+    swSheet.classList.remove("show");
+    swSheet.setAttribute("aria-hidden", "true");
+  }
+  var btnStopwatch = document.getElementById("btnStopwatch");
+  if(btnStopwatch) btnStopwatch.addEventListener("click", openSw);
+  document.getElementById("swToggle").addEventListener("click", swToggle);
+  document.getElementById("swLap").addEventListener("click", swLapNow);
+  document.getElementById("swReset").addEventListener("click", function(){ swResetNow(this); });
+  document.getElementById("closeSw").addEventListener("click", closeSw);
+  document.getElementById("closeSwX").addEventListener("click", closeSw);
+  swSheet.addEventListener("click", function(e){ if(e.target === swSheet) closeSw(); });
+  swLoad();
 
   /* 날짜 바뀌면 자동 초기화 */
   function checkDate(){
