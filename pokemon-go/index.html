@@ -1291,8 +1291,12 @@
   var SYNC_META_KEY = "kh_pokemongo_sync_v1";
   var SYNC = {
     on: true, busy: false, pending: false, ready: false, seeded: false,
-    applying: false, failing: 0, pushTimer: null, lastOk: 0, lastErr: ""
+    applying: false, failing: 0, pushTimer: null, lastOk: 0, lastErr: "",
+    inflight: false,      /* 올리는 중 — 이때는 새 판을 받아 덮지 않는다 */
+    lastLocalAt: 0        /* 이 기기에서 마지막으로 체크·저장한 시각 */
   };
+  var SYNC_GRACE = 1500;    /* 방금 누른 것을 덮지 않는 최소 여유(ms) */
+  var SYNC_HOLD = 20000;    /* 이 안에 누른 체크는 다른 기기 판이 풀지 못한다(ms) */
   var syncMeta = { at: 0, labelsAt: 0, dayAt: 0, nextAt: 0 };
 
   /* @transport-start */
@@ -1347,6 +1351,7 @@
   /* 이 기기에서 무언가 바뀌면 0.4초 뒤 바로 올린다 — 다른 기기가 곧 알아챈다. */
   function syncTouch(part){
     var now = Date.now();
+    SYNC.lastLocalAt = now;
     if(part === "labels") syncMeta.labelsAt = now;
     else if(part === "next") syncMeta.nextAt = now;
     else syncMeta.dayAt = now;
@@ -1381,13 +1386,14 @@
     if(!SYNC.ready || SYNC.busy){ SYNC.pending = true; return; }
     SYNC.busy = true;
     SYNC.pending = false;
+    SYNC.inflight = true;
     syncPill("saving");
     syncSendRemote(syncBuildDoc()).then(function(){
-      SYNC.busy = false; SYNC.failing = 0; SYNC.lastOk = Date.now();
+      SYNC.busy = false; SYNC.inflight = false; SYNC.failing = 0; SYNC.lastOk = Date.now();
       syncPill(SYNC.pending ? "saving" : "ok");
       if(SYNC.pending) syncFlush();
     }).catch(function(e){
-      SYNC.busy = false; SYNC.failing++; SYNC.lastErr = String(e);
+      SYNC.busy = false; SYNC.inflight = false; SYNC.failing++; SYNC.lastErr = String(e);
       syncPill("off");
       SYNC.pending = true;
       setTimeout(function(){ if(SYNC.pending) syncFlush(); }, Math.min(15000, 2000 * SYNC.failing));
@@ -1436,12 +1442,24 @@
   }
 
   /* 서버 판의 오늘 체크를 이 화면에 입힌다. */
-  function syncApplyDay(d){
+  function syncApplyDay(d, knownIds){
     if(!d || d.date !== todayKey()) return false;
+    /* 이 기기의 체크가 더 새로우면 다른 기기 판으로 덮지 않는다(기기 간 시계 오차 포함). */
+    if(d.at && syncMeta.dayAt && (+d.at) + 1 < syncMeta.dayAt) return false;
     var map = (d.done && typeof d.done === "object") ? d.done : {};
-    var changed = false;
+    var known = null;
+    if(Object.prototype.toString.call(knownIds) === "[object Array]" && knownIds.length){
+      known = {};
+      for(var k=0;k<knownIds.length;k++) known[knownIds[k]] = true;
+    }
+    /* 방금(20초 안) 누른 체크는 다른 기기 판이 풀지 못하게 한다 — 합치기만 하고 다시 올린다. */
+    var hold = (Date.now() - (SYNC.lastLocalAt || 0)) < SYNC_HOLD;
+    var changed = false, held = false;
     for(var i=0;i<items.length;i++){
-      var want = !!map[items[i].id];
+      var id = items[i].id;
+      if(known && !known[id]) continue;        /* 다른 기기가 아직 모르는 미션은 그대로 둔다 */
+      var want = !!map[id];
+      if(!want && state.done[i] && hold){ held = true; continue; }
       if(!!state.done[i] !== want){ state.done[i] = want; changed = true; }
     }
     if(!state.celebrated && d.celebrated){ state.celebrated = true; changed = true; }
@@ -1450,14 +1468,27 @@
       renderChrome();
       applyProgressInstant();
     }
-    return changed;
+    return held ? "held" : changed;
   }
 
   function syncAdopt(doc){
     SYNC.applying = true;
     try {
-      if(doc.labels) syncApplyLabels(doc.labels);
-      if(doc.day) syncApplyDay(doc.day);
+      if(doc.labels){
+        /* 다른 기기의 미션 목록이 더 새로울 때만 받아들인다.
+           방금(20초 안) 이 기기에서 편집했으면 내 목록을 지키고 다시 올린다. */
+        var labAt = +doc.labels.at || 0;
+        var recentEdit = (Date.now() - (SYNC.lastLocalAt || 0)) < SYNC_HOLD;
+        if(labAt > syncMeta.labelsAt && !recentEdit){
+          syncApplyLabels(doc.labels);
+        } else if(syncRemoteLabelKey(doc.labels) !== syncLocalLabelKey()){
+          SYNC.pending = true;
+        }
+      }
+      if(doc.day){
+        var ids = (doc.labels && Object.prototype.toString.call(doc.labels.ids) === "[object Array]") ? doc.labels.ids : null;
+        if(syncApplyDay(doc.day, ids) === "held") SYNC.pending = true;
+      }
       if(doc.nextDay) applyRemoteNext(doc.nextDay);
     } finally { SYNC.applying = false; }
     syncMeta.at = Math.max(syncMeta.at, +doc.at || 0);
@@ -1467,6 +1498,8 @@
     syncSaveMeta();
     /* 다른 기기에서 받은 내일 여정이 오늘이 되었으면 바로 적용한다. */
     promoteNext(false);
+    /* 방금 누른 체크를 지키느라 받아들이지 않은 것이 있으면, 지킨 상태를 다시 올린다. */
+    if(SYNC.pending) syncFlush();
   }
 
   /* 이 기기에 아직 못 올린 기록이 있을 때: 서로의 체크를 합집합으로 합친 뒤 올린다.
@@ -1505,6 +1538,9 @@
 
   function syncPull(){
     if(!SYNC.on || SYNC.busy || SYNC.applying || document.hidden) return;
+    /* 올리기 전·올리는 중·방금 누른 직후에는 받아 오지 않는다.
+       (4초마다 받아 온 옛 판이 방금 누른 체크를 풀어 버리는 것을 막는다) */
+    if(SYNC.pending || SYNC.inflight || (Date.now() - (SYNC.lastLocalAt || 0)) < SYNC_GRACE) return;
     SYNC.busy = true;
     syncFetchRemote().then(function(doc){
       SYNC.busy = false; SYNC.failing = 0; SYNC.ready = true; SYNC.lastOk = Date.now();
@@ -3118,7 +3154,10 @@
     promote: function(){ return promoteNext(true); },
     today: todayKey,
     tomorrow: tomorrowKey,
-    mmdd: mmdd
+    mmdd: mmdd,
+    syncPull: function(){ syncPull(); },
+    syncNow: function(){ syncTouch("day"); syncFlush(); },
+    syncState: function(){ return { at: syncMeta.at, dayAt: syncMeta.dayAt, pending: SYNC.pending, inflight: SYNC.inflight, lastLocalAt: SYNC.lastLocalAt }; }
   };
 
   boot();

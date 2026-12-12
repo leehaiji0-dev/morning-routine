@@ -2211,6 +2211,8 @@
 
   function syncPull(cb) {
     if (!SYNC.on || !SYNC.booted || !SYNC.seen || SYNC.pulling || SYNC.busy) { if (cb) cb(false); return; }
+    /* 방금 저장한 체크가 아직 클라우드에 닿지 않았으면(또는 방금 닿았으면) 받아 오지 않는다. */
+    if (SYNC.dirty || (Date.now() - ((store && store._updatedAt) || 0)) < 1500) { if (cb) cb(false); return; }
     SYNC.pulling = true;
     fetch(syncGetUrl(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
