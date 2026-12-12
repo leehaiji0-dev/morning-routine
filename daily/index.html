@@ -46,7 +46,7 @@
   }
 
   /* ================= header ================= */
-  .hd{position:relative;display:flex;align-items:center;gap:14px;height:104px;flex:0 0 auto;padding:6px 0 22px}
+  .hd{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;flex:0 0 auto;padding:6px 0 22px}
   .hd-left{display:flex;align-items:center;gap:12px;flex:0 0 auto}
   .ball{width:50px;height:50px;flex:0 0 auto;filter:drop-shadow(0 3px 0 rgba(120,145,170,.28))}
   .hd-date{font-size:14px;font-weight:900;letter-spacing:-.02em;color:#5A6B7E;margin:0 0 2px 2px}
@@ -56,11 +56,12 @@
   .clock svg{height:56px;width:auto;display:block;overflow:visible;filter:drop-shadow(0 4px 0 rgba(126,152,178,.38))}
 
   .hd-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
-  .utils{display:flex;justify-content:flex-end;align-items:center;gap:6px;height:26px}
+  .utils{display:flex;justify-content:flex-end;align-items:center;gap:6px;row-gap:4px;min-height:26px;flex-wrap:wrap;flex:0 0 auto}
+  .utils > *{flex:0 0 auto}
   .u-pill{
     display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;
     border:2px solid #C9DDEE;border-radius:999px;background:rgba(255,255,255,.86);
-    font-size:11.5px;font-weight:900;color:#5A6B7E;cursor:pointer;letter-spacing:-.01em;
+    font-size:11.5px;font-weight:900;color:#5A6B7E;cursor:pointer;letter-spacing:-.01em;white-space:nowrap;
   }
   .u-pill b{color:var(--green-d)}
   .u-pill.fs .ico{font-size:12px;line-height:1;transform:translateY(-.5px)}
@@ -477,7 +478,7 @@
   .u-pill.ev.done{background:linear-gradient(180deg,#F4FCEC,#DDF1C8);border-color:#B7D89D;color:#3F8A2C}
   .u-pill.ev.done b{color:#3F8A2C}
   .u-pill.ev.done .dot{background:#5FAE43}
-  .hd .utils{height:30px}
+  .hd .utils{min-height:30px;height:auto}
   @keyframes evPulse{0%,100%{box-shadow:0 0 0 0 rgba(233,88,75,.5);opacity:1}55%{box-shadow:0 0 0 5px rgba(233,88,75,0);opacity:.5}}
 
   .sheet.ev-sheet{width:min(880px,96vw);max-height:94vh}
@@ -557,6 +558,103 @@
   .ev-tools .btn.armed{background:#FFE9A8;border-color:#E0A81C;color:#7A5B0A}
   .ev-tools .btn.danger2{background:#FFF3F3;border-color:#F3CFCF;color:#C0392B;margin-left:auto}
 
+  /* ================= 자유 스탑워치 ================= */
+  .u-pill.sw{
+    height:32px;padding:0 13px;font-size:12.5px;gap:6px;
+    border-color:#BFD8EC;background:linear-gradient(180deg,#FBFDFF,#EAF4FE);color:#3E6079;
+    box-shadow:0 2px 0 rgba(120,160,195,.2);
+  }
+  .u-pill.sw:active{transform:translateY(2px);box-shadow:none}
+  .u-pill.sw .sw-ico{font-size:14px;line-height:1;transform:translateY(-.5px)}
+  .u-pill.sw .dot{background:#A8BECF}
+  .u-pill.sw b{color:#345672;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+  .u-pill.sw .sw-tm{display:none}
+  .u-pill.sw.has .sw-lb,.u-pill.sw.live .sw-lb{display:none}
+  .u-pill.sw.has .sw-tm,.u-pill.sw.live .sw-tm{display:inline-block}
+  .u-pill.sw.has{border-color:#9FC6E4;background:linear-gradient(180deg,#F6FBFF,#DCEEFB);color:#2F6288}
+  .u-pill.sw.has b{color:#2F6288}
+  .u-pill.sw.has .dot{background:#5C9AC6}
+  .u-pill.sw.live{border-color:#8FCF74;background:linear-gradient(180deg,#F6FDF0,#DFF3CE);color:#2F7A1E}
+  .u-pill.sw.live b{color:#2F7A1E}
+  .u-pill.sw.live .dot{background:#57B93C;animation:swPulse 1.15s ease-in-out infinite}
+  @keyframes swPulse{0%,100%{box-shadow:0 0 0 0 rgba(87,185,60,.5);opacity:1}55%{box-shadow:0 0 0 5px rgba(87,185,60,0);opacity:.45}}
+
+  .sheet.sw-sheet{width:min(560px,96vw);max-height:94vh}
+  .sw-body{padding:13px 18px 16px;display:flex;flex-direction:column;gap:11px;overflow:auto}
+  .sw-hero{
+    display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;
+    background:linear-gradient(180deg,#F8FCFF,#ECF5FE);border:2.5px solid #DCEAF7;border-radius:20px;
+    padding:11px 16px 13px;
+  }
+  .sw-clock{
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    font-size:clamp(40px,13vw,84px);font-weight:900;line-height:1.04;letter-spacing:.01em;
+    color:#2F3B4D;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(150,180,205,.24);
+  }
+  .sw-state{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#7A889B;letter-spacing:-.02em}
+  .sw-state i{width:8px;height:8px;border-radius:50%;background:#B9C7D4;display:block;flex:0 0 auto}
+  .sw-hero.live{border-color:#C4E4AF;background:linear-gradient(180deg,#FBFFF6,#EDF8E2)}
+  .sw-hero.live .sw-clock{color:#2F7A1E;text-shadow:0 3px 0 rgba(150,205,130,.26)}
+  .sw-hero.live .sw-state{color:#3F8A2C}
+  .sw-hero.live .sw-state i{background:#57B93C;animation:swPulse 1.15s ease-in-out infinite}
+
+  .sw-btns{display:flex;gap:8px;flex:0 0 auto;align-items:stretch}
+  .sw-main{
+    flex:1 1 46%;min-height:66px;display:flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:18px;border:3px solid #3F8A2C;color:#fff;cursor:pointer;font-family:inherit;
+    background:linear-gradient(180deg,#95D972,#5FAE43);box-shadow:0 5px 0 rgba(63,138,44,.34);
+    font-size:20px;font-weight:900;letter-spacing:-.03em;transition:transform .1s ease;
+  }
+  .sw-main .ico{font-size:17px;line-height:1}
+  .sw-main:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(63,138,44,.34)}
+  .sw-main.on{border-color:#C08A16;background:linear-gradient(180deg,#FFD75E,#F5B93F);color:#4A3A2E;box-shadow:0 5px 0 rgba(190,140,20,.32)}
+  .sw-main.on:active{box-shadow:0 2px 0 rgba(190,140,20,.32)}
+  .sw-sub{
+    flex:1 1 27%;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border-radius:16px;border:2.5px solid #D6E5F3;background:#fff;color:#5A6B7E;cursor:pointer;font-family:inherit;
+    font-size:13px;font-weight:900;letter-spacing:-.02em;transition:transform .1s ease;
+  }
+  .sw-sub .ico{font-size:17px;line-height:1}
+  .sw-sub:active{transform:translateY(2px)}
+  .sw-sub:disabled{opacity:.42;cursor:default;transform:none}
+  .sw-sub.armed{background:#FFE9A8;border-color:#E0A81C;color:#7A5B0A}
+
+  .sw-laps{
+    flex:1 1 auto;min-height:104px;display:flex;flex-direction:column;
+    background:#fff;border:2.5px solid #E1ECF7;border-radius:18px;padding:9px 12px 11px;overflow:hidden;
+  }
+  .sw-laps-head{display:flex;align-items:center;font-size:12px;font-weight:900;color:#5A6B7E;letter-spacing:-.02em;flex:0 0 auto}
+  .sw-laps-head span{margin-left:auto;font-size:11.5px;color:#8291A3}
+  .sw-lap-list{list-style:none;margin:7px 0 0;padding:0 2px 0 0;overflow:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:5px;min-height:0}
+  .sw-lap{
+    display:flex;align-items:baseline;gap:9px;background:#F7FAFD;border:1.5px solid #EAF1F8;
+    border-radius:11px;padding:5px 10px;font-variant-numeric:tabular-nums;flex:0 0 auto;
+  }
+  .sw-lap .n{font-size:11px;font-weight:900;color:#8291A3;min-width:26px}
+  .sw-lap .split{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:900;color:#2F3B4D;letter-spacing:-.01em}
+  .sw-lap .tot{margin-left:auto;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:12px;font-weight:900;color:#8A98A8}
+  .sw-lap:first-child{background:#F4FCEC;border-color:#CDE6B9}
+  .sw-lap:first-child .split{color:#2F7A1E}
+  .sw-lap:first-child .tot{color:#7FA868}
+  .sw-lap-empty{margin:10px 0 6px;font-size:11.5px;font-weight:800;color:#9AA7B7;text-align:center;letter-spacing:-.02em;line-height:1.5}
+  .sw-lap-empty.hide{display:none}
+  @media (max-width:520px){
+    .sw-body{padding:11px 13px 14px;gap:9px}
+    .sw-hero{padding:9px 12px 11px}
+    .sw-main{font-size:18px;min-height:62px}
+    .sw-sub{font-size:12px;min-height:62px}
+  }
+
+  /* 스탑워치 버튼이 늘어난 만큼, 좁은 화면(태블릿 1024)에서는 도구 알약을 조금씩 줄여
+     한 줄에 들어가게 한다(글자가 두 줄로 접히지 않게). */
+  @media (min-width:901px) and (max-width:1240px){
+    .utils{gap:3px}
+    .u-pill{padding:0 8px;font-size:11px}
+    .u-pill.edit,.u-pill.sw{padding:0 10px;font-size:12px}
+    .u-pill.ev{padding:0 8px}
+    .u-pill.ev .ev-cap{display:none}
+  }
+
   /* ================= responsive ================= */
   @media (max-width:1180px){
     .task{padding:34px 4px 7px}
@@ -610,6 +708,16 @@
     .ev-clock{font-size:clamp(38px,10vw,52px)}
     .ev-day .ev-col{height:34px}
   }
+  @media (max-width:520px){
+    .utils{gap:4px;row-gap:4px}
+    .u-pill{padding:0 8px;font-size:11px}
+    .u-pill.edit,.u-pill.sw{padding:0 9px;font-size:12px}
+    .u-pill.ev{padding:0 8px}
+    .u-pill.ev .ev-cap{display:none}
+  }
+  @media (max-width:380px){
+    .u-pill.sw{padding:0 9px;font-size:12px}
+  }
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
@@ -637,6 +745,9 @@
     <div class="hd-right">
       <div class="utils">
         <button class="u-pill edit" id="editTasksBtn" type="button" title="오늘 할 일 이름·개수 바꾸기">✏️ 할 일 수정</button>
+        <button class="u-pill sw" id="swBtn" type="button" title="스탑워치 (공부·독서·문제 풀기)">
+          <span class="dot"></span><span class="sw-ico">⏱️</span><span class="sw-lb" id="swPillLabel">스탑워치</span><b class="sw-tm" id="swPillTime">00:00</b>
+        </button>
         <button class="u-pill ev" id="evBtn" type="button" title="영어 영상 본 시간 (이번 주 10시간 목표)">
           <span class="dot"></span><span class="ev-ico">📺</span> 영어 영상 <b id="evPillTime">0h 00m</b><span class="ev-cap">/ 10h</span>
         </button>
@@ -856,6 +967,39 @@
         <button class="btn mini warn" type="button" data-ev="300" title="오늘 기록에 5분 더하기">+5분</button>
         <button class="btn mini" type="button" data-ev="today" title="오늘 기록 0으로 (두 번 누르면 지워져요)">오늘 0으로</button>
         <button class="btn mini danger2" type="button" data-ev="week" title="이번 주 기록 0으로 (두 번 누르면 지워져요)">이번 주 0으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 자유 스탑워치 ================= -->
+<div class="modal" id="swModal" aria-hidden="true">
+  <div class="sheet sw-sheet" role="dialog" aria-modal="true" aria-labelledby="swTitle">
+    <div class="sheet-head">
+      <h2 id="swTitle">⏱️ 스탑워치</h2>
+      <span class="cnt">공부·독서·문제 풀기</span>
+      <button class="x" id="swClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body sw-body">
+      <div class="sw-hero" id="swHero">
+        <div class="sw-clock" id="swClock">00:00.0</div>
+        <div class="sw-state"><i></i><span id="swStateTxt">멈춤 · 시작을 누르면 시간을 재요</span></div>
+      </div>
+      <div class="sw-btns">
+        <button class="sw-main" id="swToggle" type="button" aria-pressed="false">
+          <span class="ico" id="swToggleIco">▶</span><span id="swToggleTxt">시작</span>
+        </button>
+        <button class="sw-sub" id="swLap" type="button" disabled>
+          <span class="ico">🏁</span><span>구간</span>
+        </button>
+        <button class="sw-sub" id="swReset" type="button">
+          <span class="ico">↺</span><span id="swResetTxt">초기화</span>
+        </button>
+      </div>
+      <div class="sw-laps">
+        <div class="sw-laps-head">구간 기록 <span id="swLapCount">0개</span></div>
+        <ol class="sw-lap-list" id="swLapList"></ol>
+        <p class="sw-lap-empty" id="swLapEmpty">아직 기록이 없어요. 구간을 누르면 여기에 차곡차곡 쌓여요.</p>
       </div>
     </div>
   </div>
@@ -3243,6 +3387,7 @@
       document.title = store.settings.childName + '의 오늘 할 일';
     }
     evPaint();
+    swPaint();
   }
   function rollDay() {
     var k = dateKey(new Date());
@@ -3718,6 +3863,226 @@
     $('#evPika').innerHTML = A.mon('pikachu', 34);
   }
 
+  /* ---------------- 자유 스탑워치 (공부·독서·문제 풀기) ----------------
+     영어 영상 스탑워치와는 별개다. 이 기기 저장소(kh_sw_v1)에만 남기고
+     태블릿·폰이 같이 보는 저장 칸(store)에는 올리지 않는다. */
+  var SW_KEY = 'kh_sw_v1';
+  var SW_MAX = 99 * 3600000 + 59 * 60000 + 59000;   /* 99:59:59 까지 */
+  var SW_LAPS = 200;
+  var sw = { runningSince: null, elapsedMs: 0, laps: [], armed: 0 };
+  var swTimer = null;
+  var swLapSig = '';
+
+  function swLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(SW_KEY) || 'null'); } catch (e) { raw = null; }
+    sw = { runningSince: null, elapsedMs: 0, laps: [], armed: 0 };
+    if (raw && typeof raw === 'object') {
+      var el = Math.round(Number(raw.elapsedMs) || 0);
+      if (el > 0) sw.elapsedMs = Math.min(SW_MAX, el);
+      var rs = Number(raw.runningSince);
+      if (rs > 0 && rs <= Date.now() + 60000) sw.runningSince = rs;
+      if (Array.isArray(raw.laps)) {
+        raw.laps.slice(-SW_LAPS).forEach(function (l) {
+          if (!l || typeof l !== 'object') return;
+          var at = Math.round(Number(l.at) || 0), total = Math.round(Number(l.total) || 0);
+          if (at > 0) sw.laps.push({ at: Math.min(SW_MAX, at), total: Math.min(SW_MAX, total) });
+        });
+      }
+    }
+    if (sw.elapsedMs >= SW_MAX) sw.runningSince = null;
+    swSave();
+    if (sw.runningSince != null) swLoop();
+    swPaint();
+  }
+  function swSave() {
+    try {
+      localStorage.setItem(SW_KEY, JSON.stringify({
+        v: 1, runningSince: sw.runningSince, elapsedMs: Math.round(sw.elapsedMs), laps: sw.laps
+      }));
+    } catch (e) {}
+  }
+  /* 기는 중에는 시작 시각으로부터의 시간을 더해 보여 준다. 창을 닫았다 열어도 이어진다. */
+  function swElapsed(now) {
+    if (sw.runningSince == null) return Math.max(0, Math.min(SW_MAX, sw.elapsedMs));
+    var ms = sw.elapsedMs + Math.max(0, (now || Date.now()) - sw.runningSince);
+    return Math.max(0, Math.min(SW_MAX, ms));
+  }
+  function swTxt(ms, tenth) {
+    ms = Math.max(0, Math.min(SW_MAX, Math.round(ms || 0)));
+    var t = Math.floor(ms / 100);          /* 0.1초 단위 */
+    var d = t % 10, sec = Math.floor(t / 10);
+    var s = sec % 60, m = Math.floor(sec / 60) % 60, h = Math.floor(sec / 3600);
+    var out = (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+    return tenth ? out + '.' + d : out;
+  }
+
+  function swPaintLaps() {
+    var list = $('#swLapList'), empty = $('#swLapEmpty');
+    if (!list) return;
+    var sig = sw.laps.length + '|' + (sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0);
+    if (sig === swLapSig) return;
+    swLapSig = sig;
+    var html = '';
+    for (var i = sw.laps.length - 1; i >= 0; i--) {
+      var l = sw.laps[i];
+      html += '<li class="sw-lap"><span class="n">#' + (i + 1) + '</span>' +
+        '<span class="split">' + swTxt(l.at, true) + '</span>' +
+        '<span class="tot">(+' + swTxt(l.total, true) + ')</span></li>';
+    }
+    list.innerHTML = html;
+    var cnt = $('#swLapCount');
+    if (cnt) cnt.textContent = sw.laps.length + '개';
+    if (empty) empty.classList.toggle('hide', sw.laps.length > 0);
+  }
+
+  function swPaint() {
+    var now = Date.now();
+    var live = sw.runningSince != null;
+    var ms = swElapsed(now);
+
+    var pill = $('#swBtn');
+    if (pill) {
+      pill.classList.toggle('live', live);
+      pill.classList.toggle('has', !live && ms > 0);
+      var tm = $('#swPillTime');
+      if (tm) tm.textContent = swTxt(ms, false);
+      pill.title = live ? '스탑워치 · 재는 중 ' + swTxt(ms, true)
+        : ms > 0 ? '스탑워치 · 멈춤 ' + swTxt(ms, true) + ' (눌러서 이어서 재기)'
+        : '스탑워치 (공부·독서·문제 풀기)';
+    }
+
+    var modal = $('#swModal');
+    if (!modal || !modal.classList.contains('open')) return;
+
+    var hero = $('#swHero');
+    if (hero) hero.classList.toggle('live', live);
+    var clock = $('#swClock');
+    if (clock) clock.textContent = swTxt(ms, true);
+    var st = $('#swStateTxt');
+    if (st) st.textContent = live ? '재는 중 · 시간이 흐르고 있어요'
+      : ms > 0 ? '멈춤 · 시작을 누르면 이어서 재요'
+      : '멈춤 · 시작을 누르면 시간을 재요';
+    var tg = $('#swToggle');
+    if (tg) {
+      tg.classList.toggle('on', live);
+      tg.setAttribute('aria-pressed', live ? 'true' : 'false');
+    }
+    var tgi = $('#swToggleIco'), tgt = $('#swToggleTxt');
+    if (tgi) tgi.textContent = live ? '⏸' : '▶';
+    if (tgt) tgt.textContent = live ? '일시정지' : (ms > 0 ? '이어서' : '시작');
+    var lapBtn = $('#swLap');
+    if (lapBtn) lapBtn.disabled = !(live || ms > 0);
+    swPaintLaps();
+  }
+
+  /* 재는 동안에만 0.1초마다 화면을 새로 그린다(멈추면 타이머를 끈다). */
+  function swLoop() {
+    if (swTimer) return;
+    swTimer = setInterval(function () {
+      if (sw.runningSince == null) {
+        clearInterval(swTimer); swTimer = null;
+        swPaint();
+        return;
+      }
+      swPaint();
+    }, 100);
+  }
+
+  function swStart() {
+    if (sw.runningSince != null) return;
+    if (swElapsed() >= SW_MAX) { toast('99시간 59분 59초가 넘어 더 잴 수 없어요'); return; }
+    sw.runningSince = Date.now();
+    swSave();
+    swLoop();
+    swPaint();
+    chime();
+    toast('스탑워치 시작! 시간을 재고 있어요');
+  }
+  function swPause() {
+    if (sw.runningSince == null) return;
+    sw.elapsedMs = swElapsed();
+    sw.runningSince = null;
+    swSave();
+    swPaint();
+    pop();
+    toast('일시정지 · ' + swTxt(sw.elapsedMs, true) + ' 쟀어요');
+  }
+  function swToggle() { if (sw.runningSince != null) swPause(); else swStart(); }
+
+  function swLapNow() {
+    var ms = swElapsed();
+    if (ms <= 0) { toast('시작을 먼저 눌러 주세요'); return; }
+    var prev = sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0;
+    var at = Math.max(0, ms - prev);
+    sw.laps.push({ at: Math.round(at), total: Math.round(ms) });
+    while (sw.laps.length > SW_LAPS) sw.laps.shift();
+    swSave();
+    swPaint();
+    pop();
+    var idx = sw.laps.length;
+    toast('구간 #' + idx + ' · ' + swTxt(at, true) + ' (합계 ' + swTxt(ms, true) + ')');
+  }
+
+  /* 초기화는 4초 안에 두 번 눌러야 실행한다(애가 잘못 쳐서 잰 시간을 잃지 않게). */
+  function swResetNow(btn) {
+    var now = Date.now();
+    var txt = $('#swResetTxt');
+    if (sw.armed && now - sw.armed < 4000) {
+      sw.armed = 0;
+      btn.classList.remove('armed');
+      if (txt) txt.textContent = '초기화';
+      sw.runningSince = null;
+      sw.elapsedMs = 0;
+      sw.laps = [];
+      swSave();
+      swPaint();
+      pop();
+      toast('스탑워치를 00:00.0으로 돌렸어요');
+      return;
+    }
+    sw.armed = now;
+    btn.classList.add('armed');
+    if (txt) txt.textContent = '한 번 더!';
+    setTimeout(function () {
+      if (sw.armed && Date.now() - sw.armed >= 3900) {
+        sw.armed = 0;
+        btn.classList.remove('armed');
+        if (txt) txt.textContent = '초기화';
+      }
+    }, 4000);
+    toast('한 번 더 누르면 0으로 돌아가요');
+  }
+
+  function swOpen() {
+    var m = $('#swModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    swLapSig = '';
+    swPaint();
+    if (sw.runningSince != null) swLoop();
+  }
+  function swClose() {
+    var m = $('#swModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    swSave();
+  }
+
+  function swBind() {
+    $('#swBtn').addEventListener('click', swOpen);
+    $('#swClose').addEventListener('click', swClose);
+    $('#swModal').addEventListener('click', function (e) { if (e.target === this) swClose(); });
+    $('#swToggle').addEventListener('click', swToggle);
+    $('#swLap').addEventListener('click', swLapNow);
+    $('#swReset').addEventListener('click', function () { swResetNow(this); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#swModal').classList.contains('open')) swClose();
+    });
+  }
+
   /* ---------------- init ---------------- */
   function renderAll() {
     renderCards();
@@ -3737,6 +4102,8 @@
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
     bind();
     evBind();
+    swLoad();
+    swBind();
     bindHoldGear();
     renderAll();
     fsLabel();
@@ -3799,6 +4166,12 @@
     openTaskEdit: openTaskEdit,
     closeTaskEdit: closeTaskEdit,
     saveTaskEdit: saveTaskEdit,
+    sw: {
+      open: swOpen,
+      close: swClose,
+      state: function () { return { runningSince: sw.runningSince, elapsedMs: Math.round(swElapsed()), laps: sw.laps.slice() }; },
+      reset: function () { sw.runningSince = null; sw.elapsedMs = 0; sw.laps = []; swSave(); swPaint(); }
+    },
     openDone: openDonePopup,
     closeDone: closeDonePopup,
     mv: {
