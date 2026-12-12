@@ -448,7 +448,7 @@
     .tool{padding:6px}
     .tool .ico{font-size:1.05em}
     /* 좁은 폰에서는 제목 자리를 지키고, 재는 시간은 스탑워치 안에서 본다. */
-    .tool.stopw .tm{display:none}
+    .tool.stopw.has .tm,.tool.stopw.live .tm{display:none}
   }
   @media (max-height:520px){
     .brand .sub{display:none}
@@ -599,7 +599,7 @@
   /* 글자 수정 모달이 열려 있을 때는 토스트를 위쪽에 띄워 버튼을 가리지 않게 */
   #editDialog.show ~ #toast{bottom:auto;top:max(12px, env(safe-area-inset-top));transform:translate(-50%,-14px)}
   #editDialog.show ~ #toast.show{transform:translate(-50%,0)}
-  #swSheet.show ~ #toast{bottom:auto;top:max(12px, env(safe-area-inset-top));transform:translate(-50%,-14px)}
+  #swSheet.show ~ #toast{bottom:auto;top:calc(max(12px, env(safe-area-inset-top)) + 58px);transform:translate(-50%,-14px)}
   #swSheet.show ~ #toast.show{transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion:reduce){
