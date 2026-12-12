@@ -338,8 +338,33 @@
     box-shadow:0 2px 0 rgba(200,160,40,.2);
   }
   .u-pill.edit:active{transform:translateY(2px);box-shadow:none}
+  /* 내일 미리 적기: 상단 배지 */
+  .u-pill.next{
+    height:32px;padding:0 12px;font-size:12px;gap:5px;
+    border-color:#BBDCA2;background:linear-gradient(180deg,#F7FDEF,#E4F5CF);color:#2F7A1E;
+    box-shadow:0 2px 0 rgba(120,170,80,.22);
+  }
+  .u-pill.next b{color:#2F7A1E;font-variant-numeric:tabular-nums}
+  .u-pill.next[hidden]{display:none}
+  .u-pill.next:active{transform:translateY(2px);box-shadow:none}
 
-  .te-note{font-size:11.5px;font-weight:800;color:#8291A3;line-height:1.5;margin:0 0 10px;letter-spacing:-.02em}
+  /* 오늘 / 내일 미리 적기 전환 탭 */
+  .te-tabs{display:flex;gap:6px;background:#EDF4FB;border:2.5px solid #DFEAF6;border-radius:999px;padding:4px;margin:0 0 10px}
+  .te-tab{
+    flex:1 1 0;min-width:0;height:44px;border:0;border-radius:999px;background:transparent;
+    font-family:inherit;font-size:13.5px;font-weight:900;color:#64748B;letter-spacing:-.03em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .te-tab.on{background:#fff;color:#2F7A1E;box-shadow:0 3px 0 rgba(150,180,205,.28)}
+  .te-tab .d{font-size:11.5px;font-weight:900;color:#8A97A7;font-variant-numeric:tabular-nums}
+  .te-tab.on .d{color:#3F8A2C}
+  .te-nextbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .te-nextbar[hidden]{display:none}
+  .te-nextbar .bg{font-size:11.5px;font-weight:900;color:#7A5B0A;background:#FFF4CC;border:2.5px solid #F3D06A;border-radius:999px;padding:4px 12px;letter-spacing:-.02em}
+  .te-nextbar button{margin-left:auto;height:36px;padding:0 13px;border-radius:999px;border:2.5px solid #E7C3BE;background:#FFF6F4;color:#9A5A5A;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
+  .te-nextbar button:active{background:#FFEDE9}
+
+  .te-note{font-size:11.5px;font-weight:800;color:#8291A3;line-height:1.5;margin:0 0 10px;letter-spacing:-.02em;word-break:keep-all}
   .te-note b{color:#5A6B7E}
   .te-list{display:flex;flex-direction:column;gap:8px}
   .erow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;background:#F8FBFE;border:2.5px solid #E1ECF7;border-radius:16px;padding:9px 10px}
@@ -745,6 +770,7 @@
     <div class="hd-right">
       <div class="utils">
         <button class="u-pill edit" id="editTasksBtn" type="button" title="오늘 할 일 이름·개수 바꾸기">✏️ 할 일 수정</button>
+        <button class="u-pill next" id="nextPill" type="button" hidden title="내일 미리 적어 둔 할 일 (누르면 내일 탭으로 열려요)">📅 내일 <b id="nextPillDate">12/13</b> 예약</button>
         <button class="u-pill sw" id="swBtn" type="button" title="스탑워치 (공부·독서·문제 풀기)">
           <span class="dot"></span><span class="sw-ico">⏱️</span><span class="sw-lb" id="swPillLabel">스탑워치</span><b class="sw-tm" id="swPillTime">00:00</b>
         </button>
@@ -878,7 +904,15 @@
       <button class="x" id="taskEditClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
-      <p class="te-note">이름을 고치고, <b>목표 횟수</b>를 정해요. 2회 이상이면 누를 때마다 하나씩 채워져요. 아이콘(포켓몬)과 <b>그림</b>도 바꿀 수 있어요 — 그림 단추를 누르면 한자·수학·독해·어휘·교구수업·태권도 등 그림이 미리보기로 펼쳐져요. <b>+ 할 일 추가</b>로 늘리고 <b>✕</b>로 줄여요. <b>저장</b>을 누르면 태블릿에 반영돼요.</p>
+      <div class="te-tabs" role="tablist" aria-label="오늘 또는 내일 미리 적기">
+        <button class="te-tab on" id="teTabToday" type="button" role="tab" aria-selected="true" data-when="today">오늘</button>
+        <button class="te-tab" id="teTabNext" type="button" role="tab" aria-selected="false" data-when="next">📅 내일 미리 적기 <span class="d" id="teNextDate">(12/13)</span></button>
+      </div>
+      <div class="te-nextbar" id="teNextBar" hidden>
+        <span class="bg" id="teNextBadge">📅 내일(12/13) 예약됨</span>
+        <button type="button" id="teNextCancel">예약 취소</button>
+      </div>
+      <p class="te-note" id="teNote">이름을 고치고, <b>목표 횟수</b>를 정해요. 2회 이상이면 누를 때마다 하나씩 채워져요. 아이콘(포켓몬)과 <b>그림</b>도 바꿀 수 있어요 — 그림 단추를 누르면 한자·수학·독해·어휘·교구수업·태권도 등 그림이 미리보기로 펼쳐져요. <b>+ 할 일 추가</b>로 늘리고 <b>✕</b>로 줄여요. <b>저장</b>을 누르면 태블릿에 반영돼요.</p>
       <div class="te-list" id="taskEditList"></div>
       <button class="add-task" id="taskAddBtn" type="button">+ 할 일 추가</button>
     </div>
@@ -1909,6 +1943,18 @@
     } catch (e) {}
   }
 
+  /* 내일 미리 적어 둔 목록 — 손상된 값은 버리고, 예약 취소는 {cleared:true}로 남겨
+     다른 기기가 예전 예약을 다시 올리지 않게 한다. */
+  function normalizeNextDay(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var at = parseInt(raw.at, 10) || 0;
+    if (raw.cleared) return { cleared: true, at: at || Date.now() };
+    var t = (typeof raw.targetDate === 'string') ? raw.targetDate : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null;
+    if (!Array.isArray(raw.today) || !raw.today.length) return null;
+    return { targetDate: t, today: normalizeSettings({ today: raw.today }).today, at: at || Date.now(), cleared: false };
+  }
+
   function loadStore() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
@@ -1927,6 +1973,7 @@
       mo: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
+      nextDay: normalizeNextDay(raw && raw.nextDay),
       seed: { week: !!(raw && raw.seed && raw.seed.week) },
       collection: {},
       stats: { streak: 0, lastComplete: null }
@@ -2148,8 +2195,15 @@
     store = buildStore(raw);
     if (typeof raw._updatedAt === 'number') store._updatedAt = raw._updatedAt;
     if (ensureScheduleItems()) store._updatedAt = Date.now();
+    var promoted = promoteNextDay();
     saveLocalOnly();
     renderAll();
+    nextPaint();
+    if (promoted) {
+      syncNote('adopt: nextDay promoted');
+      syncPush();
+      toast('내일 미리 적어 둔 할 일로 바뀌었어요!');
+    }
     var mv = $('#mvSheet');
     if (mv && mv.classList.contains('open')) renderMv();
     wakeUI();
@@ -2228,6 +2282,10 @@
     if (inc.stats.lastComplete && (!store.stats.lastComplete || inc.stats.lastComplete > store.stats.lastComplete)) {
       store.stats.lastComplete = inc.stats.lastComplete;
     }
+    if (inc.nextDay && (!store.nextDay || (inc.nextDay.at || 0) > (store.nextDay.at || 0))) {
+      store.nextDay = clone(inc.nextDay);
+    }
+    promoteNextDay();
   }
 
   /* 처음 한 번: 서버가 비었으면 이 기기 기록을 올리고, 서버에 기록이 있으면 최신 판을 따른다.
@@ -3320,11 +3378,108 @@
     return out;
   }
 
-  function openTaskEdit() {
+  /* ---------------- 오늘 / 내일 미리 적기 ----------------
+     내일 탭에서 적은 목록은 store.nextDay에 담아 둔다. 자정이 지나 앱을 열면(또는 열린 채 날짜가 바뀌면)
+     그 목록이 오늘 목록으로 옮겨지고 nextDay는 비워진다. 태블릿과 폰이 같은 store를 보므로
+     폰에서 적어 둔 내일 목록도 다음 날 태블릿 화면에 그대로 뜨다. */
+  var TE_WHEN = 'today';
+
+  function dayKeyAfter(n) {
+    var d = new Date();
+    d.setDate(d.getDate() + (n || 0));
+    return dateKey(d);
+  }
+  function mmddOf(k) {
+    var p = String(k || '').split('-');
+    return (p.length === 3) ? ((+p[1]) + '/' + (+p[2])) : '';
+  }
+  function hasNextPlan() {
+    return !!(store && store.nextDay && !store.nextDay.cleared &&
+      /^\d{4}-\d{2}-\d{2}$/.test(store.nextDay.targetDate || '') &&
+      Array.isArray(store.nextDay.today) && store.nextDay.today.length);
+  }
+
+  /* 상단 배지·탭 이름·시트 안 예약 줄을 한 번에 맞춘다. */
+  function nextPaint() {
+    var plan = hasNextPlan();
+    var target = plan ? store.nextDay.targetDate : dayKeyAfter(1);
+    var pill = $('#nextPill'), pillDate = $('#nextPillDate');
+    if (pill) pill.hidden = !plan;
+    if (pillDate) pillDate.textContent = mmddOf(target);
+    var dt = $('#teNextDate');
+    if (dt) dt.textContent = '(' + mmddOf(target) + ')';
+    var bar = $('#teNextBar'), badge = $('#teNextBadge');
+    if (bar) bar.hidden = !plan;
+    if (badge) badge.textContent = '📅 내일(' + mmddOf(target) + ') 예약됨';
+  }
+
+  function teFill() {
     var list = $('#taskEditList');
+    if (!list) return;
     list.innerHTML = '';
-    store.settings.today.forEach(function (it, i) { list.appendChild(taskEditRow(it, i)); });
+    var src;
+    if (TE_WHEN === 'next' && hasNextPlan()) src = store.nextDay.today;
+    else if (TE_WHEN === 'next') src = store.settings.today;   /* 예약이 없으면 오늘 목록 복사본으로 시작 */
+    else src = store.settings.today;
+    src.forEach(function (it, i) { list.appendChild(taskEditRow(clone(it), i)); });
     teCount();
+    var add = $('#taskAddBtn');
+    if (add) add.textContent = TE_WHEN === 'next' ? '+ 내일 할 일 추가' : '+ 할 일 추가';
+  }
+
+  function teSetWhen(when) {
+    TE_WHEN = (when === 'next') ? 'next' : 'today';
+    Array.prototype.forEach.call(document.querySelectorAll('.te-tab'), function (b) {
+      var on = b.getAttribute('data-when') === TE_WHEN;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var title = $('#taskEditTitle');
+    if (title) title.textContent = TE_WHEN === 'next' ? '📅 내일 미리 적기' : '✏️ 오늘 할 일 수정';
+    var note = $('#teNote');
+    if (note) {
+      note.innerHTML = TE_WHEN === 'next'
+        ? '내일 할 일을 <b>미리 적어</b> 둘 수 있어요. 지금 보이는 건 <b>오늘 목록을 복사</b>해 온 것이라 고칠 것만 고치면 돼요. <b>저장</b>을 누르면 내일 아침에 이 목록으로 바뀌어요.'
+        : '이름을 고치고, <b>목표 횟수</b>를 정해요. 2회 이상이면 누를 때마다 하나씩 채워져요. 아이콘(포켓몬)과 <b>그림</b>도 바꿀 수 있어요 — 그림 단추를 누르면 한자·수학·독해·어휘·교구수업·태권도 등 그림이 미리보기로 펼쳐져요. <b>+ 할 일 추가</b>로 늘리고 <b>✕</b>로 줄여요. <b>저장</b>을 누르면 태블릿에 반영돼요.';
+    }
+    teFill();
+    nextPaint();
+  }
+
+  /* 자정이 지나면 내일 예약을 오늘 목록으로 옮긴다. 옮겼으면 true. */
+  function promoteNextDay() {
+    if (!hasNextPlan()) return false;
+    var tk = dateKey(new Date());
+    if (tk < store.nextDay.targetDate) return false;
+    var list = normalizeSettings({ today: store.nextDay.today }).today;
+    var moved = store.nextDay.targetDate;
+    if (list.length) {
+      store.settings.today = list;
+      store.day = { date: tk, books: {}, done: {}, popupShown: false };
+      store.week = (store.week && store.week.key === weekKey(new Date())) ? store.week : { key: weekKey(new Date()), done: {} };
+    }
+    store.nextDay = { cleared: true, at: Date.now() };
+    ensureScheduleItems();
+    store._updatedAt = Date.now();
+    saveLocalOnly();
+    try { syncNote('nextDay promoted ' + moved); } catch (e) {}
+    return true;
+  }
+
+  function cancelNextPlan() {
+    if (!hasNextPlan()) return;
+    var ok = true;
+    try { ok = window.confirm('내일(' + mmddOf(store.nextDay.targetDate) + ') 미리 적어 둔 목록을 지울까요?'); } catch (e) { ok = true; }
+    if (!ok) return;
+    store.nextDay = { cleared: true, at: Date.now() };
+    saveStore();
+    nextPaint();
+    if (TE_WHEN === 'next') teSetWhen('next');
+    toast('내일 예약을 지웠어요');
+  }
+
+  function openTaskEdit(when) {
+    teSetWhen(when === 'next' ? 'next' : 'today');
     $('#taskEditModal').classList.add('open');
     $('#taskEditModal').setAttribute('aria-hidden', 'false');
   }
@@ -3334,8 +3489,19 @@
   }
 
   function saveTaskEdit() {
-    var today = readTaskRows();
-    if (!today.length) { toast('할 일은 최소 1개는 있어야 해요'); return; }
+    var rows = readTaskRows();
+    if (!rows.length) { toast('할 일은 최소 1개는 있어야 해요'); return; }
+    if (TE_WHEN === 'next') {
+      var target = dayKeyAfter(1);
+      store.nextDay = { targetDate: target, today: rows, at: Date.now(), cleared: false };
+      saveStore();
+      nextPaint();
+      closeTaskEdit();
+      renderAll();
+      toast('내일(' + mmddOf(target) + ') 할 일을 미리 적어 뒀어요');
+      return;
+    }
+    var today = rows;
     store.settings.today = today;
     var live = {};
     today.forEach(function (it) { live[it.id] = true; });
@@ -3391,6 +3557,11 @@
   }
   function rollDay() {
     var k = dateKey(new Date());
+    if (promoteNextDay()) {
+      renderAll();
+      nextPaint();
+      toast('내일 미리 적어 둔 할 일로 바뀌었어요!');
+    }
     if (store.day.date === k) return;
     store.day = { date: k, books: {}, done: {}, popupShown: false };
     var wk = weekKey(new Date());
@@ -3480,7 +3651,12 @@
     $('#resetToday').addEventListener('click', resetToday);
 
     /* 오늘 할 일 수정 모달 */
-    if ($('#editTasksBtn')) $('#editTasksBtn').addEventListener('click', openTaskEdit);
+    if ($('#editTasksBtn')) $('#editTasksBtn').addEventListener('click', function () { openTaskEdit('today'); });
+    if ($('#nextPill')) $('#nextPill').addEventListener('click', function () { openTaskEdit('next'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.te-tab'), function (b) {
+      b.addEventListener('click', function () { teSetWhen(b.getAttribute('data-when')); });
+    });
+    if ($('#teNextCancel')) $('#teNextCancel').addEventListener('click', cancelNextPlan);
     $('#taskEditClose').addEventListener('click', closeTaskEdit);
     $('#taskEditCancel').addEventListener('click', closeTaskEdit);
     $('#taskEditSave').addEventListener('click', saveTaskEdit);
@@ -4090,6 +4266,7 @@
     renderWeekList();
     renderDex();
     updateAllDone();
+    nextPaint();
   }
 
   function init() {
@@ -4097,6 +4274,7 @@
     seedWeekOnce();
     seedMegaVocabOnce();
     seedMonsterOnce();
+    promoteNextDay();
     lastDate = store.day.date;
     evLoad();
     $('#suPika').innerHTML = A.pikachu(178, { mouth: 'open' });
@@ -4166,6 +4344,15 @@
     openTaskEdit: openTaskEdit,
     closeTaskEdit: closeTaskEdit,
     saveTaskEdit: saveTaskEdit,
+    next: {
+      plan: function () { return store ? store.nextDay : null; },
+      when: function () { return TE_WHEN; },
+      setWhen: teSetWhen,
+      promote: promoteNextDay,
+      cancel: function () { store.nextDay = { cleared: true, at: Date.now() }; saveStore(); nextPaint(); },
+      target: function () { return dayKeyAfter(1); },
+      mmdd: mmddOf
+    },
     sw: {
       open: swOpen,
       close: swClose,

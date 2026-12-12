@@ -205,6 +205,7 @@
   #editDialog h3{margin:0 0 3px;font-size:clamp(16px,2.1vw,21px);font-weight:900;letter-spacing:-.03em;color:#1d4f2a}
   #editDialog .ehint{margin:0 0 clamp(8px,1.3vh,13px);font-size:clamp(11px,1.25vw,13px);font-weight:700;color:#5b8264;line-height:1.45;word-break:keep-all}
   #editDialog .ehint b{color:#2f8f36}
+  #editDialog .ehint{word-break:keep-all}
   .escroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 5px 6px;margin:0 -5px}
   .fields{display:grid;gap:clamp(6px,1vh,10px)}
   .fields.two{grid-template-columns:1fr 1fr;margin-bottom:clamp(6px,1vh,10px)}
@@ -228,6 +229,33 @@
   #editDialog .btnrow .ghost{margin-right:auto;background:#eef4ea;color:#3c6346}
   #editDialog .btnrow .save{background:linear-gradient(180deg,#63c94d,#2f9437);color:#fff;box-shadow:0 4px 0 #236f2a;padding:11px 30px}
   #editDialog .btnrow .save:active{box-shadow:0 1px 0 #236f2a}
+
+  /* ---------- 내일 미리 적기 ---------- */
+  .tool.next{background:linear-gradient(180deg,#f7fdf0,#e5f6d3);border-color:rgba(110,175,70,.45);color:#2f7a1e}
+  .tool.next:hover{background:linear-gradient(180deg,#f4fdef,#d9f2c2)}
+  .tool.next b{font-variant-numeric:tabular-nums}
+  .tool.next[hidden]{display:none}
+  #editDialog .etabs{display:flex;gap:6px;background:#eef4ea;border:2px solid #dce9d4;border-radius:999px;padding:4px;margin:0 0 clamp(8px,1.2vh,12px)}
+  #editDialog .etab{
+    flex:1 1 0;min-width:0;height:42px;border:0;border-radius:999px;background:transparent;font-family:inherit;
+    font-size:clamp(12px,1.45vw,15px);font-weight:900;color:#5b8264;letter-spacing:-.03em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #editDialog .etab.on{background:#fff;color:#1d4f2a;box-shadow:0 2px 0 rgba(31,86,40,.14)}
+  #editDialog .etab .d{font-size:.78em;color:#7fa189;font-variant-numeric:tabular-nums}
+  #editDialog .etab.on .d{color:#2f8f36}
+  #editDialog .enext{display:flex;align-items:center;gap:8px;margin:0 0 clamp(7px,1.1vh,10px)}
+  #editDialog .enext[hidden]{display:none}
+  #editDialog .enext .ebadge{font-size:clamp(10.5px,1.2vw,12.5px);font-weight:900;color:#8a6100;background:#fff4d4;border:2px solid #eccb66;border-radius:999px;padding:3px 11px;letter-spacing:-.02em}
+  #editDialog .enext .ecancel{margin-left:auto;height:34px;padding:0 12px;border-radius:999px;border:2px solid #e7c3be;background:#fff6f4;color:#9a5a5a;font-family:inherit;font-size:clamp(10.5px,1.15vw,12px);font-weight:900;cursor:pointer}
+  @media (prefers-color-scheme: dark){
+    .tool.next{background:linear-gradient(180deg,#24351f,#2c4524);border-color:#4c7a3a;color:#a9e18d}
+    #editDialog .etabs{background:#22331f;border-color:#3c5c3a}
+    #editDialog .etab{color:#a3c0a8}
+    #editDialog .etab.on{background:#2f4529;color:#dcefd5}
+    #editDialog .enext .ebadge{background:#3a3319;border-color:#7a6a22;color:#ffe08a}
+    #editDialog .enext .ecancel{background:#25331f;color:#cfe3c6;border-color:#3a5138}
+  }
 
   /* ---------- 여정 편집 (미션 추가·수정·삭제·순서) ---------- */
   #editDialog .ehead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
@@ -472,8 +500,8 @@
   #map .stop.done .stopCheck{animation:checkIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes haloPulse{0%,100%{opacity:.32;transform:scale(.92)}50%{opacity:.6;transform:scale(1.06)}}
   @keyframes stopBob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-5px)}}
-  @keyframes checkIn{0%{opacity:0;transform:translate(0,-72px) scale(.2)}70%{opacity:1;transform:translate(0,-72px) scale(1.16)}100%{opacity:1;transform:translate(0,-72px) scale(1)}}
-  #map .stop .stopCheck{transform:translate(0,-72px)}
+  @keyframes checkIn{0%{opacity:0;transform:translate(0,-78px) scale(.2)}70%{opacity:1;transform:translate(0,-78px) scale(1.16)}100%{opacity:1;transform:translate(0,-78px) scale(1)}}
+  #map .stop .stopCheck{transform:translate(0,-78px)}
 
   .heroInner{animation:heroBob 1.5s ease-in-out infinite}
   @keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -766,6 +794,7 @@
 
     <div class="tools">
       <button class="tool edit" id="btnEdit" type="button" title="미션 추가·수정·삭제"><span class="ico">✏️</span><span class="lbl">여정 편집</span></button>
+      <button class="tool next" id="btnNext" type="button" hidden title="내일 미리 적어 둘 여정 (누르면 내일 탭으로 열려요)"><span class="ico">📅</span><span class="lbl">내일 <b id="btnNextDate">12/13</b></span></button>
       <button class="tool stopw" id="btnStopwatch" type="button" title="스탑워치 (공부·독서·문제 풀기)"><span class="ico">⏱️</span><span class="lbl">스탑워치</span><b class="tm" id="swPillTime">00:00</b></button>
       <button class="tool" id="btnSound" type="button" title="소리 켜기/끄기"><span class="ico">🔊</span><span class="lbl">소리</span></button>
       <button class="tool" id="btnWake" type="button" title="화면이 꺼지지 않게 유지"><span class="ico">💡</span><span class="lbl">화면 꺼짐 방지</span></button>
@@ -862,7 +891,15 @@
       <span class="ecount" id="editCount">6개</span>
       <button class="ex" id="closeEditX" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="ehint">미션을 <b>추가·수정·삭제</b>하고 ▲▼로 순서를 바꿀 수 있어요. <b>저장</b>을 누르면 지도도 미션 수에 맞춰 바뀌고, 이미 체크한 미션은 그대로 남아요.</p>
+    <div class="etabs" role="tablist" aria-label="오늘 또는 내일 미리 적기">
+      <button class="etab on" id="etTabToday" type="button" role="tab" aria-selected="true" data-when="today">오늘</button>
+      <button class="etab" id="etTabNext" type="button" role="tab" aria-selected="false" data-when="next">📅 내일 미리 적기 <span class="d" id="etNextDate">(12/13)</span></button>
+    </div>
+    <div class="enext" id="etNextBar" hidden>
+      <span class="ebadge" id="etNextBadge">📅 내일(12/13) 예약됨</span>
+      <button class="ecancel" id="etNextCancel" type="button">예약 취소</button>
+    </div>
+    <p class="ehint" id="editHint">미션을 <b>추가·수정·삭제</b>하고 ▲▼로 순서를 바꿀 수 있어요. <b>저장</b>을 누르면 지도도 미션 수에 맞춰 바뀌고, 이미 체크한 미션은 그대로 남아요.</p>
     <div class="escroll">
       <div class="fields two">
         <div class="field">
@@ -874,7 +911,7 @@
           <input id="edSub" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
         </div>
       </div>
-      <div class="secrow"><span>오늘의 미션</span><em>그림을 누르면 모양이 바뀌어요 · 최대 9개</em></div>
+      <div class="secrow"><span id="editSecLabel">오늘의 미션</span><em>그림을 누르면 모양이 바뀌어요 · 최대 9개</em></div>
       <div class="elist" id="editList"></div>
       <button class="addbtn" id="editAdd" type="button">+ 미션 추가</button>
     </div>
@@ -1128,6 +1165,125 @@
   }
 
 
+  /* ================= 내일 미리 적기 =================
+     편집 창의 '내일' 탭에서 적어 둔 여정은 nextPlan에 보관한다. 자정이 지나
+     앱을 열 때(또는 열린 채 날짜가 바뀔 때) 제목·인사말·미션으로 옮겨지고,
+     같은 예약이 저장 칸(nextDay)에도 실려 태블릿과 폰이 함께 본다. */
+  var NEXT_KEY = "kh_pokemongo_next_v1";
+  var ED_WHEN = "today";
+  var nextPlan = null;
+
+  function tomorrowKey(){ var d = new Date(); d.setDate(d.getDate() + 1); return todayKey(d); }
+  function mmdd(k){ var p = String(k || "").split("-"); return p.length === 3 ? ((+p[1]) + "/" + (+p[2])) : ""; }
+
+  function normNext(d){
+    if(!d || typeof d !== "object") return null;
+    var at = +d.at || 0;
+    if(d.cleared) return { cleared:true, at: at || Date.now() };
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.targetDate || "")) return null;
+    var names = Object.prototype.toString.call(d.missions) === "[object Array]" ? d.missions : null;
+    if(!names || !names.length) return null;
+    var ids = Object.prototype.toString.call(d.ids) === "[object Array]" ? d.ids : null;
+    var icons = Object.prototype.toString.call(d.icons) === "[object Array]" ? d.icons : null;
+    var list = [];
+    for(var i=0;i<names.length && list.length<MAX_ITEMS;i++){
+      var nm = typeof names[i] === "string" ? names[i].replace(/\s+/g, " ").trim() : "";
+      if(!nm) continue;
+      var id = (ids && typeof ids[i] === "string" && ids[i]) ? ids[i] : newItemId();
+      var ic = (icons && typeof icons[i] === "number" && isFinite(icons[i])) ? icons[i] : list.length;
+      list.push({ id:id, name:nm, icon:((ic | 0) % MISSION_ICONS.length + MISSION_ICONS.length) % MISSION_ICONS.length });
+    }
+    if(!list.length) return null;
+    return {
+      targetDate: d.targetDate,
+      title: (typeof d.title === "string" && d.title.trim()) ? d.title.trim() : DEFAULT_TITLE,
+      sub: (typeof d.sub === "string" && d.sub.trim()) ? d.sub.trim() : DEFAULT_SUB,
+      items: list, at: at || Date.now(), cleared:false
+    };
+  }
+  function nextDoc(){
+    if(!nextPlan) return null;
+    if(nextPlan.cleared) return { cleared:true, at: nextPlan.at || 0 };
+    return {
+      targetDate: nextPlan.targetDate, title: nextPlan.title, sub: nextPlan.sub,
+      missions: nextPlan.items.map(function(x){ return x.name; }),
+      ids: nextPlan.items.map(function(x){ return x.id; }),
+      icons: nextPlan.items.map(function(x){ return x.icon; }),
+      at: nextPlan.at || 0, cleared:false
+    };
+  }
+  function loadNext(){
+    var raw = null;
+    try { raw = localStorage.getItem(NEXT_KEY); } catch(e){}
+    var d = null;
+    if(raw){ try { d = JSON.parse(raw); } catch(e){} }
+    nextPlan = normNext(d);
+    return nextPlan;
+  }
+  function persistNext(){
+    try {
+      var d = nextDoc();
+      if(!d) localStorage.removeItem(NEXT_KEY);
+      else localStorage.setItem(NEXT_KEY, JSON.stringify(d));
+    } catch(e){}
+  }
+  function saveNext(){ persistNext(); syncTouch("next"); paintNext(); }
+  function nextHas(){ return !!(nextPlan && !nextPlan.cleared); }
+
+  function paintNext(){
+    var on = nextHas();
+    var target = on ? nextPlan.targetDate : tomorrowKey();
+    var btn = document.getElementById("btnNext"), bd = document.getElementById("btnNextDate");
+    if(btn) btn.hidden = !on;
+    if(bd) bd.textContent = mmdd(target);
+    var dt = document.getElementById("etNextDate");
+    if(dt) dt.textContent = "(" + mmdd(target) + ")";
+    var bar = document.getElementById("etNextBar"), badge = document.getElementById("etNextBadge");
+    if(bar) bar.hidden = !on;
+    if(badge) badge.textContent = "📅 내일(" + mmdd(target) + ") 예약됨";
+  }
+
+  /* 다른 기기가 적어 둔 내일 여정이 더 새로우면 이 기기에도 적어 둔다. */
+  function applyRemoteNext(d){
+    if(!d || typeof d !== "object") return false;
+    var at = +d.at || 0;
+    if(nextPlan && (+nextPlan.at || 0) >= at) return false;
+    var n = normNext(d);
+    if(!n) return false;
+    nextPlan = n;
+    persistNext();
+    paintNext();
+    return true;
+  }
+
+  /* 자정(또는 그 뒤 처음 연 때)에 내일 여정을 오늘 여정으로 옮긴다. */
+  function promoteNext(silent){
+    if(!nextHas()) return false;
+    if(todayKey() < nextPlan.targetDate) return false;
+    var moved = nextPlan.targetDate;
+    labels.title = nextPlan.title;
+    labels.sub = nextPlan.sub;
+    var next = nextPlan.items.map(function(it){ return { id: it.id, name: it.name, icon: it.icon }; });
+    nextPlan = { cleared:true, at: Date.now() };
+    state.date = todayKey();
+    state.done = [];
+    state.celebrated = false;
+    applyEditedItems(next);
+    persistLabels();
+    persistState();
+    persistNext();
+    syncMeta.labelsAt = Date.now();
+    syncMeta.dayAt = Date.now();
+    syncTouch("next");
+    paintNext();
+    renderChrome();
+    applyProgressInstant();
+    document.getElementById("dateLine").textContent = prettyDate();
+    if(!silent) toast("내일 미리 적어 둔 여정으로 바뀌었어요!");
+    return true;
+  }
+
+
   /* ================= 태블릿 ↔ 폰 실시간 동기화 =================
      체크한 것·미션 목록·제목·인사말을 같은 저장 칸 하나에 맞춰 두 기기가 같은 화면을 본다.
      미션 id 기준이라 순서를 바꿔도 체크가 따라가고, 남의 기기에서 켠 체크는 합쳐서 살린다. */
@@ -1137,7 +1293,7 @@
     on: true, busy: false, pending: false, ready: false, seeded: false,
     applying: false, failing: 0, pushTimer: null, lastOk: 0, lastErr: ""
   };
-  var syncMeta = { at: 0, labelsAt: 0, dayAt: 0 };
+  var syncMeta = { at: 0, labelsAt: 0, dayAt: 0, nextAt: 0 };
 
   /* @transport-start */
   /* 저장 칸 연결 — 깃허브 페이지는 jsonstorage.com 빈에 바로 붙는다. */
@@ -1169,6 +1325,7 @@
         syncMeta.at = +d.at || 0;
         syncMeta.labelsAt = +d.labelsAt || 0;
         syncMeta.dayAt = +d.dayAt || 0;
+        syncMeta.nextAt = +d.nextAt || 0;
       }
     } catch(e){}
   }
@@ -1191,6 +1348,7 @@
   function syncTouch(part){
     var now = Date.now();
     if(part === "labels") syncMeta.labelsAt = now;
+    else if(part === "next") syncMeta.nextAt = now;
     else syncMeta.dayAt = now;
     syncMeta.at = now;
     syncSaveMeta();
@@ -1213,7 +1371,8 @@
         icons: items.map(function(it){ return it.icon; }),
         at: syncMeta.labelsAt || 0
       },
-      day: { date: state.date, done: done, celebrated: !!state.celebrated, at: syncMeta.dayAt || 0 }
+      day: { date: state.date, done: done, celebrated: !!state.celebrated, at: syncMeta.dayAt || 0 },
+      nextDay: nextDoc()
     };
   }
 
@@ -1299,11 +1458,15 @@
     try {
       if(doc.labels) syncApplyLabels(doc.labels);
       if(doc.day) syncApplyDay(doc.day);
+      if(doc.nextDay) applyRemoteNext(doc.nextDay);
     } finally { SYNC.applying = false; }
     syncMeta.at = Math.max(syncMeta.at, +doc.at || 0);
     if(doc.labels) syncMeta.labelsAt = Math.max(syncMeta.labelsAt, +doc.labels.at || 0);
     if(doc.day) syncMeta.dayAt = Math.max(syncMeta.dayAt, +doc.day.at || 0);
+    if(doc.nextDay) syncMeta.nextAt = Math.max(syncMeta.nextAt, +doc.nextDay.at || 0);
     syncSaveMeta();
+    /* 다른 기기에서 받은 내일 여정이 오늘이 되었으면 바로 적용한다. */
+    promoteNext(false);
   }
 
   /* 이 기기에 아직 못 올린 기록이 있을 때: 서로의 체크를 합집합으로 합친 뒤 올린다.
@@ -1323,10 +1486,13 @@
       if(doc.labels && syncLabelsAreDefault(null) && !syncLabelsAreDefault(doc.labels)){
         syncApplyLabels(doc.labels);
       }
+      if(doc.nextDay) applyRemoteNext(doc.nextDay);
     } finally { SYNC.applying = false; }
     syncMeta.at = Date.now();
     syncMeta.dayAt = syncMeta.at;
+    if(doc.nextDay) syncMeta.nextAt = Math.max(syncMeta.nextAt, +doc.nextDay.at || 0);
     syncSaveMeta();
+    promoteNext(false);
     renderChrome();
     applyProgressInstant();
   }
@@ -1464,7 +1630,7 @@
         { x: 692, y: 304 },
         { x: 850, y: 238 }
       ],
-      gym: { x: 918, y: 118 },
+      gym: { x: 918, y: 152 },
       door: { x: 886, y: 176 },
       pond: { x: 150, y: 148, rx: 118, ry: 50 },
       bounds: { x0: -430, x1: 1430, y0: -400, y1: 930 },
@@ -1493,7 +1659,7 @@
         { x: 214, y: 338 },
         { x: 418, y: 250 }
       ],
-      gym: { x: 524, y: 138 },
+      gym: { x: 524, y: 176 },
       door: { x: 492, y: 196 },
       pond: { x: 118, y: 236, rx: 80, ry: 34 },
       bounds: { x0: -260, x1: 960, y0: -220, y1: 1090 },
@@ -1609,25 +1775,17 @@
     el("path", { d:"M-7,-9 L2,-12 L4,-6 L-6,-4 Z", fill:"#d6dfcd" }, g);
   }
 
+  /* 체육관 — 실제 게임처럼 둥둥 떠 있는 3D 체육관 타워 그림을 지면에 세운다. */
+  var GYM_IMG_H = 148, GYM_IMG_W = 148 * (253 / 460);
   function drawGym(x, y){
     var g = el("g", { transform:"translate(" + x + "," + y + ")" }, scenery);
-    el("ellipse", { cx:0, cy:4, rx:52, ry:14, fill:"url(#gShadow)" }, g);
-    el("circle", { cx:0, cy:-64, r:78, fill:"url(#gHalo)", opacity:.32 }, g);
-    el("rect", { x:-40, y:-52, width:15, height:56, rx:6, fill:"#e9dabb" }, g);
-    el("rect", { x:25, y:-52, width:15, height:56, rx:6, fill:"#dccaa8" }, g);
-    el("path", { d:"M-42,-52 L-31,-70 L-20,-52 Z", fill:"#b48ad0" }, g);
-    el("path", { d:"M23,-52 L34,-70 L45,-52 Z", fill:"#a074c4" }, g);
-    el("rect", { x:-22, y:-80, width:44, height:84, rx:10, fill:"url(#gGym)", stroke:"#c3ae88", "stroke-width":2 }, g);
-    el("rect", { x:-13, y:-36, width:26, height:40, rx:11, fill:"#8a6f4a" }, g);
-    el("rect", { x:-9, y:-30, width:18, height:30, rx:8, fill:"#6b5435" }, g);
-    el("rect", { x:-14, y:-72, width:12, height:16, rx:5, fill:"#bfe6ff", stroke:"#8fb8cf" }, g);
-    el("rect", { x:4, y:-72, width:12, height:16, rx:5, fill:"#bfe6ff", stroke:"#8fb8cf" }, g);
-    el("path", { d:"M-30,-78 q30,-40 60,0 z", fill:"url(#gDome)" }, g);
-    el("ellipse", { cx:0, cy:-78, rx:30, ry:7, fill:"#e6b6ff" }, g);
-    el("circle", { cx:0, cy:-104, r:5.5, fill:"#ffd93b", stroke:"#c98a0d", "stroke-width":1.5 }, g);
-    el("rect", { x:-1.6, y:-136, width:3.2, height:32, rx:1.6, fill:"#8d7c62" }, g);
-    el("path", { class:"gymFlag", d:"M2,-136 L28,-128 L2,-119 Z", fill:"#ff6b57" }, g);
-    var badge = el("g", { transform:"translate(0,-154)" }, g);
+    el("ellipse", { cx:0, cy:3, rx:44, ry:12, fill:"url(#gShadow)" }, g);
+    el("circle", { cx:0, cy:-70, r:86, fill:"url(#gHalo)", opacity:.3 }, g);
+    var im = el("image", { x:(-GYM_IMG_W / 2).toFixed(1), y:-GYM_IMG_H, width:GYM_IMG_W.toFixed(1), height:GYM_IMG_H,
+      preserveAspectRatio:"xMidYMax meet" }, g);
+    im.setAttribute("href", "images/gym.png");
+    im.setAttributeNS(XLINK_NS, "xlink:href", "images/gym.png");
+    var badge = el("g", { transform:"translate(12,44)" }, g);
     el("rect", { x:-31, y:-11.5, width:62, height:23, rx:11.5, fill:"#7a2fa8", opacity:".94" }, badge);
     svgText(badge, { x:0, y:5, "text-anchor":"middle", "font-size":"12.5", "font-weight":"900", fill:"#fff", "font-family":"inherit" }, "체육관");
   }
@@ -1741,7 +1899,7 @@
   }
 
   /* 3D 포켓스톱 그림 — 발밑(y=4)을 지면에 맞추고 높이만 같게 두 장을 포갬니다. */
-  var STOP_IMG_H = 92, STOP_IMG_W = 65.1, STOP_IMG_Y = 4 - 92, STOP_IMG_X = -65.1 / 2;
+  var STOP_IMG_H = 110, STOP_IMG_W = 46.2, STOP_IMG_Y = 4 - 110, STOP_IMG_X = -46.2 / 2;
   function addStopArt(g, src, cls){
     var im = el("image", { "class":cls, x:STOP_IMG_X.toFixed(1), y:STOP_IMG_Y,
       width:STOP_IMG_W.toFixed(1), height:STOP_IMG_H, preserveAspectRatio:"xMidYMax meet" }, g);
@@ -1753,7 +1911,7 @@
     for(var i=0;i<LAYOUT.stops.length;i++){
       var s = LAYOUT.stops[i];
       var g = el("g", { class:"stop", transform:"translate(" + s.x + "," + s.y + ") scale(" + (LAYOUT.stopScale || 1) + ")" }, stopLayer);
-      var halo = el("ellipse", { class:"halo", cx:0, cy:-58, rx:62, ry:62, fill:"url(#gHalo)" }, g);
+      var halo = el("ellipse", { class:"halo", cx:0, cy:-78, rx:48, ry:48, fill:"url(#gHalo)" }, g);
       halo.style.animationDelay = (-(i*0.62)).toFixed(2) + "s";
       el("ellipse", { class:"stopShadow", cx:0, cy:5, rx:25, ry:8 }, g);
 
@@ -1762,7 +1920,7 @@
       addStopArt(body, "images/pokestop-blue.png", "psBlue");
       addStopArt(body, "images/pokestop-purple.png", "psPurple");
 
-      var check = el("g", { class:"stopCheck", transform:"translate(0,-72)" }, g);
+      var check = el("g", { class:"stopCheck", transform:"translate(0,-78)" }, g);
       el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
       el("path", { d:"M-6,0.5 L-1.6,5 L6.4,-5" }, check);
 
@@ -2487,16 +2645,44 @@
   }
 
   function fillEditForm(){
-    edTitle.value = labels.title;
-    edSub.value = labels.sub;
+    var src, title, sub;
+    if(ED_WHEN === "next" && nextHas()){
+      src = nextPlan.items; title = nextPlan.title; sub = nextPlan.sub;
+    } else if(ED_WHEN === "next"){
+      /* 아직 예약이 없으면 지금 오늘 여정을 복사해 온 상태로 시작한다. */
+      src = items; title = labels.title; sub = labels.sub;
+    } else {
+      src = items; title = labels.title; sub = labels.sub;
+    }
+    edTitle.value = title;
+    edSub.value = sub;
     edList.innerHTML = "";
-    for(var i=0;i<items.length;i++) edList.appendChild(editRow(items[i]));
+    for(var i=0;i<src.length;i++) edList.appendChild(editRow(src[i]));
     refillOps();
   }
-  function openEdit(){
+  function editSetWhen(when){
+    ED_WHEN = (when === "next") ? "next" : "today";
+    var tabs = editDialog.querySelectorAll(".etab");
+    for(var i=0;i<tabs.length;i++){
+      var on = tabs[i].getAttribute("data-when") === ED_WHEN;
+      tabs[i].classList.toggle("on", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var head = document.getElementById("editHeading");
+    if(head) head.textContent = ED_WHEN === "next" ? "📅 내일 미리 적기" : "✏️ 여정 편집";
+    var secLabel = document.getElementById("editSecLabel");
+    if(secLabel) secLabel.textContent = ED_WHEN === "next" ? "내일의 미션" : "오늘의 미션";
+    var hint = document.getElementById("editHint");
+    if(hint) hint.innerHTML = ED_WHEN === "next"
+      ? "내일의 여정을 <b>미리 적어</b> 둘 수 있어요. 지금 보이는 건 <b>오늘 여정을 복사</b>해 온 것이라 고칠 것만 고치면 돼요. <b>저장</b>을 누르면 내일 아침 이 여정으로 바뀝니다."
+      : "미션을 <b>추가·수정·삭제</b>하고 ▲▼로 순서를 바꿀 수 있어요. <b>저장</b>을 누르면 지도도 미션 수에 맞춰 바뀌고, 이미 체크한 미션은 그대로 남아요.";
+    fillEditForm();
+    paintNext();
+  }
+  function openEdit(when){
     closeCelebration();
     closeReset();
-    fillEditForm();
+    editSetWhen(when === "next" ? "next" : "today");
     editDialog.classList.add("show");
     editDialog.setAttribute("aria-hidden", "false");
     var scroll = editDialog.querySelector(".escroll");
@@ -2554,8 +2740,22 @@
     if(!next.length){ toast("미션은 최소 1개는 있어야 해요"); return; }
     if(next.length > MAX_ITEMS) next = next.slice(0, MAX_ITEMS);
 
-    labels.title = (edTitle.value || "").replace(/\s+/g, " ").trim() || DEFAULT_TITLE;
-    labels.sub = (edSub.value || "").replace(/\s+/g, " ").trim() || DEFAULT_SUB;
+    var title = (edTitle.value || "").replace(/\s+/g, " ").trim() || DEFAULT_TITLE;
+    var sub = (edSub.value || "").replace(/\s+/g, " ").trim() || DEFAULT_SUB;
+
+    /* 내일 탭: 오늘 여정은 그대로 두고 내일 예약만 바꾼다. */
+    if(ED_WHEN === "next"){
+      var target = tomorrowKey();
+      nextPlan = { targetDate: target, title: title, sub: sub, items: next, at: Date.now(), cleared: false };
+      saveNext();
+      closeEdit();
+      sfxCheck();
+      toast("내일(" + mmdd(target) + ") 여정을 미리 적어 뒀어요 · 미션 " + next.length + "개");
+      return;
+    }
+
+    labels.title = title;
+    labels.sub = sub;
     applyEditedItems(next);
     saveLabels();
     saveState();
@@ -2564,7 +2764,21 @@
     toast(blank ? "저장했어요 · 미션 " + TOTAL + "개 (빈 칸 " + blank + "개는 뺐어요)" : "저장했어요 · 미션 " + TOTAL + "개");
   }
 
-  document.getElementById("btnEdit").addEventListener("click", openEdit);
+  document.getElementById("btnEdit").addEventListener("click", function(){ openEdit("today"); });
+  var btnNext = document.getElementById("btnNext");
+  if(btnNext) btnNext.addEventListener("click", function(){ openEdit("next"); });
+  var etabBtns = editDialog.querySelectorAll(".etab");
+  for(var eti=0; eti<etabBtns.length; eti++){
+    (function(b){ b.addEventListener("click", function(){ editSetWhen(b.getAttribute("data-when")); }); })(etabBtns[eti]);
+  }
+  document.getElementById("etNextCancel").addEventListener("click", function(){
+    if(!nextHas()) return;
+    var t = nextPlan.targetDate;
+    nextPlan = { cleared:true, at: Date.now() };
+    saveNext();
+    if(ED_WHEN === "next") editSetWhen("next");
+    toast("내일(" + mmdd(t) + ") 예약을 지纈어요");
+  });
   document.getElementById("cancelEdit").addEventListener("click", closeEdit);
   document.getElementById("closeEditX").addEventListener("click", closeEdit);
   document.getElementById("restoreEdit").addEventListener("click", restoreEditDefaults);
@@ -2823,9 +3037,10 @@
   swSheet.addEventListener("click", function(e){ if(e.target === swSheet) closeSw(); });
   swLoad();
 
-  /* 날짜 바뀌면 자동 초기화 */
+  /* 날짜 바뀌면 자동 초기화 (내일 예약이 있으면 그 여정으로) */
   function checkDate(){
     if(state.date !== todayKey()){
+      if(promoteNext(false)) return;
       state.date = todayKey();
       state.done = freshDone();
       state.celebrated = false;
@@ -2866,6 +3081,7 @@
   /* ================= 시작 ================= */
   function boot(){
     loadLabels();
+    loadNext();
     TOTAL = items.length;
     loadState();
     document.getElementById("dateLine").textContent = prettyDate();
@@ -2884,10 +3100,26 @@
     });
     setInterval(checkDate, 20000);
     syncStart();
+    paintNext();
+    promoteNext(false);
     if(document.fonts && document.fonts.ready){
       document.fonts.ready.then(function(){ fitMap(); setHero(); updateStopLabels(); });
     }
   }
+
+  /* 바깥에서 상태를 확인하는 용도(시험·점검) */
+  window.PG = {
+    info: function(){ return { title: labels.title, sub: labels.sub, items: items.map(function(it){ return { id: it.id, name: it.name, icon: it.icon }; }), done: state.done.slice(), date: state.date, celebrated: state.celebrated }; },
+    openEdit: openEdit,
+    setWhen: editSetWhen,
+    saveEdit: saveEditForm,
+    nextPlan: function(){ return nextPlan; },
+    hasNext: nextHas,
+    promote: function(){ return promoteNext(true); },
+    today: todayKey,
+    tomorrow: tomorrowKey,
+    mmdd: mmdd
+  };
 
   boot();
 })();
