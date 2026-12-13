@@ -491,17 +491,12 @@
   #map .routeGold{fill:none;stroke:#ffce3a;stroke-width:6.5;stroke-linecap:round;opacity:.95;filter:url(#goldGlow)}
   #map .stop .stopShadow{fill:#1c4a24;opacity:.18}
   #map .stop .psBody{transform-box:fill-box;transform-origin:center bottom}
-  #map .stop .stopCheck path{fill:none;stroke:#2f8f36;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
-  #map .stop .stopCheck{opacity:0}
   #map .stop .halo{opacity:0}
   #map .stop.open .halo{opacity:.3;animation:haloPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   #map .stop.open .psBody{animation:stopBob 3.6s ease-in-out infinite}
   #map .stop.done .halo{opacity:.45;fill:url(#gHaloLilac)}
-  #map .stop.done .stopCheck{animation:checkIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes haloPulse{0%,100%{opacity:.32;transform:scale(.92)}50%{opacity:.6;transform:scale(1.06)}}
   @keyframes stopBob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-5px)}}
-  @keyframes checkIn{0%{opacity:0;transform:translate(0,-78px) scale(.2)}70%{opacity:1;transform:translate(0,-78px) scale(1.16)}100%{opacity:1;transform:translate(0,-78px) scale(1)}}
-  #map .stop .stopCheck{transform:translate(0,-78px)}
 
   .heroInner{animation:heroBob 1.5s ease-in-out infinite}
   @keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -1956,10 +1951,6 @@
       body.style.animationDelay = (-(i*0.45)).toFixed(2) + "s";
       addStopArt(body, "images/pokestop-blue.png", "psBlue");
       addStopArt(body, "images/pokestop-purple.png", "psPurple");
-
-      var check = el("g", { class:"stopCheck", transform:"translate(0,-78)" }, g);
-      el("circle", { cx:0, cy:0, r:12.5, fill:"#fff", stroke:"#7ccf5a", "stroke-width":2.4 }, check);
-      el("path", { d:"M-6,0.5 L-1.6,5 L6.4,-5" }, check);
 
       var ttl = el("title", {}, g);
       stopLabelNodes[i] = { g:g, title:ttl };
