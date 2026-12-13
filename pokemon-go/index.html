@@ -426,7 +426,7 @@
     #swSheet .swsub{min-height:54px}
   }
 
-  /* 포켓스톱 — 3D 이미지(미완료 파랑 / 완료 보라). 지도 위에는 글자 이름표를 두지 않는다. */
+  /* 포켓스톱 — 3D 이미지(미완료 파랑 / 완료 연보라). 지도 위에는 글자 이름표를 두지 않는다. */
   #map .stop .psBlue{opacity:1;transition:opacity .32s ease}
   #map .stop .psPurple{opacity:0;transition:opacity .32s ease}
   #map .stop.done .psBlue{opacity:0}
@@ -1822,7 +1822,7 @@
     im.setAttribute("href", "images/gym.png");
     im.setAttributeNS(XLINK_NS, "xlink:href", "images/gym.png");
     var badge = el("g", { transform:"translate(12,44)" }, g);
-    el("rect", { x:-31, y:-11.5, width:62, height:23, rx:11.5, fill:"#7a2fa8", opacity:".94" }, badge);
+    el("rect", { x:-31, y:-11.5, width:62, height:23, rx:11.5, fill:"#c62828", opacity:".94" }, badge);
     svgText(badge, { x:0, y:5, "text-anchor":"middle", "font-size":"12.5", "font-weight":"900", fill:"#fff", "font-family":"inherit" }, "체육관");
   }
 
@@ -2245,9 +2245,11 @@
       goldPaths[i].setAttribute("stroke-dashoffset", (1 - f).toFixed(4));
       goldPaths[i].setAttribute("opacity", f > 0.004 ? 1 : 0);
     }
+    /* 체크는 미션 순서와 상관없이 "완료한 개수"만큼 앞에서부터 차례로.
+       트레이너가 그 포켓스톱에 닿는 순간 파란색에서 연보라색으로 바뀐다. */
     for(var s=0;s<stopNodes.length;s++){
       var node = stopNodes[s];
-      var done = !!state.done[s];
+      var done = s < curProgress - 0.02;
       node.classList.toggle("done", done);
       node.classList.toggle("open", !done);
     }
@@ -2401,7 +2403,8 @@
 
     if(state.done[i]){
       sfxCheck();
-      flyBall(card, LAYOUT.stops[i], true);
+      var nDone = Math.min(TOTAL, countDone());
+      flyBall(card, LAYOUT.stops[Math.max(0, nDone - 1)], true);
       bumpHud();
     } else {
       sfxUncheck();
