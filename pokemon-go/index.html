@@ -496,7 +496,7 @@
   #map .stop .halo{opacity:0}
   #map .stop.open .halo{opacity:.3;animation:haloPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   #map .stop.open .psBody{animation:stopBob 3.6s ease-in-out infinite}
-  #map .stop.done .halo{opacity:.4}
+  #map .stop.done .halo{opacity:.45;fill:url(#gHaloLilac)}
   #map .stop.done .stopCheck{animation:checkIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes haloPulse{0%,100%{opacity:.32;transform:scale(.92)}50%{opacity:.6;transform:scale(1.06)}}
   @keyframes stopBob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-5px)}}
@@ -821,6 +821,7 @@
           <linearGradient id="gGym" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3e0"/><stop offset="1" stop-color="#d9c6a4"/></linearGradient>
           <linearGradient id="gDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dd93ff"/><stop offset="0.6" stop-color="#a54fd1"/><stop offset="1" stop-color="#7a2fa8"/></linearGradient>
           <radialGradient id="gHalo"><stop offset="0" stop-color="#fff9c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe66d" stop-opacity=".45"/><stop offset="1" stop-color="#ffe66d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gHaloLilac"><stop offset="0" stop-color="#efd6ff" stop-opacity=".95"/><stop offset=".55" stop-color="#d3a6f2" stop-opacity=".42"/><stop offset="1" stop-color="#c890e0" stop-opacity="0"/></radialGradient>
           <radialGradient id="gShadow"><stop offset="0" stop-color="#1f4a22" stop-opacity=".45"/><stop offset="1" stop-color="#1f4a22" stop-opacity="0"/></radialGradient>
           <radialGradient id="gPatchL"><stop offset="0" stop-color="#bff08f" stop-opacity=".95"/><stop offset=".7" stop-color="#bff08f" stop-opacity=".35"/><stop offset="1" stop-color="#bff08f" stop-opacity="0"/></radialGradient>
           <radialGradient id="gPatchD"><stop offset="0" stop-color="#5aa93c" stop-opacity=".75"/><stop offset=".7" stop-color="#5aa93c" stop-opacity=".28"/><stop offset="1" stop-color="#5aa93c" stop-opacity="0"/></radialGradient>
