@@ -1712,9 +1712,55 @@
     '2027-02-26': 'P3 ~83p', '2027-03-02': 'P3 ~87p', '2027-03-03': 'P3 ~91p',
     '2027-03-04': 'P3 ~95p', '2027-03-05': 'P3 ~99p'
   };
+
+  /* ---------------- 겨울방학 일정 미니앱이 고친 내용(공용 빈 store.winterPlan) ----------------
+     날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...} }
+     값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다. */
+  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv'];
+  function winterPlanNorm(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    WP_SUBJECTS.forEach(function (key) {
+      var src = raw[key];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+      var o = {};
+      Object.keys(src).forEach(function (k) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof src[k] === 'string') o[k] = src[k];
+      });
+      if (Object.keys(o).length) out[key] = o;
+    });
+    return out;
+  }
+  function winterPlanGet() { return winterPlanNorm(store && store.winterPlan); }
+  function winterPlanText(key, k) {
+    var wp = winterPlanGet();
+    if (wp[key] && Object.prototype.hasOwnProperty.call(wp[key], k)) {
+      var v = wp[key][k];
+      return (typeof v === 'string' && v !== '') ? v : null;
+    }
+    return undefined;  /* 수정본 없음 → 기본 표 */
+  }
+  function effectivePlanText(key, baseMap, k) {
+    var ov = winterPlanText(key, k);
+    if (ov !== undefined) return ov;
+    var b = baseMap && baseMap[k];
+    return (typeof b === 'string' && b !== '') ? b : null;
+  }
+  function effectivePlanKeys(key, baseMap) {
+    var set = {};
+    Object.keys(baseMap || {}).forEach(function (k) { if (baseMap[k]) set[k] = 1; });
+    var wp = winterPlanGet();
+    var o = wp[key];
+    if (o) Object.keys(o).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      if (o[k] !== '') set[k] = 1; else delete set[k];
+    });
+    return Object.keys(set).sort();
+  }
+
   function isMegaItem(it) { return !!it && (it.id === MV_ID || /메가어휘력/.test(it.label || '')); }
   function megaInfo(k) {
-    var raw = MV_PLAN[k];
+    var raw = effectivePlanText('mv', MV_PLAN, k);
     if (!raw) return null;
     var m = /^(P\d)\s+(~\d+p)$/.exec(raw);
     return m ? { book: m[1], amount: m[2] } : { book: '', amount: raw };
@@ -1796,7 +1842,10 @@
     for (var i = 0; i < PLAN_SUBJECTS.length; i++) if (PLAN_SUBJECTS[i].key === key) return PLAN_SUBJECTS[i];
     return null;
   }
-  function planInfo(sub, k) { return sub.plan[k] ? { book: '', amount: sub.plan[k] } : null; }
+  function planInfo(sub, k) {
+    var text = effectivePlanText(sub.key, sub.plan, k);
+    return text ? { book: '', amount: text } : null;
+  }
   function planBucket(sub) {
     store[sub.key] = store[sub.key] || { done: {}, skip: {} };
     return store[sub.key];
@@ -1821,10 +1870,12 @@
     var cut = new Date();
     cut.setDate(cut.getDate() - 6);
     var cutKey = dateKey(cut);
-    Object.keys(sub.plan).sort().forEach(function (k) {
+    effectivePlanKeys(sub.key, sub.plan).forEach(function (k) {
       if (k < PL_START || k > tk || k < cutKey) return;
       if (planIsDone(sub, k) || planIsSkip(sub, k)) return;
-      out.push({ key: k, info: planInfo(sub, k) });
+      var info = planInfo(sub, k);
+      if (!info) return;
+      out.push({ key: k, info: info });
     });
     return out;
   }
@@ -1852,10 +1903,12 @@
   }
   function mvPending() {
     var tk = dateKey(new Date()), out = [];
-    Object.keys(MV_PLAN).sort().forEach(function (k) {
+    effectivePlanKeys('mv', MV_PLAN).forEach(function (k) {
       if (k > tk || k < MV_START) return;
       if (mvIsDone(k) || mvIsSkip(k)) return;
-      out.push({ key: k, info: megaInfo(k) });
+      var info = megaInfo(k);
+      if (!info) return;
+      out.push({ key: k, info: info });
     });
     return out;
   }
@@ -1863,14 +1916,16 @@
     var tk = dateKey(new Date()), out = [], cut = new Date();
     cut.setDate(cut.getDate() - 3);
     var cutKey = dateKey(cut);
-    Object.keys(MV_PLAN).sort().forEach(function (k) {
+    effectivePlanKeys('mv', MV_PLAN).forEach(function (k) {
       if (k > tk || k < MV_START) return;
+      var info = megaInfo(k);
+      if (!info) return;
       var done = mvIsDone(k), skip = mvIsSkip(k);
       var pending = !done && !skip;
       if (pending || k === tk) {
-        out.push({ key: k, info: megaInfo(k), done: done, skip: skip, pending: pending, today: k === tk });
+        out.push({ key: k, info: info, done: done, skip: skip, pending: pending, today: k === tk });
       } else if (k >= cutKey) {
-        out.push({ key: k, info: megaInfo(k), done: done, skip: skip, pending: false, today: false });
+        out.push({ key: k, info: info, done: done, skip: skip, pending: false, today: false });
       }
     });
     return out;
@@ -1881,11 +1936,11 @@
     var past = 0, todayPend = false;
     pend.forEach(function (r) { if (r.key === tk) todayPend = true; else past++; });
     if (!pend.length) {
-      var rest = (tk < MV_START || tk > MV_END || !MV_PLAN[tk]);
+      var rest = (tk < MV_START || tk > MV_END || !effectivePlanText('mv', MV_PLAN, tk));
       return { txt: rest ? '쉬는 날' : '오늘 분량 완료!', rest: rest, warn: false };
     }
     if (past > 0) return { txt: '밀린 ' + past + '건' + (todayPend ? ' + 오늘' : ''), rest: false, warn: true };
-    return { txt: '오늘 ' + MV_PLAN[tk], rest: false, warn: false };
+    return { txt: '오늘 ' + effectivePlanText('mv', MV_PLAN, tk), rest: false, warn: false };
   }
   function mvDayKo(k) {
     var p = k.split('-');
@@ -2068,6 +2123,7 @@
       rd: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
+      winterPlan: winterPlanNorm(raw && raw.winterPlan),
       nextDay: normalizeNextDay(raw && raw.nextDay),
       seed: { week: !!(raw && raw.seed && raw.seed.week) },
       collection: {},
@@ -2383,6 +2439,8 @@
     if (inc.nextDay && (!store.nextDay || (inc.nextDay.at || 0) > (store.nextDay.at || 0))) {
       store.nextDay = clone(inc.nextDay);
     }
+    /* 겨울방학 일정 수정본은 더 새로운 판(inc)의 것을 그대로 쓴다(기본값으로 되돌린 것도 따라간다). */
+    store.winterPlan = winterPlanNorm(inc.winterPlan);
     promoteNextDay();
   }
 
@@ -2790,7 +2848,7 @@
       }).join('');
     }
     var nextKey = null;
-    Object.keys(MV_PLAN).sort().forEach(function (k) { if (!nextKey && k > tk) nextKey = k; });
+    effectivePlanKeys('mv', MV_PLAN).forEach(function (k) { if (!nextKey && k > tk) nextKey = k; });
     var next = $('#mvNext');
     if (next) {
       if (nextKey) {
@@ -4468,7 +4526,7 @@
     },
     plan: {
       items: function () {
-        return PLAN_SUBJECTS.map(function (s) { return { key: s.key, id: s.id, label: s.label, start: PL_START, end: PL_END, days: Object.keys(s.plan).length }; });
+        return PLAN_SUBJECTS.map(function (s) { return { key: s.key, id: s.id, label: s.label, start: PL_START, end: PL_END, days: effectivePlanKeys(s.key, s.plan).length }; });
       },
       pending: function (key) {
         var s = planSubjectByKey(key);
@@ -4491,6 +4549,10 @@
       }
     },
     celebrate: celebrateIfAllDone,
+    winter: {
+      plan: function () { return clone(store.winterPlan || {}); },
+      text: function (key, k) { return effectivePlanText(key, (key === 'mv' ? MV_PLAN : (planSubjectByKey(key) || {}).plan), k); }
+    },
     sync: {
       state: function () {
         return {
