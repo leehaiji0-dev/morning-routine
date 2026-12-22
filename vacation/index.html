@@ -45,7 +45,7 @@
   }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   input { font: inherit; color: inherit; }
-  h1, h2, p { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
   [hidden] { display: none !important; }
   :focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
 
@@ -147,10 +147,22 @@
   .pill.sync.off { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
   .pill.sync.off .dot { background: var(--bad); }
 
-  /* ── sub bar ── */
-  .subbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
-  .sub-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .sub-left h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; }
+  /* ── tabs + sub bar ── */
+  .subbar { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 2px; min-width: 0; }
+  .tabs { flex: none; display: inline-flex; background: var(--fill); border-radius: 15px; padding: 4px; gap: 4px; }
+  .tab {
+    min-height: 44px;
+    min-width: 84px;
+    padding: 0 20px;
+    border-radius: 11px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .sub-left { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .sub-left h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; }
   .count {
     font-size: 15px;
     font-weight: 800;
@@ -160,8 +172,11 @@
     padding: 5px 13px;
     border-radius: 999px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
-  .sub-right { display: flex; gap: 8px; }
+  .sub-right { display: flex; gap: 8px; flex: none; }
   .btn {
     min-height: 46px;
     padding: 0 18px;
@@ -189,7 +204,7 @@
     overflow-y: auto;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(215px, 1fr);
+    grid-auto-rows: minmax(196px, 1fr);
     gap: 12px;
     padding: 2px 2px 4px;
   }
@@ -212,10 +227,10 @@
     background: var(--card);
     border: 1.5px solid var(--line);
     border-radius: 22px;
-    padding: 15px 15px 13px;
+    padding: 13px 15px 11px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 7px;
     text-align: left;
     min-width: 0;
     min-height: 0;
@@ -248,18 +263,43 @@
   .chip[data-t="기타"] { background: #ECEFF3; color: #4A535E; }
   .card.is-now .chip { background: transparent; color: inherit; border: 1.5px solid currentColor; }
   .c-title {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 800;
-    line-height: 1.28;
+    line-height: 1.26;
     letter-spacing: -0.025em;
     word-break: keep-all;
     overflow-wrap: break-word;
     flex: 1;
     min-height: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .c-actual {
+    width: 100%;
+    min-height: 36px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .72);
+    border: 1.5px solid var(--done-line);
+    color: var(--done-text);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+  .c-actual .ca-t { flex: none; }
+  .c-actual .ca-x { min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+  .c-actual-static {
+    display: flex; align-items: center; height: 36px; padding: 0 9px;
+    border-radius: 11px; background: rgba(255, 255, 255, .72); border: 1.5px solid var(--done-line);
+    color: var(--done-text); font-size: 13px; font-weight: 800;
   }
   .c-acts { display: flex; gap: 5px; align-items: center; }
   .cbtn {
@@ -280,13 +320,130 @@
     transition: transform .1s ease-out;
   }
   .cbtn:active { transform: scale(.95); }
-  .cbtn.grow { flex: 1; }
+  .cbtn.grow { flex: 1; min-width: 0; }
   .cbtn[data-act="edit"], .cbtn[data-act="del"] { font-size: 17px; padding: 0 6px; }
   .cbtn.done-on { background: var(--done-line); color: #FFFFFF; }
   .cbtn.alarm-on { background: var(--key); color: var(--on-key); }
   .cbtn.alarm-off { color: var(--quiet); }
   .card.is-now .cbtn { background: rgba(128, 128, 128, .24); color: inherit; }
   .card.is-now .cbtn.done-on { background: var(--done-line); color: #FFFFFF; }
+
+  /* ── today: direct records & outings strip ── */
+  .todayextra {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 7px 8px 7px 14px;
+    min-width: 0;
+  }
+  .tx-head { font-size: 13px; font-weight: 800; color: var(--quiet); white-space: nowrap; flex: none; }
+  .tx-list { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 1px 0; }
+  .tx-empty { font-size: 13px; color: var(--faint); font-weight: 700; white-space: nowrap; }
+  .txchip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 13px;
+    background: var(--fill);
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .txchip .tx-time { color: var(--quiet); font-weight: 800; }
+  .txchip .tx-note { color: var(--quiet); font-weight: 700; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  .tx-btns { display: flex; gap: 6px; flex: none; }
+  .txbtn {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .txbtn.primary { background: var(--key); color: var(--on-key); border-color: var(--key); }
+
+  /* ── log view ── */
+  .logview {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 2px 2px 6px;
+  }
+  .datebar { flex: none; display: flex; align-items: center; gap: 8px; }
+  .dnav {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--card); border: 1.5px solid var(--line);
+    font-size: 19px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .dnav:disabled { opacity: .3; }
+  .datecur { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; padding: 0 6px; white-space: nowrap; }
+  .todaybadge {
+    display: inline-block; font-size: 12.5px; font-weight: 800; padding: 4px 10px;
+    border-radius: 999px; background: var(--key); color: var(--on-key); margin-left: 8px; vertical-align: 3px;
+  }
+  .dtoday {
+    margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 14px;
+    background: var(--card); border: 1.5px solid var(--line); font-size: 14.5px; font-weight: 800;
+  }
+  .datechips { flex: none; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; min-width: 0; }
+  .dchip {
+    flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--card); border: 1.5px solid var(--line);
+    font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .dchip small { font-size: 11.5px; font-weight: 700; opacity: .72; }
+  .dchip[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
+  .loggrid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .logcol {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 20px;
+    padding: 10px 12px 11px; display: flex; flex-direction: column; gap: 7px; min-width: 0;
+  }
+  .logcol h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: baseline; gap: 8px; padding: 0 4px; }
+  .logcol h3 span { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .lrows { display: flex; flex-direction: column; gap: 5px; }
+  .lrow {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: var(--fill); border-radius: 14px; padding: 5px 10px; min-height: 46px; min-width: 0;
+    transition: transform .1s ease-out;
+  }
+  .lrow:active { transform: scale(.99); }
+  .lrow.done-bg { background: var(--done-bg); }
+  .lrow.ghost { opacity: .62; cursor: default; }
+  .ltime { flex: none; width: 82px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+  .ltime i { font-style: normal; font-weight: 700; color: var(--quiet); font-size: 12.5px; display: block; }
+  .lmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ltitle { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lsub { font-size: 11.5px; font-weight: 700; color: var(--quiet); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ltag {
+    flex: none; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .ltag.outing { background: var(--key); color: var(--on-key); }
+  .ltag.study { background: #E3EBFC; color: #1D4AC8; }
+  .ltag.ok { background: var(--ok-bg); color: var(--ok); }
+  .ltag.miss { background: var(--card); color: var(--quiet); border: 1.5px solid var(--line); }
+  .lempty { font-size: 13.5px; font-weight: 700; color: var(--faint); padding: 16px 6px; text-align: center; }
+  .laddrow { display: flex; gap: 8px; }
+  .laddrow .laddbtn { flex: 1; min-width: 0; }
+  .laddbtn {
+    width: 100%; min-height: 46px; border-radius: 13px;
+    border: 1.5px dashed var(--line); background: transparent;
+    font-size: 14px; font-weight: 800; color: var(--quiet);
+  }
 
   /* ── overlays & modals ── */
   .overlay {
@@ -363,6 +520,19 @@
   .modal-foot .spacer { flex: 1; }
   .confirm-msg { font-size: 19px; font-weight: 800; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; }
 
+  /* record modal */
+  .kindtabs { display: flex; gap: 8px; }
+  .kchip {
+    min-height: 46px; flex: 1; border-radius: 14px; background: var(--fill);
+    font-size: 15.5px; font-weight: 800; border: 1.5px solid transparent;
+  }
+  .kchip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .recplan { font-size: 14.5px; font-weight: 800; color: var(--quiet); background: var(--fill); border-radius: 12px; padding: 10px 12px; }
+  .recdate { font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .rec-extra { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: -4px; }
+  .linkbtn { min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 800; color: var(--quiet); border-radius: 10px; }
+  .linkbtn.danger { color: var(--bad); }
+
   /* ── alarm modal ── */
   .overlay.alarm { background: rgba(10, 12, 16, .72); z-index: 80; }
   .alarm-card {
@@ -417,18 +587,25 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ── narrower screens (fallback) ── */
-  @media (max-width: 1040px) {
+  @media (max-width: 1100px) {
     body { overflow: auto; }
     .app { height: auto; min-height: 100vh; overflow: visible; }
     .topbar { grid-template-columns: 1fr; gap: 12px; }
     .ctrls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); overflow: visible; }
+    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(190px, auto); overflow: visible; }
     .clock { font-size: 46px; }
+    .subbar { flex-wrap: wrap; }
+    .loggrid { grid-template-columns: 1fr; }
+    .logview { overflow: visible; }
   }
   @media (max-width: 620px) {
     .board { grid-template-columns: 1fr; }
     .subbar { flex-direction: column; align-items: stretch; }
+    .sub-left { justify-content: space-between; }
     .sub-right { justify-content: flex-end; }
+    .todayextra { flex-wrap: wrap; }
+    .tx-list { flex-basis: 100%; order: 3; }
+    .tx-btns { margin-left: auto; }
   }
 </style>
 </head>
@@ -456,17 +633,54 @@
   </header>
 
   <section class="subbar">
+    <div class="tabs" role="tablist" aria-label="화면 전환">
+      <button class="tab" id="tabToday" type="button" role="tab" aria-selected="true" data-tab="today">오늘</button>
+      <button class="tab" id="tabLog" type="button" role="tab" aria-selected="false" data-tab="log">기록</button>
+    </div>
     <div class="sub-left">
-      <h1>오늘의 방학 시간표</h1>
+      <h1 id="subTitle">오늘의 방학 시간표</h1>
       <span class="count" id="doneCount">0 / 0 완료</span>
     </div>
-    <div class="sub-right">
+    <div class="sub-right" id="todayActs">
       <button class="btn ghost" id="resetBtn" type="button">기본 틀 되돌리기</button>
       <button class="btn primary" id="addBtn" type="button">+ 일정 추가</button>
     </div>
   </section>
 
   <main class="board" id="board" aria-live="polite"></main>
+
+  <section class="todayextra" id="todayExtra" aria-label="오늘 직접 기록과 다녀온 곳">
+    <span class="tx-head">오늘 직접 기록 · 다녀온 곳</span>
+    <div class="tx-list" id="txList"></div>
+    <div class="tx-btns">
+      <button class="txbtn" id="txAddRec" type="button">+ 기록 추가</button>
+      <button class="txbtn primary" id="txAddOuting" type="button">+ 다녀온 곳 추가</button>
+    </div>
+  </section>
+
+  <section class="logview" id="logView" hidden aria-label="날짜별 기록">
+    <div class="datebar">
+      <button class="dnav" id="datePrev" type="button" aria-label="이전 날짜">◀</button>
+      <div class="datecur" id="dateCur">오늘</div>
+      <button class="dnav" id="dateNext" type="button" aria-label="다음 날짜">▶</button>
+      <button class="dtoday" id="dateToday" type="button">오늘로</button>
+    </div>
+    <div class="datechips" id="dateChips"></div>
+    <div class="loggrid">
+      <section class="logcol">
+        <h3>계획 <span id="planSum"></span></h3>
+        <div class="lrows" id="planRows"></div>
+      </section>
+      <section class="logcol">
+        <h3>직접 기록 · 다녀온 곳 <span id="outSum"></span></h3>
+        <div class="lrows" id="extraRows"></div>
+        <div class="laddrow">
+          <button class="laddbtn" id="logAddRec" type="button">+ 기록 추가</button>
+          <button class="laddbtn" id="logAddOuting" type="button">+ 다녀온 곳 추가</button>
+        </div>
+      </section>
+    </div>
+  </section>
 </div>
 
 <!-- 일정 추가·수정 -->
@@ -497,6 +711,41 @@
       <span class="spacer"></span>
       <button class="btn ghost" id="edCancel" type="button">취소</button>
       <button class="btn primary" id="edSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 기록 수정·추가 -->
+<div class="overlay" id="recOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <h2 id="recTitle">기록 추가</h2>
+    <div class="kindtabs" id="recKinds" hidden>
+      <button class="kchip" type="button" data-kind="study" aria-pressed="true">공부 · 할 일</button>
+      <button class="kchip" type="button" data-kind="outing" aria-pressed="false">다녀온 곳</button>
+    </div>
+    <p class="recplan" id="recPlan" hidden></p>
+    <label class="fld"><span id="recTitleLbl">한 일</span><input id="rTitle" type="text" maxlength="40" placeholder="예: 수학 문제집 2장" autocomplete="off"></label>
+    <div class="fld" id="recSingleWrap" hidden><span>완료 시각</span><input id="rTime" type="time" step="60"></div>
+    <div class="fld" id="recRangeWrap">
+      <span id="recRangeLbl">다녀온 시각 (끝은 비워도 돼요)</span>
+      <div class="time-row">
+        <input id="rStart" type="time" step="60" aria-label="시작 시각">
+        <span class="tilde">~</span>
+        <input id="rEnd" type="time" step="60" aria-label="끝 시각">
+      </div>
+    </div>
+    <label class="fld"><span>한 줄 메모 (선택)</span><input id="rNote" type="text" maxlength="80" placeholder="예: 재미있었어!" autocomplete="off"></label>
+    <p class="recdate" id="recDateTxt"></p>
+    <p class="err" id="rErr" role="alert" hidden></p>
+    <div class="rec-extra" id="recExtra" hidden>
+      <button class="linkbtn" id="recToSched" type="button">시간표 일정 고치기 ✏️</button>
+      <button class="linkbtn danger" id="recToggleDone" type="button">완료 해제</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger-text" id="recDel" type="button" hidden>삭제</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="recCancel" type="button">취소</button>
+      <button class="btn primary" id="recSave" type="button">저장</button>
     </div>
   </div>
 </div>
@@ -544,12 +793,14 @@
     { id: 'd7', start: '11:20', end: '11:30', title: '쉬는 시간', type: '휴식', alarm: true },
     { id: 'd8', start: '11:30', end: '12:00', title: '4교시 공부 · 오전 마무리', type: '공부', alarm: true }
   ];
+  var LOG_START_DATE = '2026-12-21'; /* 방학 시간표 시작일 — 기록 탭 날짜 이동의 첫 날 */
 
   var LS_BASE = 'kh_vacation_base_v1';
   var LS_PENDING = 'kh_vacation_pending_v1';
   var LS_SOUND = 'kh_vacation_sound_v1';
   var LS_WAKE = 'kh_vacation_wake_v1';
   var LS_RUNG = 'kh_vacation_rung_v1';
+  var LS_LOGDAY = 'kh_vacation_logday_v1';
 
   /* 방학 시간표 전용 jsonstorage 빈 (데일리·포켓몬고 빈과 별개) */
   var SYNC_URL = 'https://jsonstorage.com/dMtTZXEhWgG-uO';
@@ -571,6 +822,13 @@
     var w = ['일', '월', '화', '수', '목', '금', '토'];
     return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w[d.getDay()] + '요일';
   }
+  function koDateShort(d) {
+    var w = ['일', '월', '화', '수', '목', '금', '토'];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w[d.getDay()] + '요일';
+  }
+  function parseDateKey(k) { var p = String(k).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(key, n) { var d = parseDateKey(key); d.setDate(d.getDate() + n); return todayKey(d); }
+  function nowHHMM() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
   function toMin(hhmm) {
     if (!/^\d{2}:\d{2}$/.test(hhmm || '')) return -1;
     var p = hhmm.split(':'); var h = +p[0], m = +p[1];
@@ -578,6 +836,8 @@
     return h * 60 + m;
   }
   function fromMin(mm) { mm = Math.max(0, Math.min(23 * 60 + 59, Math.round(mm))); return pad2(Math.floor(mm / 60)) + ':' + pad2(mm % 60); }
+  function hm(v) { return (/^\d{2}:\d{2}$/.test(v || '') && toMin(v) >= 0) ? v : ''; }
+  function txt(v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -610,8 +870,59 @@
     arr.sort(function (a, b) { return toMin(a.start) - toMin(b.start) || toMin(a.end) - toMin(b.end); });
     return arr;
   }
+
+  /* 로그 항목 하나 — 종류: plan(시간표 블록) / study(직접 적은 공부·할 일) / outing(다녀온 곳) */
+  function normLogEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    var kind = (e.kind === 'plan' || e.kind === 'study' || e.kind === 'outing') ? e.kind : (e.slotId ? 'plan' : 'study');
+    var slotId = (kind === 'plan' && e.slotId != null && e.slotId !== '') ? String(e.slotId) : null;
+    if (kind === 'plan' && !slotId) kind = 'study';
+    return {
+      id: String(e.id || ('l' + Math.random().toString(36).slice(2, 10))),
+      kind: kind,
+      slotId: slotId,
+      planStart: hm(e.planStart),
+      planEnd: hm(e.planEnd),
+      planTitle: txt(e.planTitle, 60),
+      actualTitle: txt(e.actualTitle, 60),
+      done: kind === 'plan' ? !!e.done : true,
+      completedAt: hm(e.completedAt),
+      startAt: hm(e.startAt),
+      endAt: hm(e.endAt),
+      note: txt(e.note, 120),
+      updatedAt: (typeof e.updatedAt === 'number' && e.updatedAt > 0) ? e.updatedAt : 0
+    };
+  }
+  function normLogs(logs) {
+    var out = {};
+    if (logs && typeof logs === 'object' && !Array.isArray(logs)) {
+      Object.keys(logs).forEach(function (k) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(logs[k])) return;
+        var arr = [];
+        logs[k].forEach(function (e) { var n = normLogEntry(e); if (n) arr.push(n); });
+        if (arr.length) out[k] = arr;
+      });
+    }
+    return out;
+  }
+  function logTime(e) {
+    if (e.kind === 'plan') return toMin(e.planStart) >= 0 ? toMin(e.planStart) : 9999;
+    var t = toMin(e.startAt); if (t >= 0) return t;
+    t = toMin(e.completedAt); if (t >= 0) return t;
+    t = toMin(e.endAt); if (t >= 0) return t;
+    return 9999;
+  }
+  function sortLogs(arr) {
+    arr.sort(function (a, b) {
+      var ta = logTime(a), tb = logTime(b);
+      if (ta !== tb) return ta - tb;
+      if (a.kind !== b.kind) return a.kind === 'plan' ? -1 : 1;
+      return 0;
+    });
+    return arr;
+  }
   function normStore(s) {
-    var out = { blocks: [], done: { date: '', ids: [] } };
+    var out = { blocks: [], done: { date: '', ids: [] }, logs: {} };
     if (s && Array.isArray(s.blocks)) {
       s.blocks.forEach(function (b, i) { var n = normBlock(b, i); if (n) out.blocks.push(n); });
       sortBlocks(out.blocks);
@@ -622,10 +933,63 @@
       out.done.date = typeof s.done.date === 'string' ? s.done.date : '';
       out.done.ids = Array.isArray(s.done.ids) ? s.done.ids.map(String) : [];
     }
+    out.logs = normLogs(s && s.logs);
     return out;
   }
+
+  function planEntryId(date, slotId) { return 'p-' + date + '-' + slotId; }
+  function dayLogs(st, date) { if (!st.logs) st.logs = {}; if (!st.logs[date]) st.logs[date] = []; return st.logs[date]; }
+  function findPlanEntry(arr, slotId) {
+    for (var i = 0; i < arr.length; i++) if (arr[i].kind === 'plan' && arr[i].slotId === slotId) return arr[i];
+    return null;
+  }
+  function findLogEntry(arr, id) {
+    if (!arr) return null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function syncLegacyDone(st, dk) {
+    if (st.done && st.done.date === dk) {
+      var arr = st.logs[dk] || [];
+      st.done.ids = arr.filter(function (e) { return e.kind === 'plan' && e.done; }).map(function (e) { return e.slotId; });
+    }
+  }
+  /* 오늘 시간표(blocks)와 그날의 plan 기록을 맞춘다 — 없는 블록은 done:false로 만들고, 제목·시간이 바뀌면 따라 고친다 */
+  function reconcilePlan(st, date, ms) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
+    if (!st.logs) st.logs = {};
+    var arr = st.logs[date] ? st.logs[date].slice() : [];
+    var bySlot = {};
+    st.blocks.forEach(function (b) { bySlot[b.id] = b; });
+    arr = arr.filter(function (e) { return !(e.kind === 'plan' && !bySlot[e.slotId] && !e.done); });
+    st.blocks.forEach(function (b) {
+      var e = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].kind === 'plan' && arr[i].slotId === b.id) { e = arr[i]; break; }
+      if (e) {
+        var changed = false;
+        if (e.planStart !== b.start) { e.planStart = b.start; changed = true; }
+        if (e.planEnd !== b.end) { e.planEnd = b.end; changed = true; }
+        if (e.planTitle !== b.title) {
+          if (!e.actualTitle || e.actualTitle === e.planTitle) e.actualTitle = b.title;
+          e.planTitle = b.title; changed = true;
+        }
+        if (changed) e.updatedAt = Math.max(e.updatedAt || 0, ms || 0);
+      } else {
+        arr.push(normLogEntry({
+          id: planEntryId(date, b.id), kind: 'plan', slotId: b.id,
+          planStart: b.start, planEnd: b.end, planTitle: b.title, actualTitle: b.title,
+          done: false, completedAt: '', note: '', updatedAt: ms || 0
+        }));
+      }
+    });
+    if (arr.length) { sortLogs(arr); st.logs[date] = arr; } else { delete st.logs[date]; }
+  }
+
   function applyOp(st, op) {
     try {
+      if (!op || typeof op !== 'object') return st;
+      var ms = typeof op.ms === 'number' ? op.ms : Date.now();
+      var dk = /^\d{4}-\d{2}-\d{2}$/.test(op.date || '') ? op.date : todayKey();
       if (op.k === 'set' && op.block) {
         var b = normBlock(op.block, 0);
         if (!b) return st;
@@ -635,29 +999,112 @@
         }
         if (!found) st.blocks.push(b);
         sortBlocks(st.blocks);
+        reconcilePlan(st, dk, ms);
       } else if (op.k === 'del') {
         st.blocks = st.blocks.filter(function (x) { return x.id !== op.id; });
         st.done.ids = st.done.ids.filter(function (x) { return x !== op.id; });
+        reconcilePlan(st, dk, ms);
       } else if (op.k === 'reset') {
         st.blocks = clone(DEFAULT_BLOCKS);
+        reconcilePlan(st, dk, ms);
+      } else if (op.k === 'planSync') {
+        reconcilePlan(st, dk, ms);
       } else if (op.k === 'done') {
-        var dt = op.date || todayKey();
-        if (st.done.date !== dt) st.done = { date: dt, ids: [] };
-        var has = st.done.ids.indexOf(op.id) >= 0;
-        if (op.on && !has) st.done.ids.push(op.id);
-        if (!op.on && has) st.done.ids = st.done.ids.filter(function (x) { return x !== op.id; });
+        var on = !!op.on;
+        if (on) {
+          if (st.done.date !== dk) st.done = { date: dk, ids: [] };
+          if (st.done.ids.indexOf(op.id) < 0) st.done.ids.push(op.id);
+        } else if (st.done.date === dk) {
+          st.done.ids = st.done.ids.filter(function (x) { return x !== op.id; });
+        }
+        var block = null;
+        st.blocks.forEach(function (x) { if (x.id === op.id) block = x; });
+        var arr = dayLogs(st, dk);
+        var e = findPlanEntry(arr, op.id);
+        if (on) {
+          if (!e) {
+            arr.push(normLogEntry({
+              id: planEntryId(dk, op.id), kind: 'plan', slotId: op.id,
+              planStart: block ? block.start : '', planEnd: block ? block.end : '', planTitle: block ? block.title : '',
+              actualTitle: block ? block.title : '', done: true, completedAt: hm(op.at) || nowHHMM(),
+              note: '', updatedAt: ms
+            }));
+          } else if (!e.done && ms >= (e.updatedAt || 0)) {
+            e.done = true; e.completedAt = hm(op.at) || nowHHMM(); e.updatedAt = ms;
+          }
+        } else if (e && e.done && ms >= (e.updatedAt || 0)) {
+          e.done = false; e.completedAt = ''; e.updatedAt = ms;
+        }
+        if (!arr.length) delete st.logs[dk]; else { sortLogs(arr); st.logs[dk] = arr; }
+      } else if (op.k === 'logAdd' && op.entry) {
+        var ne = normLogEntry(op.entry);
+        if (ne) {
+          if (ne.kind === 'plan' && ne.slotId) ne.id = planEntryId(dk, ne.slotId);
+          var a2 = dayLogs(st, dk);
+          var dup = findLogEntry(a2, ne.id);
+          if (dup) {
+            if (!((dup.updatedAt || 0) > (ne.updatedAt || 0))) Object.assign(dup, ne);
+          } else { a2.push(ne); }
+          sortLogs(a2); st.logs[dk] = a2;
+        }
+      } else if (op.k === 'logUpdate' && op.entry) {
+        var ue = normLogEntry(op.entry);
+        if (ue) {
+          var a3 = dayLogs(st, dk);
+          var old = findLogEntry(a3, ue.id);
+          if (old) {
+            if (ms >= (old.updatedAt || 0)) {
+              var keepKind = old.kind, keepSlot = old.slotId, keepPs = old.planStart, keepPe = old.planEnd, keepPt = old.planTitle;
+              Object.assign(old, ue);
+              old.kind = keepKind; old.slotId = keepSlot;
+              old.planStart = keepPs; old.planEnd = keepPe; old.planTitle = keepPt;
+              if (keepKind !== 'plan') old.done = true;
+              old.updatedAt = Math.max(ue.updatedAt || 0, ms);
+              syncLegacyDone(st, dk);
+            }
+          } else {
+            a3.push(ue);
+          }
+          if (a3.length) { sortLogs(a3); st.logs[dk] = a3; } else delete st.logs[dk];
+        }
+      } else if (op.k === 'logDel') {
+        var a4 = st.logs[dk];
+        if (a4) {
+          st.logs[dk] = a4.filter(function (x) { return x.id !== op.id; });
+          if (!st.logs[dk].length) delete st.logs[dk];
+          syncLegacyDone(st, dk);
+        }
+      } else if (op.k === 'legacyDone') {
+        /* 예전 버전의 done.ids만 있던 기록을 logs로 한 번 옮긴다 */
+        if (st.done.date === dk && st.done.ids && st.done.ids.length) {
+          st.done.ids.forEach(function (id) {
+            var arr2 = dayLogs(st, dk);
+            var ee = findPlanEntry(arr2, id);
+            var blk = null; st.blocks.forEach(function (x) { if (x.id === id) blk = x; });
+            if (!ee && blk) {
+              arr2.push(normLogEntry({
+                id: planEntryId(dk, id), kind: 'plan', slotId: id,
+                planStart: blk.start, planEnd: blk.end, planTitle: blk.title, actualTitle: blk.title,
+                done: true, completedAt: '', note: '', updatedAt: ms
+              }));
+            } else if (ee && !ee.done) {
+              ee.done = true; ee.updatedAt = ms;
+            }
+          });
+          if (st.logs[dk]) sortLogs(st.logs[dk]);
+        }
       }
     } catch (e) {}
     return st;
   }
 
   /* ── sync (tablet ↔ jsonstorage ↔ phone) ──
-     편집은 op 큐에 쌓고, 마지막으로 받은 서버 판(baseDoc) 위에 op를 얹어 올린다.
-     다른 기기가 그사이 고쳤어도 서버 판을 다시 받으면 내 op가 그 위에 다시 얹힌다. */
+     편집은 op 큐에 쌓고, 올리기 직전에 서버 최신 판을 한 번 받아(RMW) 그 위에 op를 얹어 올린다.
+     다른 기기가 그사이 체크·기록을 넣었어도 덮지 않고, 내 op만 더해진다. */
   var baseDoc = null;
   var pending = [];
   var store = null;
-  var SYNC = { busy: false, pulling: false, failing: 0, lastOk: 0, lastLocalAt: 0, timer: null, retry: null };
+  var SYNC = { busy: false, pulling: false, failing: 0, lastOk: 0, lastLocalAt: 0, timer: null, retry: null, lastErr: '' };
 
   function loadBase() {
     try {
@@ -671,6 +1118,27 @@
     try { var a = JSON.parse(lsGet(LS_PENDING, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
   function savePending() { lsSet(LS_PENDING, JSON.stringify(pending)); }
+
+  function isValidDoc(d) { return !!(d && d.store && Array.isArray(d.store.blocks)); }
+  function docAt(d) { return (d && typeof d.at === 'number') ? d.at : 0; }
+
+  function fetchRemote() {
+    var url = SYNC_URL + (SYNC_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function putRemote(doc) {
+    return fetch(SYNC_URL, {
+      method: 'PUT', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'X-Bin-Key': SYNC_KEY },
+      body: JSON.stringify(doc)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    });
+  }
 
   function recompute() {
     var st = normStore(baseDoc && baseDoc.store);
@@ -710,39 +1178,69 @@
     SYNC.busy = true;
     setSync('saving');
     var sent = pending.slice();
-    var at = Math.max(Date.now(), ((typeof baseDoc.at === 'number' ? baseDoc.at : 0) + 1));
-    var doc;
-    try {
-      doc = clone(baseDoc);
-      doc.v = 1; doc.app = 'kh-vacation';
-      if (!doc.store) doc.store = normStore(null);
-      sent.forEach(function (op) { applyOp(doc.store, op); });
-      doc.at = at;
-    } catch (e) {
-      SYNC.busy = false; SYNC.failing++;
-      setSync('off');
-      scheduleFlush(Math.min(15000, 2000 * SYNC.failing));
-      return;
-    }
-    fetch(SYNC_URL, {
-      method: 'PUT', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'X-Bin-Key': SYNC_KEY },
-      body: JSON.stringify(doc)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r;
-    }).then(function () {
-      SYNC.busy = false; SYNC.failing = 0; SYNC.lastOk = Date.now(); SYNC.lastLocalAt = Date.now();
-      baseDoc = doc; saveBase();
-      pending = pending.filter(function (op) { return sent.indexOf(op) < 0; });
-      savePending();
-      recompute(); renderAll();
-      if (pending.length) scheduleFlush(120); else setSync('ok');
+    fetchRemote().catch(function () { return null; }).then(function (remote) {
+      /* 1) 올리기 직전 최신 서버 판으로 baseDoc을 맞춘다 — 그사이 다른 기기가 넣은 체크·기록을 덮지 않는다 */
+      if (remote && isValidDoc(remote) && docAt(remote) > docAt(baseDoc)) {
+        baseDoc = remote; saveBase();
+      }
+      var at = Math.max(Date.now(), docAt(baseDoc) + 1);
+      var doc;
+      var rev = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try {
+        doc = clone(baseDoc);
+        doc.v = 1; doc.app = 'kh-vacation';
+        if (!doc.store) doc.store = normStore(null);
+        sent.forEach(function (op) { applyOp(doc.store, op); });
+        doc.at = at; doc.rev = rev;
+      } catch (e) {
+        SYNC.busy = false; SYNC.failing++;
+        setSync('off');
+        scheduleFlush(Math.min(15000, 2000 * SYNC.failing));
+        return;
+      }
+      return putRemote(doc).then(function () {
+        SYNC.busy = false; SYNC.failing = 0; SYNC.lastOk = Date.now(); SYNC.lastLocalAt = Date.now();
+        baseDoc = doc; saveBase();
+        pending = pending.filter(function (op) { return sent.indexOf(op) < 0; });
+        savePending();
+        recompute(); renderAll();
+        verifyWrite(sent, doc);
+        if (pending.length) scheduleFlush(120); else setSync('ok');
+      });
     }).catch(function (e) {
       SYNC.busy = false; SYNC.failing++; SYNC.lastErr = String(e);
       setSync('off');
       scheduleFlush(Math.min(15000, 2000 * SYNC.failing));
     });
+  }
+
+  /* 올린 직후 잠시 뒤 서버 판을 다시 확인한다.
+     그사이 다른 기기가 내 op를 모른 채 덮어썼다면(동시 쓰기) 내 op를 최신 판 위에 다시 얹어 올린다.
+     내 op가 이미 판에 들어 있으면(applyOp가 더 바꿀 게 없으면) 아무것도 하지 않는다. */
+  function verifyWrite(sent, doc, tries) {
+    tries = tries || 0;
+    setTimeout(function () {
+      if ((SYNC.busy || SYNC.pulling) && tries < 8) { verifyWrite(sent, doc, tries + 1); return; }
+      if (SYNC.busy || SYNC.pulling) return;
+      SYNC.pulling = true;
+      fetchRemote().then(function (remote) {
+        SYNC.pulling = false;
+        if (!isValidDoc(remote)) return;
+        if (remote.rev && remote.rev === doc.rev) return;
+        if (docAt(remote) < docAt(doc)) return;
+        var probe, before;
+        try {
+          probe = normStore(clone(remote.store));
+          before = JSON.stringify(probe);
+          sent.forEach(function (op) { applyOp(probe, op); });
+          if (JSON.stringify(probe) === before) return; /* 이미 반영돼 있다 */
+        } catch (e) { return; }
+        baseDoc = remote; saveBase();
+        pending = sent.concat(pending); savePending();
+        recompute(); renderAll();
+        scheduleFlush(120);
+      }).catch(function () { SYNC.pulling = false; });
+    }, 420);
   }
 
   function pull(force) {
@@ -753,18 +1251,14 @@
       return;
     }
     SYNC.pulling = true;
-    var url = SYNC_URL + (SYNC_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
-    fetch(url, { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (d) {
+    fetchRemote().then(function (d) {
       SYNC.pulling = false;
-      if (!d || !d.store || !Array.isArray(d.store.blocks)) {
+      if (!isValidDoc(d)) {
         if (!baseDoc) {
           /* 빈이 비어 있으면 기본 8개 블록으로 채운다 */
           baseDoc = { v: 1, app: 'kh-vacation', at: 0, store: normStore(null) };
           saveBase(); recompute(); renderAll();
-          pending.push({ k: 'reset' }); savePending();
+          pending.push({ k: 'planSync', date: todayKey(), ms: Date.now() }); savePending();
           scheduleFlush(80);
         } else {
           setSync(SYNC.failing ? 'off' : 'ok');
@@ -772,14 +1266,15 @@
         return;
       }
       SYNC.failing = 0; SYNC.lastOk = Date.now();
-      var dat = typeof d.at === 'number' ? d.at : 0;
-      var bat = baseDoc && typeof baseDoc.at === 'number' ? baseDoc.at : -1;
-      if (!baseDoc || dat > bat + 1) {
+      var dat = docAt(d);
+      var bat = docAt(baseDoc);
+      if (!baseDoc || dat > bat) {
         baseDoc = d; saveBase();
         recompute(); renderAll();
         if (pending.length) scheduleFlush(60);
       }
       if (!pending.length) setSync('ok');
+      maybeEnsureTodayLog();
     }).catch(function (e) {
       SYNC.pulling = false; SYNC.failing++; SYNC.lastErr = String(e);
       setSync('off');
@@ -790,13 +1285,71 @@
     });
   }
 
+  var logDayChecked = '';
+  /* 오늘 날짜의 plan 기록 틀을 하루 한 번 만들어 둔다(금요일 자동 이월 스케줄이 읽기 쉽도록) */
+  function maybeEnsureTodayLog() {
+    if (!store || !baseDoc) return;
+    var d = todayKey();
+    var hasPlan = !!(store.logs[d] && store.logs[d].some(function (e) { return e.kind === 'plan'; }));
+    if (lsGet(LS_LOGDAY, '') === d && hasPlan) return;
+    if (logDayChecked === d) return;
+    logDayChecked = d;
+    var ms = Date.now();
+    if (store.done.date === d && store.done.ids && store.done.ids.length) commit({ k: 'legacyDone', date: d, ms: ms });
+    commit({ k: 'planSync', date: d, ms: ms + 1 });
+    lsSet(LS_LOGDAY, d);
+  }
+
+  /* ── UI state ── */
+  var UI = { tab: 'today', logDate: todayKey() };
+  var lastDay = todayKey();
+
+  /* ── log helpers ── */
+  function logsOf(date) { return (store && store.logs && store.logs[date]) || []; }
+  function todayPlanEntries() { return logsOf(todayKey()).filter(function (e) { return e.kind === 'plan'; }); }
+  function planEntryFor(date, slotId) { return findPlanEntry(logsOf(date), slotId); }
+  function todayDoneIds() {
+    var d = todayKey();
+    var arr = logsOf(d);
+    var plans = arr.filter(function (e) { return e.kind === 'plan'; });
+    if (!plans.length && store.done.date === d) return store.done.ids.slice(); /* 아직 로그 틀을 만들기 전 */
+    return plans.filter(function (e) { return e.done; }).map(function (e) { return e.slotId; });
+  }
+  function collectDay(date) {
+    var arr = logsOf(date);
+    var plan = arr.filter(function (e) { return e.kind === 'plan'; }).slice();
+    var studies = arr.filter(function (e) { return e.kind === 'study'; }).slice();
+    var outings = arr.filter(function (e) { return e.kind === 'outing'; }).slice();
+    var ghost = false;
+    if (!plan.length) {
+      ghost = true;
+      plan = store.blocks.map(function (b) {
+        return { id: '', kind: 'plan', slotId: b.id, planStart: b.start, planEnd: b.end, planTitle: b.title, actualTitle: b.title, done: false, completedAt: '', startAt: '', endAt: '', note: '', ghost: true, updatedAt: 0 };
+      });
+    }
+    sortLogs(plan); sortLogs(studies); sortLogs(outings);
+    var doneCount = 0;
+    plan.forEach(function (e) { if (e.done) doneCount++; });
+    return { date: date, plan: plan, studies: studies, outings: outings, ghost: ghost, doneCount: doneCount, planTotal: plan.length };
+  }
+  function logBounds() {
+    var min = LOG_START_DATE;
+    Object.keys((store && store.logs) || {}).forEach(function (k) { if (k < min) min = k; });
+    return { min: min, max: todayKey() };
+  }
+  function rangeText(st, en, fb) {
+    if (st && en) return st + ' ~ ' + en;
+    if (st) return st;
+    if (en) return '~ ' + en;
+    return fb || '';
+  }
+
   /* ── clock / now / alarm check ── */
   var lastSig = '';
   var alarmQueue = [];
   var alarmOpen = false;
   var currentAlarmItem = null;
 
-  function todayDoneIds() { return (store && store.done.date === todayKey()) ? store.done.ids : []; }
   function findBlock(id) {
     if (!store) return null;
     for (var i = 0; i < store.blocks.length; i++) if (store.blocks[i].id === id) return store.blocks[i];
@@ -820,21 +1373,47 @@
     });
     return best;
   }
-
+  function entriesSig(arr) {
+    if (!arr) return '';
+    return arr.map(function (e) {
+      return [e.id, e.kind, e.slotId || '', e.planStart, e.planEnd, e.planTitle, e.actualTitle, e.done ? 1 : 0, e.completedAt, e.startAt, e.endAt, e.note, e.updatedAt].join('~');
+    }).join('|');
+  }
   function sigOf(cur) {
     if (!store) return '';
     var d = todayKey();
-    return d + '|' + (cur ? cur.id : '') + '|' + (store.done.date === d ? store.done.ids.join(',') : '') + '|' +
-      store.blocks.map(function (b) { return b.id + ':' + b.start + ':' + b.end + ':' + b.title + ':' + b.type + ':' + (b.alarm ? 1 : 0); }).join(';');
+    return d + '|' + UI.tab + '|' + UI.logDate + '|' + (cur ? cur.id : '') + '|' + (store.done.date === d ? store.done.ids.join(',') : '') + '|' +
+      store.blocks.map(function (b) { return b.id + ':' + b.start + ':' + b.end + ':' + b.title + ':' + b.type + ':' + (b.alarm ? 1 : 0); }).join(';') +
+      '|' + entriesSig(store.logs[d]) + (UI.tab === 'log' ? '#' + (store.logs[UI.logDate] ? entriesSig(store.logs[UI.logDate]) : 'G') : '');
   }
 
-  function renderCount() {
-    var dIds = todayDoneIds();
-    var done = 0;
-    store.blocks.forEach(function (b) { if (dIds.indexOf(b.id) >= 0) done++; });
-    $('#doneCount').textContent = done + ' / ' + store.blocks.length + ' 완료';
+  /* ── render: header / tabs ── */
+  function applyTabUI() {
+    var today = UI.tab === 'today';
+    $('#tabToday').setAttribute('aria-selected', today ? 'true' : 'false');
+    $('#tabLog').setAttribute('aria-selected', today ? 'false' : 'true');
+    $('#board').hidden = !today;
+    $('#todayExtra').hidden = !today;
+    $('#todayActs').hidden = !today;
+    $('#logView').hidden = today;
+  }
+  function renderHeader() {
+    if (UI.tab === 'today') {
+      var dIds = todayDoneIds();
+      var done = 0;
+      store.blocks.forEach(function (b) { if (dIds.indexOf(b.id) >= 0) done++; });
+      $('#subTitle').textContent = '오늘의 방학 시간표';
+      $('#doneCount').textContent = done + ' / ' + store.blocks.length + ' 완료';
+    } else {
+      var day = collectDay(UI.logDate);
+      var direct = day.studies.length, outings = day.outings.length;
+      $('#subTitle').textContent = '날짜별 기록';
+      $('#doneCount').textContent = '계획 ' + day.doneCount + ' / ' + day.planTotal + ' 완료' +
+        (direct ? ' · 직접 ' + direct : '') + (outings ? ' · 다녀온 곳 ' + outings : '');
+    }
   }
 
+  /* ── render: today board ── */
   function renderList(cur) {
     var board = $('#board');
     var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
@@ -850,10 +1429,26 @@
       var isCur = !!(cur && cur.id === b.id);
       var isDone = dIds.indexOf(b.id) >= 0;
       var isPast = nowMin >= e;
+      var pe = planEntryFor(todayKey(), b.id);
       var cls = 'card' + (isCur ? ' is-now' : '') + (isDone ? ' is-done' : '') + (isPast && !isDone && !isCur ? ' is-past' : '');
+      var actualHtml = '';
+      if (isDone) {
+        if (pe) {
+          var extra = [];
+          if (pe.actualTitle && pe.actualTitle !== b.title) extra.push('실제: ' + pe.actualTitle);
+          if (pe.note) extra.push(pe.note);
+          actualHtml = '<button class="c-actual" type="button" data-act="rec" aria-label="실제 기록 고치기">' +
+            '<span class="ca-t">✓ ' + (pe.completedAt ? esc(pe.completedAt) + ' 완료' : '완료') + '</span>' +
+            (extra.length ? '<span class="ca-x">· ' + esc(extra.join(' · ')) + '</span>' : '') +
+          '</button>';
+        } else {
+          actualHtml = '<div class="c-actual-static">✓ 완료</div>';
+        }
+      }
       html += '<div class="' + cls + '" data-id="' + esc(b.id) + '" tabindex="0" role="button" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + esc(b.title) + ' ' + esc(b.start) + '부터 ' + esc(b.end) + '. 눌러서 오늘 완료 체크">' +
         '<div class="c-top"><span class="c-time">' + esc(b.start) + ' ~ ' + esc(b.end) + '</span><span class="chip" data-t="' + esc(b.type) + '">' + esc(b.type) + '</span></div>' +
         '<div class="c-title">' + esc(b.title) + '</div>' +
+        actualHtml +
         '<div class="c-acts">' +
           '<button class="cbtn grow' + (isDone ? ' done-on' : '') + '" type="button" data-act="done" aria-pressed="' + (isDone ? 'true' : 'false') + '">' + (isDone ? '✓ 완료됨' : '✓ 완료') + '</button>' +
           '<button class="cbtn ' + (b.alarm ? 'alarm-on' : 'alarm-off') + '" type="button" data-act="alarm" aria-label="알람 ' + (b.alarm ? '켜짐. 눌러서 끄기' : '꺼짐. 눌러서 켜기') + '">' + (b.alarm ? '🔔 ON' : '🔕 OFF') + '</button>' +
@@ -865,14 +1460,112 @@
     board.innerHTML = html;
   }
 
+  function renderTodayExtra() {
+    var arr = logsOf(todayKey()).filter(function (e) { return e.kind !== 'plan'; }).slice();
+    sortLogs(arr);
+    var el = $('#txList');
+    if (!arr.length) {
+      el.innerHTML = '<span class="tx-empty">아직 없어요 — 오늘 다녀온 곳이나 계획 외에 한 일을 적어 보세요</span>';
+      return;
+    }
+    el.innerHTML = arr.map(function (e) {
+      var isOut = e.kind === 'outing';
+      var time = rangeText(e.startAt, e.endAt, e.completedAt);
+      return '<button class="txchip" type="button" data-eid="' + esc(e.id) + '" aria-label="' + esc(e.actualTitle) + ' 고치기">' +
+        '<span class="ltag ' + (isOut ? 'outing' : 'study') + '">' + (isOut ? '다녀온 곳' : '공부') + '</span>' +
+        (time ? '<span class="tx-time">' + esc(time) + '</span>' : '') +
+        '<span class="tx-title">' + esc(e.actualTitle || '제목 없음') + '</span>' +
+        (e.note ? '<span class="tx-note">' + esc(e.note) + '</span>' : '') +
+      '</button>';
+    }).join('');
+  }
+
+  /* ── render: 기록 tab ── */
+  function dateChipList() {
+    var set = {};
+    set[todayKey()] = 1;
+    Object.keys(store.logs || {}).forEach(function (k) { set[k] = 1; });
+    for (var i = 0; i < 14; i++) set[addDays(todayKey(), -i)] = 1;
+    var b = logBounds();
+    var arr = Object.keys(set).filter(function (k) { return k >= b.min && k <= b.max; });
+    arr.sort().reverse();
+    return arr;
+  }
+  function planRowHtml(e) {
+    var done = !!e.done;
+    var custom = e.actualTitle && e.actualTitle !== e.planTitle;
+    var title = e.planTitle || e.actualTitle || '이름 없는 일정';
+    var sub = '';
+    if (e.ghost) sub = '완료 기록 없음';
+    else if (done) {
+      sub = '→ 실제 ' + (e.completedAt ? e.completedAt + ' 완료' : '완료') + (custom ? ' · ' + e.actualTitle : '');
+      if (e.note) sub += ' · ' + e.note;
+    } else {
+      sub = '아직 완료 기록 없음' + (e.note ? ' · ' + e.note : '');
+    }
+    var badge = e.ghost ? '<span class="ltag miss">기록 없음</span>'
+      : done ? '<span class="ltag ok">✓ ' + esc(e.completedAt || '완료') + '</span>'
+      : '<span class="ltag miss">미완료</span>';
+    var inner = '<span class="ltime">' + esc(e.planStart || '--:--') + '<i>~ ' + esc(e.planEnd || '') + '</i></span>' +
+      '<span class="lmain"><span class="ltitle">' + esc(title) + '</span><span class="lsub">' + esc(sub) + '</span></span>' + badge;
+    if (e.ghost || !e.id) return '<div class="lrow ghost">' + inner + '</div>';
+    return '<button class="lrow' + (done ? ' done-bg' : '') + '" type="button" data-eid="' + esc(e.id) + '">' + inner + '</button>';
+  }
+  function directRowHtml(e) {
+    var isOut = e.kind === 'outing';
+    var time = rangeText(e.startAt, e.endAt, e.completedAt);
+    var badge = isOut ? '<span class="ltag outing">다녀온 곳</span>' : '<span class="ltag study">공부</span>';
+    return '<button class="lrow' + (isOut ? ' done-bg' : '') + '" type="button" data-eid="' + esc(e.id) + '">' +
+      '<span class="ltime">' + (time ? esc(time) : '<i>시각 없음</i>') + '</span>' +
+      '<span class="lmain"><span class="ltitle">' + esc(e.actualTitle || '제목 없음') + '</span>' +
+        '<span class="lsub">' + esc(e.note || (isOut ? '다녀온 곳' : '직접 적은 공부 기록')) + '</span></span>' + badge +
+    '</button>';
+  }
+  function renderLog() {
+    if (!store || UI.tab !== 'log') return;
+    var date = UI.logDate;
+    var bounds = logBounds();
+    if (date < bounds.min) date = bounds.min;
+    if (date > bounds.max) date = bounds.max;
+    UI.logDate = date;
+    var day = collectDay(date);
+    var dt = parseDateKey(date);
+    var isToday = date === todayKey();
+    $('#dateCur').innerHTML = esc(koDateShort(dt)) + (isToday ? ' <span class="todaybadge">오늘</span>' : '');
+    $('#datePrev').disabled = date <= bounds.min;
+    $('#dateNext').disabled = date >= bounds.max;
+
+    var chips = dateChipList();
+    $('#dateChips').innerHTML = chips.map(function (k) {
+      var d = parseDateKey(k);
+      var dd = collectDay(k);
+      var hasLog = !dd.ghost || dd.studies.length || dd.outings.length;
+      var small = hasLog ? ('<small>' + dd.doneCount + '/' + dd.planTotal + (dd.outings.length ? ' · 다녀온 곳 ' + dd.outings.length : '') + '</small>') : '';
+      return '<button class="dchip" type="button" data-date="' + esc(k) + '" aria-pressed="' + (k === date ? 'true' : 'false') + '">' +
+        (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + (k === todayKey() ? ' · 오늘' : '') + small + '</button>';
+    }).join('');
+
+    var rows = day.plan.map(planRowHtml);
+    $('#planRows').innerHTML = rows.length ? rows.join('') : '<div class="lempty">이 날은 계획 기록이 없어요</div>';
+    $('#planSum').textContent = '완료 ' + day.doneCount + ' / ' + day.planTotal;
+    var extra = day.studies.map(directRowHtml).concat(day.outings.map(directRowHtml));
+    $('#extraRows').innerHTML = extra.length ? extra.join('') : '<div class="lempty">이 날 직접 기록·다녀온 곳이 없어요</div>';
+    $('#outSum').textContent = '직접 ' + day.studies.length + ' · 다녀온 곳 ' + day.outings.length;
+  }
+
   function renderAll() {
     if (!store) return;
-    renderCount();
-    var now = new Date();
-    var nowMin = now.getHours() * 60 + now.getMinutes();
-    var cur = currentBlock(nowMin);
-    renderList(cur);
-    lastSig = sigOf(cur);
+    applyTabUI();
+    renderHeader();
+    if (UI.tab === 'today') {
+      var now = new Date();
+      renderList(currentBlock(now.getHours() * 60 + now.getMinutes()));
+      renderTodayExtra();
+      lastSig = sigOf(currentBlock(now.getHours() * 60 + now.getMinutes()));
+    } else {
+      renderLog();
+      lastSig = sigOf(currentBlock(new Date().getHours() * 60 + new Date().getMinutes()));
+    }
   }
 
   function updateNow(now) {
@@ -905,17 +1598,17 @@
     }
   }
 
-  function checkAlarms(hm) {
+  function checkAlarms(hm0) {
     var d = todayKey();
-    var minuteKey = d + ' ' + hm;
+    var minuteKey = d + ' ' + hm0;
     var st = null;
     try { st = JSON.parse(lsGet(LS_RUNG, 'null')); } catch (e) {}
     if (!st || st.key !== minuteKey || !Array.isArray(st.ids)) st = { key: minuteKey, ids: [] };
-    var hits = store.blocks.filter(function (b) { return b.alarm && b.start === hm && st.ids.indexOf(b.id) < 0; });
+    var hits = store.blocks.filter(function (b) { return b.alarm && b.start === hm0 && st.ids.indexOf(b.id) < 0; });
     if (!hits.length) return;
     hits.forEach(function (b) {
       st.ids.push(b.id);
-      alarmQueue.push({ id: b.id, hm: hm, title: b.title, type: b.type, start: b.start, end: b.end, date: d });
+      alarmQueue.push({ id: b.id, hm: hm0, title: b.title, type: b.type, start: b.start, end: b.end, date: d });
     });
     lsSet(LS_RUNG, JSON.stringify(st));
     if (!alarmOpen) showNextAlarm();
@@ -943,19 +1636,32 @@
   function tick() {
     if (!store) return;
     var now = new Date();
+    var d = todayKey(now);
+    if (d !== lastDay) {
+      lastDay = d;
+      if (UI.logDate > d) UI.logDate = d;
+      ensureTodayLogOnRollover();
+    }
     var hh = pad2(now.getHours()), mm = pad2(now.getMinutes()), ss = pad2(now.getSeconds());
-    var hm = hh + ':' + mm;
+    var hm0 = hh + ':' + mm;
     $('#clock').textContent = hh + ':' + mm + ':' + ss;
     $('#dateTxt').textContent = koDate(now);
     updateNow(now);
     var cur = currentBlock(now.getHours() * 60 + now.getMinutes());
     var sig = sigOf(cur);
     if (sig !== lastSig) {
-      lastSig = sig;
-      renderCount();
-      renderList(cur);
+      renderAll();
     }
-    checkAlarms(hm);
+    checkAlarms(hm0);
+  }
+  function ensureTodayLogOnRollover() {
+    if (!store || !baseDoc) return;
+    logDayChecked = '';
+    var d = todayKey();
+    var ms = Date.now();
+    commit({ k: 'planSync', date: d, ms: ms });
+    lsSet(LS_LOGDAY, d);
+    logDayChecked = d;
   }
 
   /* ── Web Audio chime ── */
@@ -1121,7 +1827,7 @@
   }
   function closeConfirm() { $('#confirmOverlay').hidden = true; confirmCb = null; }
 
-  /* ── edit modal ── */
+  /* ── edit modal (시간표 블록) ── */
   var editingId = null, editType = '공부';
 
   function buildTypeChips() {
@@ -1184,7 +1890,7 @@
     var wasEdit = !!editingId;
     var id = editingId || ('v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
     var block = { id: id, start: st, end: en, title: title.slice(0, 40), type: editType, alarm: !!$('#fAlarm').checked };
-    commit({ k: 'set', block: block });
+    commit({ k: 'set', block: block, date: todayKey(), ms: Date.now() });
     closeEditor();
     toast(wasEdit ? '일정을 고쳤어요' : '일정을 추가했어요');
   }
@@ -1192,13 +1898,169 @@
   function toggleDone(b) {
     var ids = todayDoneIds();
     var on = ids.indexOf(b.id) < 0;
-    commit({ k: 'done', id: b.id, on: on, date: todayKey() });
-    toast(on ? '‘' + b.title + '’ 완료!' : '‘' + b.title + '’ 완료를 풀었어요');
+    var now = new Date();
+    var at = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    commit({ k: 'done', id: b.id, on: on, date: todayKey(), at: at, ms: Date.now() });
+    toast(on ? '‘' + b.title + '’ 완료 · ' + at + ' 기록했어요' : '‘' + b.title + '’ 완료를 풀었어요');
   }
   function askDelete(b) {
     askConfirm('‘' + b.title + '’ (' + b.start + '~' + b.end + ') 일정을 지울까요?', '지우기', function () {
-      commit({ k: 'del', id: b.id });
+      commit({ k: 'del', id: b.id, date: todayKey(), ms: Date.now() });
       toast('일정을 지웠어요');
+    });
+  }
+
+  /* ── record modal (실제 한 일 · 다녀온 곳) ── */
+  var REC = { mode: 'add', date: '', id: null, kind: 'study', entry: null };
+
+  function recSetKind(kind) {
+    REC.kind = (kind === 'outing') ? 'outing' : 'study';
+    $$('#recKinds .kchip').forEach(function (el) {
+      el.setAttribute('aria-pressed', el.getAttribute('data-kind') === REC.kind ? 'true' : 'false');
+    });
+    var out = REC.kind === 'outing';
+    $('#recTitleLbl').textContent = out ? '장소 · 한 일' : '한 일';
+    $('#rTitle').placeholder = out ? '예: 롯데월드, 반포도서관, 국립한글박물관' : '예: 수학 문제집 2장';
+    $('#recRangeLbl').textContent = out ? '다녀온 시각 (끝은 비워도 돼요)' : '한 시각 (시각은 비워도 돼요)';
+    $('#recTitle').textContent = out ? (REC.mode === 'edit' ? '다녀온 곳 수정' : '다녀온 곳 추가') : (REC.mode === 'edit' ? '기록 수정' : '기록 추가');
+  }
+
+  function openRecordAdd(kind, date) {
+    REC = { mode: 'add', date: date || todayKey(), id: null, kind: kind === 'outing' ? 'outing' : 'study', entry: null };
+    $('#recKinds').hidden = false;
+    $('#recPlan').hidden = true;
+    $('#recSingleWrap').hidden = true;
+    $('#recRangeWrap').hidden = false;
+    $('#recExtra').hidden = true;
+    $('#recDel').hidden = true;
+    $('#rErr').hidden = true;
+    $('#rTitle').value = '';
+    $('#rStart').value = nowHHMM();
+    $('#rEnd').value = '';
+    $('#rNote').value = '';
+    var dt = parseDateKey(REC.date);
+    $('#recDateTxt').textContent = koDateShort(dt) + (REC.date === todayKey() ? ' (오늘)' : '') + ' 기록';
+    recSetKind(REC.kind);
+    $('#recOverlay').hidden = false;
+    setTimeout(function () { try { $('#rTitle').focus(); } catch (e) {} }, 40);
+  }
+
+  function openRecordEdit(date, id) {
+    var e = findLogEntry(logsOf(date), id);
+    if (!e) { toast('기록을 찾을 수 없어요'); return; }
+    REC = { mode: 'edit', date: date, id: id, kind: e.kind, entry: e };
+    $('#recKinds').hidden = true;
+    $('#rErr').hidden = true;
+    $('#rTitle').value = e.actualTitle || '';
+    $('#rNote').value = e.note || '';
+    var dt = parseDateKey(date);
+    var isToday = date === todayKey();
+    if (e.kind === 'plan') {
+      $('#recTitle').textContent = '실제 기록 수정';
+      $('#recPlan').textContent = '계획 · ' + (e.planStart || '--:--') + '~' + (e.planEnd || '') + ' ' + (e.planTitle || '');
+      $('#recPlan').hidden = false;
+      $('#recRangeWrap').hidden = true;
+      $('#recSingleWrap').hidden = false;
+      $('#rTime').value = e.completedAt || '';
+      $('#recTitleLbl').textContent = '실제 한 일';
+      $('#rTitle').placeholder = '예: 수학 문제집 2장';
+      $('#recDel').hidden = true;
+      $('#recExtra').hidden = false;
+      var blk = isToday ? findBlock(e.slotId) : null;
+      $('#recToSched').hidden = !blk;
+      $('#recToggleDone').textContent = e.done ? '완료 해제' : '✓ 완료로 표시';
+      $('#recToggleDone').hidden = false;
+    } else {
+      var out = e.kind === 'outing';
+      $('#recTitle').textContent = out ? '다녀온 곳 수정' : '기록 수정';
+      $('#recPlan').hidden = true;
+      $('#recRangeWrap').hidden = false;
+      $('#recSingleWrap').hidden = true;
+      $('#rStart').value = e.startAt || '';
+      $('#rEnd').value = e.endAt || '';
+      $('#recTitleLbl').textContent = out ? '장소 · 한 일' : '한 일';
+      $('#rTitle').placeholder = out ? '예: 롯데월드' : '예: 수학 문제집 2장';
+      $('#recRangeLbl').textContent = out ? '다녀온 시각 (끝은 비워도 돼요)' : '한 시각 (시각은 비워도 돼요)';
+      $('#recDel').hidden = false;
+      $('#recExtra').hidden = true;
+    }
+    $('#recDateTxt').textContent = koDateShort(dt) + (isToday ? ' (오늘)' : '') + ' 기록';
+    $('#recOverlay').hidden = false;
+    setTimeout(function () { try { $('#rTitle').focus(); } catch (e2) {} }, 40);
+  }
+  function closeRec() { $('#recOverlay').hidden = true; REC = { mode: 'add', date: '', id: null, kind: 'study', entry: null }; }
+
+  function recErr(msg) { $('#rErr').textContent = msg; $('#rErr').hidden = false; }
+
+  function saveRecord() {
+    var title = txt($('#rTitle').value, 40);
+    var note = txt($('#rNote').value, 80);
+    if (!title) { recErr('한 일을 적어 주세요.'); return; }
+    var ms = Date.now();
+    var date = REC.date || todayKey();
+    if (REC.mode === 'add') {
+      var st0 = hm($('#rStart').value), en0 = hm($('#rEnd').value);
+      if (st0 && en0 && toMin(en0) < toMin(st0)) { recErr('끝 시각이 시작 시각보다 늦어야 해요.'); return; }
+      var entry = normLogEntry({
+        id: 'l' + ms.toString(36) + Math.random().toString(36).slice(2, 6),
+        kind: REC.kind, slotId: null,
+        planStart: '', planEnd: '', planTitle: '',
+        actualTitle: title, done: true,
+        completedAt: st0 || en0 || nowHHMM(),
+        startAt: st0, endAt: en0, note: note, updatedAt: ms
+      });
+      var addedKind = REC.kind;
+      commit({ k: 'logAdd', date: date, entry: entry, ms: ms });
+      closeRec();
+      toast(addedKind === 'outing' ? '다녀온 곳을 기록했어요' : '기록을 추가했어요');
+    } else {
+      var e = findLogEntry(logsOf(date), REC.id) || REC.entry;
+      if (!e) { closeRec(); return; }
+      var upd = Object.assign({}, e);
+      upd.actualTitle = title; upd.note = note; upd.updatedAt = ms;
+      if (e.kind === 'plan') {
+        upd.completedAt = hm($('#rTime').value);
+      } else {
+        var st1 = hm($('#rStart').value), en1 = hm($('#rEnd').value);
+        if (st1 && en1 && toMin(en1) < toMin(st1)) { recErr('끝 시각이 시작 시각보다 늦어야 해요.'); return; }
+        upd.startAt = st1; upd.endAt = en1; upd.completedAt = st1 || en1 || '';
+      }
+      commit({ k: 'logUpdate', date: date, entry: upd, ms: ms });
+      closeRec();
+      toast('기록을 고쳤어요');
+    }
+  }
+
+  function toggleRecordDone() {
+    var date = REC.date || todayKey();
+    var e = findLogEntry(logsOf(date), REC.id) || REC.entry;
+    if (!e || e.kind !== 'plan') return;
+    var ms = Date.now();
+    if (e.done) {
+      commit({ k: 'done', id: e.slotId, on: false, date: date, ms: ms });
+      closeRec();
+      toast('완료를 풀었어요');
+    } else {
+      var at = hm($('#rTime').value) || nowHHMM();
+      commit({ k: 'done', id: e.slotId, on: true, date: date, at: at, ms: ms });
+      // 완료로 표시하면서 적어 둔 제목·메모도 함께 저장
+      var upd = Object.assign({}, e, { actualTitle: txt($('#rTitle').value, 40) || e.actualTitle, note: txt($('#rNote').value, 80), done: true, completedAt: at, updatedAt: ms + 1 });
+      commit({ k: 'logUpdate', date: date, entry: upd, ms: ms + 1 });
+      closeRec();
+      toast('완료 · ' + at + ' 기록했어요');
+    }
+  }
+
+  function askDeleteRecord() {
+    var e = REC.entry;
+    if (!e || e.kind === 'plan') return;
+    var label = e.kind === 'outing' ? '다녀온 곳' : '기록';
+    var date = REC.date || todayKey();
+    var id = REC.id;
+    closeRec();
+    askConfirm('‘' + (e.actualTitle || label) + '’ ' + label + '을 지울까요?', '지우기', function () {
+      commit({ k: 'logDel', date: date, id: id, ms: Date.now() });
+      toast(label + '을 지웠어요');
     });
   }
 
@@ -1212,8 +2074,13 @@
     if (btn) {
       var act = btn.getAttribute('data-act');
       if (act === 'done') { toggleDone(b); return; }
+      if (act === 'rec') {
+        var pe = planEntryFor(todayKey(), b.id);
+        if (pe) openRecordEdit(todayKey(), pe.id);
+        return;
+      }
       if (act === 'alarm') {
-        commit({ k: 'set', block: Object.assign({}, b, { alarm: !b.alarm }) });
+        commit({ k: 'set', block: Object.assign({}, b, { alarm: !b.alarm }), date: todayKey(), ms: Date.now() });
         toast(b.alarm ? '‘' + b.title + '’ 알람을 껐어요' : '‘' + b.title + '’ 알람을 켰어요');
         return;
       }
@@ -1232,10 +2099,59 @@
     if (b) toggleDone(b);
   });
 
+  function switchTab(tab) {
+    if (tab !== 'today' && tab !== 'log') return;
+    UI.tab = tab;
+    if (tab === 'log' && UI.logDate > todayKey()) UI.logDate = todayKey();
+    renderAll();
+  }
+  $$('.tab').forEach(function (t) {
+    t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+  });
+
+  $('#txList').addEventListener('click', function (ev) {
+    var chip = ev.target && ev.target.closest ? ev.target.closest('.txchip') : null;
+    if (!chip) return;
+    openRecordEdit(todayKey(), chip.getAttribute('data-eid'));
+  });
+  $('#txAddRec').addEventListener('click', function () { openRecordAdd('study', todayKey()); });
+  $('#txAddOuting').addEventListener('click', function () { openRecordAdd('outing', todayKey()); });
+
+  $('#datePrev').addEventListener('click', function () {
+    var b = logBounds();
+    var nd = addDays(UI.logDate, -1);
+    if (nd < b.min) nd = b.min;
+    if (nd !== UI.logDate) { UI.logDate = nd; renderAll(); }
+  });
+  $('#dateNext').addEventListener('click', function () {
+    var b = logBounds();
+    var nd = addDays(UI.logDate, 1);
+    if (nd > b.max) nd = b.max;
+    if (nd !== UI.logDate) { UI.logDate = nd; renderAll(); }
+  });
+  $('#dateToday').addEventListener('click', function () {
+    if (UI.logDate !== todayKey()) { UI.logDate = todayKey(); renderAll(); }
+  });
+  $('#dateChips').addEventListener('click', function (ev) {
+    var chip = ev.target && ev.target.closest ? ev.target.closest('.dchip') : null;
+    if (!chip) return;
+    var d = chip.getAttribute('data-date');
+    if (d && d !== UI.logDate) { UI.logDate = d; renderAll(); }
+  });
+  function onLogRowClick(ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest('.lrow[data-eid]') : null;
+    if (!row) return;
+    openRecordEdit(UI.logDate, row.getAttribute('data-eid'));
+  }
+  $('#planRows').addEventListener('click', onLogRowClick);
+  $('#extraRows').addEventListener('click', onLogRowClick);
+  $('#logAddRec').addEventListener('click', function () { openRecordAdd('study', UI.logDate); });
+  $('#logAddOuting').addEventListener('click', function () { openRecordAdd('outing', UI.logDate); });
+
   $('#addBtn').addEventListener('click', function () { openEditor(null); });
   $('#resetBtn').addEventListener('click', function () {
     askConfirm('기본 8개 블록(08:00~12:00)으로 되돌릴까요? 지금 적어 둔 일정과 시간은 바뀌어요.', '되돌리기', function () {
-      commit({ k: 'reset' });
+      commit({ k: 'reset', date: todayKey(), ms: Date.now() });
       toast('기본 8개 블록으로 되돌렸어요');
     });
   });
@@ -1253,6 +2169,23 @@
   });
   $('#editOverlay').addEventListener('click', function (ev) { if (ev.target === $('#editOverlay')) closeEditor(); });
   $('#fTitle').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); saveEditor(); } });
+
+  $('#recKinds').addEventListener('click', function (ev) {
+    var k = ev.target && ev.target.closest ? ev.target.closest('.kchip') : null;
+    if (k) recSetKind(k.getAttribute('data-kind'));
+  });
+  $('#recSave').addEventListener('click', saveRecord);
+  $('#recCancel').addEventListener('click', closeRec);
+  $('#recDel').addEventListener('click', askDeleteRecord);
+  $('#recToggleDone').addEventListener('click', toggleRecordDone);
+  $('#recToSched').addEventListener('click', function () {
+    var e = REC.entry;
+    var blk = e && e.kind === 'plan' ? findBlock(e.slotId) : null;
+    closeRec();
+    if (blk) openEditor(blk);
+  });
+  $('#recOverlay').addEventListener('click', function (ev) { if (ev.target === $('#recOverlay')) closeRec(); });
+  $('#rTitle').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); saveRecord(); } });
 
   $('#confirmNo').addEventListener('click', closeConfirm);
   $('#confirmYes').addEventListener('click', function () {
@@ -1328,6 +2261,8 @@
       if (document.visibilityState === 'visible' && !pending.length) pull(false);
     }, SYNC_EVERY);
     if (wakePref) setTimeout(function () { if (wakePref && !wakeLockObj) acquireWake(false); }, 600);
+    /* 첫 pull이 실패해도 오늘 로그 틀은 시간이 조금 지나면 한 번 시도 */
+    setTimeout(function () { if (!logDayChecked) maybeEnsureTodayLog(); }, 2500);
   }
   boot();
 })();
