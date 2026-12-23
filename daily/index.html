@@ -677,13 +677,36 @@
 
   /* 스탑워치 버튼이 늘어난 만큼, 좁은 화면(태블릿 1024)에서는 도구 알약을 조금씩 줄여
      한 줄에 들어가게 한다(글자가 두 줄로 접히지 않게). */
-  @media (min-width:901px) and (max-width:1240px){
+  @media (min-width:960px) and (max-width:1240px){
     .utils{gap:3px}
     .u-pill{padding:0 8px;font-size:11px}
     .u-pill.edit,.u-pill.sw{padding:0 10px;font-size:12px}
     .u-pill.ev{padding:0 8px}
     .u-pill.ev .ev-cap{display:none}
   }
+
+  /* ================= 좌우 통합: 왼쪽 데일리 루틴 · 오른쪽 방학 시간표 =================
+     넓은 가로 태블릿(>=960px)에서 한 화면에 좌우로 나란히 놓는다. 오른쪽 칸은 방학 시간표(`/vacation/`과 같은 저장 칸). */
+  .stage{flex:1 1 auto;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,36vw,520px);gap:10px}
+  .routine-col{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}
+  .vac-col{min-width:0;min-height:0;display:flex;flex-direction:column}
+  .vac-col > .vac{flex:1 1 auto}
+  .stage.dense-day .week{height:clamp(150px,21vh,200px)}
+  .today.dense-more{overflow-y:auto;grid-auto-rows:minmax(96px,1fr);align-content:start}
+  /* 좌우 화면에서 카드가 많아 3줄 이상이 되는 날(주말 밀린 것 모아 보기)의 작은 카드 */
+  .today.dense .task{padding:20px 4px 3px;border-radius:15px}
+  .today.dense .t-top{top:3px;left:5px;right:5px}
+  .today.dense .t-num{width:20px;height:20px;font-size:11px;border-width:2px}
+  .today.dense .t-mon{width:24px;height:24px;margin:-2px -2px 0 0}
+  .today.dense .t-art{display:none}
+  .today.dense .t-label{font-size:15.5px;line-height:1.05;margin-top:0}
+  .today.dense .t-meta{height:auto;min-height:0;margin-top:1px}
+  .today.dense .t-meta.has-sub{margin-top:1px;row-gap:1px}
+  .today.dense .t-sub{font-size:10.5px;padding:1px 6px;border-width:1.5px;gap:3px}
+  .today.dense .t-amt{font-size:10.5px}
+  .today.dense .mv-btns{margin-top:2px;padding:0 1px;gap:4px}
+  .today.dense .mv-act{height:25px;font-size:11px;border-width:1.5px;border-radius:8px}
+  .today.dense .t-check i{max-width:64px}
 
   /* ================= responsive ================= */
   @media (max-width:1180px){
@@ -692,7 +715,7 @@
     .t-num{width:28px;height:28px;font-size:14px}
     .panel{padding:11px 10px 8px}
   }
-  @media (min-width:901px) and (max-height:700px){
+  @media (min-width:960px) and (max-height:700px){
     .hd{height:96px;padding:2px 0 20px}
     .clock{height:54px}
     .clock svg{height:54px}
@@ -702,9 +725,12 @@
     .panel{padding:10px 9px 7px}
     .week-note{font-size:10px}
   }
-  @media (max-width:900px),(orientation:portrait){
+  @media (max-width:959px),(orientation:portrait){
     body{overflow-y:auto}
     .app{height:auto;min-height:100vh;padding:8px 10px 16px;gap:10px}
+    .stage{display:flex;flex-direction:column;gap:12px;flex:none}
+    .routine-col{gap:10px}
+    .vac-col > .vac{flex:none}
     .hd{height:auto;flex-wrap:wrap;gap:8px;padding:2px 0 16px}
     .hd-right{max-width:none;margin-left:0;flex:1 1 100%;align-items:flex-start}
     .utils{justify-content:flex-start;flex-wrap:wrap;height:auto}
@@ -753,6 +779,153 @@
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
 </style>
+<!-- VAC-STYLE:BEGIN -->
+<style id="vacStyle">
+/* 경환 방학 시간표 — 데일리 루틴 오른쪽 칸 (태블릿 웹 · 미니앱 공용 스타일).
+   바깥 상자는 페이지가 정하고, 이 안의 조각(머리·지금 상자·카드·모달)만 그린다. */
+.vac,.vac-ov,.vac-toast{
+  --vac-card:#FFFFFF;
+  --vac-fill:#EEF1F4;
+  --vac-track:#E1E5EA;
+  --vac-line:#D6E5F3;
+  --vac-text:#2E3A4E;
+  --vac-quiet:#5F6873;
+  --vac-faint:#8E98A4;
+  --vac-key:#333B4C;
+  --vac-on-key:#FFFFFF;
+  --vac-ok:#1E6B25; --vac-ok-bg:#E1F2E3;
+  --vac-warn:#8A5300; --vac-warn-bg:#FFE9C7;
+  --vac-bad:#B3261E; --vac-bad-bg:#FCE5E4;
+  --vac-done-bg:#E1F2E3; --vac-done-line:#2F7D32; --vac-done-text:#1D5E22;
+  --vac-shadow:0 3px 0 rgba(150,180,205,.20);
+}
+.vac{position:relative;display:flex;flex-direction:column;gap:7px;min-height:0;min-width:0;color:var(--vac-text);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.vac *,.vac-ov *,.vac-toast{box-sizing:border-box}
+.vac [hidden],.vac-ov[hidden]{display:none !important}
+
+/* ── 머리: 제목·시계·완료 수 + 작은 조작 단추 ── */
+.vac-head{flex:none;background:var(--vac-card);border:2.5px solid var(--vac-line);border-radius:18px;box-shadow:var(--vac-shadow);padding:8px 10px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
+.vac-h1{display:flex;align-items:baseline;gap:8px;min-width:0}
+.vac-title{font-size:15px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.vac-clock{font-size:13px;font-weight:800;color:var(--vac-quiet);white-space:nowrap;letter-spacing:.01em}
+.vac-count{margin-left:auto;font-size:11.5px;font-weight:900;color:var(--vac-quiet);background:var(--vac-fill);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.vac-ctrls{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.vac-pill{min-height:32px;padding:0 8px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);font-size:11px;font-weight:800;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;color:var(--vac-text);cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vac-pill:active{transform:scale(.97)}
+.vac-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--vac-faint);flex:none}
+.vac-pill.sound.on{background:var(--vac-key);color:var(--vac-on-key);border-color:var(--vac-key)}
+.vac-pill.sound.on .dot{background:#7BD88A}
+.vac-pill.sound.locked{background:var(--vac-warn-bg);color:var(--vac-warn);border-color:transparent}
+.vac-pill.sound.locked .dot{background:var(--vac-warn)}
+.vac-pill.sound.off{background:var(--vac-fill);color:var(--vac-quiet);border-color:transparent}
+.vac-pill.wake.on{background:var(--vac-ok-bg);color:var(--vac-ok);border-color:transparent}
+.vac-pill.wake.on .dot{background:var(--vac-ok)}
+.vac-pill.wake.prompt{background:var(--vac-warn-bg);color:var(--vac-warn);border-color:transparent}
+.vac-pill.wake.prompt .dot{background:var(--vac-warn)}
+.vac-pill.wake.off{background:var(--vac-fill);color:var(--vac-quiet);border-color:transparent}
+.vac-pill.sync.ok{background:var(--vac-ok-bg);color:var(--vac-ok);border-color:transparent}
+.vac-pill.sync.ok .dot{background:var(--vac-ok)}
+.vac-pill.sync.saving{background:var(--vac-warn-bg);color:var(--vac-warn);border-color:transparent}
+.vac-pill.sync.saving .dot{background:var(--vac-warn)}
+.vac-pill.sync.off{background:var(--vac-bad-bg);color:var(--vac-bad);border-color:transparent}
+.vac-pill.sync.off .dot{background:var(--vac-bad)}
+
+/* ── 지금 진행 중 · 남은 시간 ── */
+.vac-now{flex:none;background:var(--vac-fill);border:2.5px solid var(--vac-line);border-radius:16px;padding:7px 12px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;transition:background .2s ease-out}
+.vac-now.live{background:var(--vac-key);border-color:var(--vac-key);color:var(--vac-on-key)}
+.vac-now-label{font-size:11.5px;font-weight:800;color:var(--vac-quiet);letter-spacing:-.01em}
+.vac-now.live .vac-now-label{color:inherit;opacity:.78}
+.vac-now-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.vac-now-title{font-size:21px;font-weight:900;letter-spacing:-.025em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vac-now-left{font-size:17px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;flex:none}
+.vac-bar{height:6px;border-radius:999px;background:var(--vac-track);overflow:hidden;margin-top:4px}
+.vac-bar i{display:block;height:100%;width:0;background:var(--vac-key);border-radius:999px;transition:width .3s linear}
+.vac-now.live .vac-bar{background:rgba(255,255,255,.28)}
+.vac-now.live .vac-bar i{background:var(--vac-on-key)}
+
+/* ── 아래 줄 단추 ── */
+.vac-sub{flex:none;display:flex;align-items:center;gap:6px}
+.vac-sub-gap{flex:1 1 auto}
+.vac-btn{min-height:36px;padding:0 13px;border-radius:12px;font-size:13px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border:2px solid transparent;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vac-btn:active{transform:scale(.97)}
+.vac-btn.primary{background:var(--vac-key);color:var(--vac-on-key)}
+.vac-btn.ghost{background:var(--vac-card);color:var(--vac-text);border-color:var(--vac-line)}
+.vac-btn.danger{background:var(--vac-bad);color:#FFFFFF}
+.vac-btn.danger-text{background:transparent;color:var(--vac-bad);padding:0 8px}
+
+/* ── 8블록 시간표 ── */
+.vac-board{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-content:stretch;gap:7px;padding:1px 1px 2px}
+.vac-empty{grid-column:1/-1;background:var(--vac-card);border:2px dashed var(--vac-line);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--vac-quiet);font-size:15px;font-weight:800;padding:30px 16px;min-height:160px}
+.vc{position:relative;background:var(--vac-card);border:2.5px solid var(--vac-line);border-radius:16px;box-shadow:var(--vac-shadow);padding:7px 8px 7px;display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;min-height:0;cursor:pointer;user-select:none;overflow:hidden;transition:transform .1s ease-out,background .15s ease-out}
+.vc:active{transform:scale(.985)}
+.vc.is-done{background:var(--vac-done-bg);border-color:var(--vac-done-line)}
+.vc.is-past:not(.is-done):not(.is-now){opacity:.58}
+.vc.is-now{background:var(--vac-key);border-color:var(--vac-key);color:var(--vac-on-key)}
+.vc-top{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.vc-time{font-size:13px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;flex:0 0 auto}
+.vc.is-done:not(.is-now) .vc-time{color:var(--vac-done-text)}
+.vc-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;flex:none}
+.vc-chip[data-t="공부"]{background:#E3EBFC;color:#1D4AC8}
+.vc-chip[data-t="휴식"]{background:#E1F2E3;color:#1E6B25}
+.vc-chip[data-t="생활"]{background:#FFEEDB;color:#8A4B00}
+.vc-chip[data-t="운동"]{background:#F1E4FB;color:#6B2FA0}
+.vc-chip[data-t="놀이"]{background:#FDE7EF;color:#9B2A5A}
+.vc-chip[data-t="기타"]{background:#ECEFF3;color:#4A535E}
+.vc.is-now .vc-chip{background:transparent;color:inherit;border:1.5px solid currentColor;padding:1px 7px}
+.vc-title{font-size:17px;font-weight:900;line-height:1.2;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:break-word;flex:1 1 auto;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc-acts{display:flex;gap:4px;align-items:center;margin-top:2px}
+.vc-btn{min-height:42px;min-width:34px;padding:0 5px;border-radius:11px;background:var(--vac-fill);color:var(--vac-text);font-size:13px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;flex:none;border:0;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vc-btn:active{transform:scale(.95)}
+.vc-btn.grow{flex:1 1 0;min-width:0;padding:0 4px;font-size:12px}
+.vc-btn.done-on{background:var(--vac-done-line);color:#FFFFFF}
+.vc-btn.alarm-on{background:var(--vac-key);color:var(--vac-on-key)}
+.vc-btn.alarm-off{color:var(--vac-quiet)}
+.vc.is-now .vc-btn{background:rgba(128,128,128,.24);color:inherit}
+.vc.is-now .vc-btn.done-on{background:var(--vac-done-line);color:#FFFFFF}
+
+/* ── 넓은 칸(좁은 화면에서는 카드 한 줄) ── */
+@media (max-width:560px){
+  .vac-board{grid-template-columns:1fr}
+  .vc-btn{min-height:44px;min-width:44px;font-size:15px}
+  .vc-btn.grow{font-size:13.5px}
+}
+
+/* ── 모달: 일정 추가·수정 / 확인 / 알람 / 알림 ── */
+.vac-ov{position:fixed;inset:0;z-index:160;background:rgba(10,12,16,.52);display:flex;align-items:center;justify-content:center;padding:18px}
+.vac-modal{background:var(--vac-card);color:var(--vac-text);border-radius:22px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px rgba(10,20,40,.28);font-family:inherit;font-variant-numeric:tabular-nums}
+.vac-modal.small{width:min(440px,100%)}
+.vac-modal h2{font-size:21px;font-weight:900;letter-spacing:-.02em;margin:0}
+.vac-fld{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:800;color:var(--vac-quiet)}
+.vac-fld input[type="text"],.vac-fld input[type="time"]{height:48px;border:2px solid var(--vac-line);background:var(--vac-fill);border-radius:13px;padding:0 13px;font-size:17px;font-weight:800;color:var(--vac-text);width:100%;font-family:inherit;-webkit-appearance:none;appearance:none}
+.vac-timerow{display:flex;align-items:center;gap:9px}
+.vac-timerow input{flex:1 1 0;min-width:0}
+.vac-tilde{color:var(--vac-quiet);font-weight:900;font-size:17px}
+.vac-types{display:flex;flex-wrap:wrap;gap:7px}
+.vac-tchip{min-height:42px;padding:0 15px;border-radius:999px;background:var(--vac-fill);color:var(--vac-text);font-size:14.5px;font-weight:900;border:2px solid transparent;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none}
+.vac-tchip[aria-pressed="true"]{background:var(--vac-key);color:var(--vac-on-key)}
+.vac-switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15.5px;font-weight:900;color:var(--vac-text);cursor:pointer;min-height:44px;position:relative}
+.vac-switchrow input{position:absolute;opacity:0;pointer-events:none}
+.vac-sw{width:54px;height:31px;border-radius:999px;background:var(--vac-track);position:relative;flex:none;transition:background .15s ease-out}
+.vac-sw::after{content:'';position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#FFFFFF;transition:transform .15s ease-out}
+.vac-switchrow input:checked + .vac-sw{background:var(--vac-key)}
+.vac-switchrow input:checked + .vac-sw::after{transform:translateX(23px);background:var(--vac-on-key)}
+.vac-err{color:var(--vac-bad);font-size:14px;font-weight:800;margin:0}
+.vac-mfoot{display:flex;align-items:center;gap:8px;margin-top:2px}
+.vac-modal .vac-btn{min-height:44px}
+.vac-spacer{flex:1 1 auto}
+.vac-confirm-msg{font-size:18px;font-weight:900;line-height:1.45;letter-spacing:-.02em;word-break:keep-all;margin:0}
+.vac-ov.vac-alarm-ov{background:rgba(10,12,16,.72);z-index:180}
+.vac-alarm-card{background:var(--vac-card);color:var(--vac-text);border-radius:28px;width:min(640px,100%);padding:30px 28px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:inherit}
+.vac-alarm-time{font-size:32px;font-weight:900;color:var(--vac-quiet);letter-spacing:-.01em}
+.vac-alarm-title{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.16;word-break:keep-all}
+.vac-alarm-sub{font-size:18px;font-weight:700;color:var(--vac-quiet)}
+.vac-alarm-hint{font-size:14px;font-weight:800;color:var(--vac-warn);background:var(--vac-warn-bg);border-radius:12px;padding:8px 14px}
+.vac-alarm-ok{margin-top:8px;width:100%;min-height:62px;border-radius:18px;background:var(--vac-key);color:var(--vac-on-key);font-size:24px;font-weight:900;border:0;cursor:pointer;font-family:inherit}
+.vac-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--vac-key);color:var(--vac-on-key);font-size:14.5px;font-weight:800;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out;z-index:190;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vac-toast.show{opacity:1;transform:translate(-50%,0)}
+
+</style>
+<!-- VAC-STYLE:END -->
 </head>
 <body>
 <div class="app" id="app">
@@ -803,6 +976,8 @@
     </div>
   </header>
 
+  <div class="stage" id="stage">
+   <div class="routine-col" id="routineCol">
   <section class="today-wrap">
     <main class="today" id="taskGrid" aria-label="오늘 해야 할 일"></main>
 
@@ -845,6 +1020,13 @@
       </div>
     </div>
   </section>
+   </div><!-- /routine-col -->
+
+   <!-- 경환 방학 시간표 (오른쪽 칸) -->
+   <aside class="vac-col" id="vacCol" aria-label="경환 방학 시간표">
+     <div id="vacRoot"></div>
+   </aside>
+  </div><!-- /stage -->
 </div>
 
 <!-- ================= 도감 ================= -->
@@ -2718,6 +2900,26 @@
     var cols = Math.max(6, Math.min(9, list.length));
     /* 주말처럼 카드가 9장을 넘으면 두 줄로 나눠 카드가 좁아져 글자가 잘리지 않게 한다. */
     if (list.length > 9) cols = Math.min(9, Math.ceil(list.length / 2));
+    /* 방학 시간표와 좌우로 나뉜 넓은 태블릿 화면에서는 왼쪽 칸 너비에 맞춰 카드 수를 다시 정한다
+       (카드 한 장에 190px 안팎, 줄은 고르게 나눈다. 예: 카드 5장 · 780px → 3열 2줄). */
+    var dense = false, denseMore = false;
+    if (list.length && window.matchMedia && window.matchMedia('(min-width:960px) and (orientation:landscape)').matches) {
+      var gw = grid.clientWidth || 760;
+      var fit = Math.max(2, Math.floor((gw + 10) / 190));
+      var maxCols = Math.max(fit, Math.floor((gw + 10) / 142));   /* 아주 좁게라도 한 줄에 담을 수 있는 최대 열 수 */
+      var tryCols = fit;
+      while (Math.ceil(list.length / tryCols) > 4 && tryCols < maxCols) tryCols++;
+      /* 카드가 적을 때는 한 줄에 135px 이상씩 들어가면 줄을 늘려 세로로 긴 카드로 보여 준다(그림이 작아지지 않게) */
+      while (tryCols < list.length && (gw - tryCols * 10) / (tryCols + 1) >= 135) tryCols++;
+      var rows = Math.ceil(list.length / tryCols);
+      cols = Math.max(1, Math.ceil(list.length / rows));
+      dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 단추가 잘리지 않게 작게 줄인다 */
+      denseMore = rows >= 5;    /* 그래도 5줄이 넘으면 오늘 칸만 세로 스크롤 */
+    }
+    grid.classList.toggle('dense', dense);
+    grid.classList.toggle('dense-more', denseMore);
+    var stageEl = document.getElementById('stage');
+    if (stageEl) stageEl.classList.toggle('dense-day', dense);
     grid.style.setProperty('--today-cols', cols);
     var first = -1;
     list.forEach(function (c, i) { if (first < 0 && !c.done) first = i; });
@@ -4481,6 +4683,14 @@
     swBind();
     bindHoldGear();
     renderAll();
+    /* 칸 너비가 바뀌면(창 크기·회전·전체화면) 카드 열 수를 다시 맞춘다 */
+    var lastGridW = 0;
+    window.addEventListener('resize', function () {
+      var g = $('#taskGrid');
+      if (!g) return;
+      var w = g.clientWidth || 0;
+      if (Math.abs(w - lastGridW) > 40) { lastGridW = w; renderCards(); }
+    });
     fsLabel();
     wakeUI();
     syncStart();
@@ -4641,5 +4851,945 @@
   else init();
 })();
 </script>
+<!-- VAC-SCRIPT:BEGIN -->
+<script id="vacScript">
+/* 경환 방학 시간표 — 데일리 루틴 오른쪽 칸용 모듈 (태블릿 웹 · 미니앱 공용).
+   기존 /vacation/ 페이지와 '경환 방학 시간표' 미니앱이 쓰는 저장 칸(dMtTZXEhWgG-uO)과
+   같은 문서 모양 · op 큐 · 4초 폴링 · 정각 알람 규칙을 그대로 따른다.
+   페이지는 getDoc/putDoc 만 넘겨 주면 된다(웹은 jsonstorage 직접, 미니앱은 자기 백엔드 api/vacation). */
+(function (global) {
+  'use strict';
+
+  var TYPES = ['공부', '휴식', '생활', '운동', '놀이', '기타'];
+  var DEFAULT_BLOCKS = [
+    { id: 'd1', start: '08:00', end: '09:00', title: '아침운동', type: '운동', alarm: true },
+    { id: 'd2', start: '09:00', end: '09:40', title: '1교시 공부', type: '공부', alarm: true },
+    { id: 'd3', start: '09:40', end: '09:50', title: '쉬는 시간', type: '휴식', alarm: true },
+    { id: 'd4', start: '09:50', end: '10:30', title: '2교시 공부', type: '공부', alarm: true },
+    { id: 'd5', start: '10:30', end: '10:40', title: '쉬는 시간', type: '휴식', alarm: true },
+    { id: 'd6', start: '10:40', end: '11:20', title: '3교시 공부', type: '공부', alarm: true },
+    { id: 'd7', start: '11:20', end: '11:30', title: '쉬는 시간', type: '휴식', alarm: true },
+    { id: 'd8', start: '11:30', end: '12:00', title: '4교시 공부 · 오전 마무리', type: '공부', alarm: true }
+  ];
+
+  /* ── helpers ── */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function koDate(d) { var w = ['일', '월', '화', '수', '목', '금', '토']; return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w[d.getDay()] + '요일'; }
+  function toMin(hhmm) {
+    if (!/^\d{2}:\d{2}$/.test(hhmm || '')) return -1;
+    var p = hhmm.split(':'); var h = +p[0], m = +p[1];
+    if (h > 23 || m > 59) return -1;
+    return h * 60 + m;
+  }
+  function fromMin(mm) { mm = Math.max(0, Math.min(23 * 60 + 59, Math.round(mm))); return pad2(Math.floor(mm / 60)) + ':' + pad2(mm % 60); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtLeft(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + '시간 ' + m + '분';
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  /* ── data model (기존 /vacation/ 페이지와 같은 규칙) ── */
+  function normBlock(b, i) {
+    if (!b || typeof b !== 'object') return null;
+    var st = /^\d{2}:\d{2}$/.test(b.start || '') && toMin(b.start) >= 0 ? b.start : '08:00';
+    var en = /^\d{2}:\d{2}$/.test(b.end || '') && toMin(b.end) >= 0 ? b.end : fromMin(Math.min(23 * 60 + 59, toMin(st) + 40));
+    var t = TYPES.indexOf(b.type) >= 0 ? b.type : '기타';
+    return {
+      id: String(b.id || ('v' + i + Date.now().toString(36))),
+      start: st, end: en,
+      title: String(b.title == null ? '공부' : b.title).slice(0, 60),
+      type: t,
+      alarm: b.alarm !== false
+    };
+  }
+  function sortBlocks(arr) {
+    arr.sort(function (a, b) { return toMin(a.start) - toMin(b.start) || toMin(a.end) - toMin(b.end); });
+    return arr;
+  }
+  function normStore(s) {
+    var out = { blocks: [], done: { date: '', ids: [] } };
+    if (s && Array.isArray(s.blocks)) {
+      s.blocks.forEach(function (b, i) { var n = normBlock(b, i); if (n) out.blocks.push(n); });
+      sortBlocks(out.blocks);
+    } else {
+      out.blocks = clone(DEFAULT_BLOCKS);
+    }
+    if (s && s.done && typeof s.done === 'object') {
+      out.done.date = typeof s.done.date === 'string' ? s.done.date : '';
+      out.done.ids = Array.isArray(s.done.ids) ? s.done.ids.map(String) : [];
+    }
+    return out;
+  }
+  function applyOp(st, op) {
+    try {
+      if (op.k === 'set' && op.block) {
+        var b = normBlock(op.block, 0);
+        if (!b) return st;
+        var found = false;
+        for (var i = 0; i < st.blocks.length; i++) {
+          if (st.blocks[i].id === b.id) { st.blocks[i] = b; found = true; break; }
+        }
+        if (!found) st.blocks.push(b);
+        sortBlocks(st.blocks);
+      } else if (op.k === 'del') {
+        st.blocks = st.blocks.filter(function (x) { return x.id !== op.id; });
+        st.done.ids = st.done.ids.filter(function (x) { return x !== op.id; });
+      } else if (op.k === 'reset') {
+        st.blocks = clone(DEFAULT_BLOCKS);
+      } else if (op.k === 'done') {
+        var dt = op.date || todayKey();
+        if (st.done.date !== dt) st.done = { date: dt, ids: [] };
+        var has = st.done.ids.indexOf(op.id) >= 0;
+        if (op.on && !has) st.done.ids.push(op.id);
+        if (!op.on && has) st.done.ids = st.done.ids.filter(function (x) { return x !== op.id; });
+      }
+    } catch (e) {}
+    return st;
+  }
+
+  var OVERLAY_HTML = [
+    '<div class="vac-ov" id="vacEditOverlay" hidden>',
+      '<div class="vac-modal" role="dialog" aria-modal="true" aria-labelledby="vacEdTitle">',
+        '<h2 id="vacEdTitle">일정 추가</h2>',
+        '<label class="vac-fld"><span>제목</span><input id="vacFTitle" type="text" maxlength="40" placeholder="예: 점심 먹기" autocomplete="off"></label>',
+        '<div class="vac-fld">',
+          '<span>시간</span>',
+          '<div class="vac-timerow">',
+            '<input id="vacFStart" type="time" step="60" aria-label="시작 시간">',
+            '<span class="vac-tilde">~</span>',
+            '<input id="vacFEnd" type="time" step="60" aria-label="끝 시간">',
+          '</div>',
+        '</div>',
+        '<div class="vac-fld"><span>유형</span><div class="vac-types" id="vacFTypes"></div></div>',
+        '<label class="vac-switchrow">',
+          '<span>시작할 때 알람 울리기</span>',
+          '<input id="vacFAlarm" type="checkbox" checked>',
+          '<span class="vac-sw" aria-hidden="true"></span>',
+        '</label>',
+        '<p class="vac-err" id="vacFErr" role="alert" hidden></p>',
+        '<div class="vac-mfoot">',
+          '<button class="vac-btn danger-text" id="vacEdDel" type="button" hidden>삭제</button>',
+          '<span class="vac-spacer"></span>',
+          '<button class="vac-btn ghost" id="vacEdCancel" type="button">취소</button>',
+          '<button class="vac-btn primary" id="vacEdSave" type="button">저장</button>',
+        '</div>',
+      '</div>',
+    '</div>',
+    '<div class="vac-ov" id="vacConfirmOverlay" hidden>',
+      '<div class="vac-modal small" role="alertdialog" aria-modal="true" aria-labelledby="vacConfirmMsg">',
+        '<p class="vac-confirm-msg" id="vacConfirmMsg"></p>',
+        '<div class="vac-mfoot">',
+          '<span class="vac-spacer"></span>',
+          '<button class="vac-btn ghost" id="vacConfirmNo" type="button">취소</button>',
+          '<button class="vac-btn danger" id="vacConfirmYes" type="button">지우기</button>',
+        '</div>',
+      '</div>',
+    '</div>',
+    '<div class="vac-ov vac-alarm-ov" id="vacAlarmOverlay" hidden>',
+      '<div class="vac-alarm-card" role="alertdialog" aria-modal="true" aria-labelledby="vacAlarmTitle">',
+        '<div class="vac-alarm-time" id="vacAlarmTime">⏰ 09:00</div>',
+        '<div class="vac-alarm-title" id="vacAlarmTitle">1교시 공부 시작!</div>',
+        '<div class="vac-alarm-sub" id="vacAlarmSub"></div>',
+        '<div class="vac-alarm-hint" id="vacAlarmHint" hidden>🔇 소리가 잠겨 있어요 — 화면을 누르면 종소리가 나와요</div>',
+        '<button class="vac-alarm-ok" id="vacAlarmOk" type="button">확인</button>',
+      '</div>',
+    '</div>',
+    '<div class="vac-toast" id="vacToast" role="status" aria-live="polite"></div>'
+  ].join('');
+
+  var PANEL_HTML = [
+    '<div class="vac-head">',
+      '<div class="vac-h1"><span class="vac-title">오늘의 방학 시간표</span><span class="vac-clock" data-v="clock">--:--:--</span></div>',
+      '<span class="vac-count" data-v="count">0 / 0 완료</span>',
+      '<div class="vac-ctrls">',
+        '<button class="vac-pill sound locked" data-v="sound" type="button" title="알람 소리 켜기/끄기"><span class="dot"></span><span data-v="soundTxt">알람 소리</span></button>',
+        '<button class="vac-pill" data-v="test" type="button" title="종소리 미리 듣기" aria-label="소리 테스트">🔊 테스트</button>',
+        '<button class="vac-pill wake prompt" data-v="wake" type="button" title="화면 꺼짐 방지"><span class="dot"></span><span data-v="wakeTxt">화면 유지</span></button>',
+        '<button class="vac-pill sync" data-v="sync" type="button" title="태블릿 ↔ 폰 동기화"><span class="dot"></span><span data-v="syncTxt">연결 중</span></button>',
+      '</div>',
+    '</div>',
+    '<div class="vac-now" data-v="nowBox">',
+      '<div class="vac-now-label" data-v="nowLabel">지금 진행 중</div>',
+      '<div class="vac-now-row"><div class="vac-now-title" data-v="nowTitle">시간표를 불러오는 중…</div><div class="vac-now-left" data-v="nowLeft"></div></div>',
+      '<div class="vac-bar"><i data-v="nowBar"></i></div>',
+    '</div>',
+    '<div class="vac-sub">',
+      '<button class="vac-btn ghost" data-v="reset" type="button">기본 틀</button>',
+      '<span class="vac-sub-gap"></span>',
+      '<button class="vac-btn primary" data-v="add" type="button">+ 일정 추가</button>',
+    '</div>',
+    '<div class="vac-board" data-v="board" aria-live="polite"></div>'
+  ].join('');
+
+  function mount(cfg) {
+    var root = cfg && cfg.root;
+    if (!root) return null;
+    var LS = cfg.storage || global.localStorage;
+    var P = cfg.prefix || 'vac_';
+    var LS_BASE = P + 'base_v1';
+    var LS_PENDING = P + 'pending_v1';
+    var LS_SOUND = P + 'sound_v1';
+    var LS_WAKE = P + 'wake_v1';
+    var LS_RUNG = P + 'rung_v1';
+    var SYNC_EVERY = cfg.pollMs || 4000;
+    var GRACE = 1500;
+    var debug = cfg.debug || (cfg.debug = { rings: [], chimes: [] });
+    var getDoc = cfg.getDoc;
+    var putDoc = cfg.putDoc;
+
+    function lsGet(k, fb) { try { var v = LS.getItem(k); return v == null ? fb : v; } catch (e) { return fb; } }
+    function lsSet(k, v) { try { LS.setItem(k, v); } catch (e) {} }
+
+    root.classList.add('vac');
+    root.innerHTML = PANEL_HTML;
+    if (!document.getElementById('vacEditOverlay')) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = OVERLAY_HTML;
+      while (tmp.firstChild) document.body.appendChild(tmp.firstChild);
+    }
+    var $ = function (id) { return document.getElementById(id); };
+    var V = function (name) { return root.querySelector('[data-v="' + name + '"]'); };
+
+    /* ── sync (tablet ↔ jsonstorage ↔ phone) ──
+       편집은 op 큐에 쌓고, 마지막으로 받은 서버 판(baseDoc) 위에 op를 얹어 올린다.
+       다른 기기가 그사이 고쳤어도 서버 판을 다시 받으면 내 op가 그 위에 다시 얹힌다. */
+    var baseDoc = null;
+    var pending = [];
+    var store = null;
+    var SYNC = { busy: false, pulling: false, failing: 0, lastOk: 0, lastLocalAt: 0, timer: null, retry: null, booted: false };
+
+    function loadBase() {
+      try {
+        var d = JSON.parse(lsGet(LS_BASE, 'null'));
+        if (d && d.store && Array.isArray(d.store.blocks)) return d;
+      } catch (e) {}
+      return null;
+    }
+    function saveBase() { if (baseDoc) lsSet(LS_BASE, JSON.stringify(baseDoc)); }
+    function loadPending() {
+      try { var a = JSON.parse(lsGet(LS_PENDING, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function savePending() { lsSet(LS_PENDING, JSON.stringify(pending)); }
+
+    function recompute() {
+      var st = normStore(baseDoc && baseDoc.store);
+      pending.forEach(function (op) { applyOp(st, op); });
+      store = st;
+    }
+    function scheduleFlush(ms) {
+      if (SYNC.timer) clearTimeout(SYNC.timer);
+      SYNC.timer = setTimeout(function () { SYNC.timer = null; flush(); }, ms == null ? 320 : ms);
+    }
+    function commit(op) {
+      pending.push(op);
+      savePending();
+      SYNC.lastLocalAt = Date.now();
+      recompute();
+      renderAll();
+      scheduleFlush(320);
+    }
+    function setSync(state) {
+      var btn = V('sync'), txt = V('syncTxt');
+      if (!btn) return;
+      btn.classList.remove('ok', 'saving', 'off');
+      if (state === 'ok') { btn.classList.add('ok'); txt.textContent = '동기화됨'; }
+      else if (state === 'saving') { btn.classList.add('saving'); txt.textContent = '저장 중'; }
+      else if (state === 'off') { btn.classList.add('off'); txt.textContent = '동기화 끊김'; }
+      else { txt.textContent = '연결 중'; }
+      btn.title = state === 'ok'
+        ? '폰 시간표와 같은 내용이에요' + (SYNC.lastOk ? ' (마지막 확인 ' + new Date(SYNC.lastOk).toTimeString().slice(0, 5) + ')' : '')
+        : state === 'saving' ? '바뀐 내용을 저장하는 중이에요'
+        : state === 'off' ? '저장소에 닿지 못했어요. 이 기기에는 그대로 남아 있어요'
+        : '저장소 기록을 확인하는 중이에요';
+    }
+
+    function flush() {
+      if (SYNC.busy) return;
+      if (!pending.length) return;
+      if (!baseDoc) { pull(true); return; }
+      SYNC.busy = true;
+      setSync('saving');
+      var sent = pending.slice();
+      var at = Math.max(Date.now(), ((typeof baseDoc.at === 'number' ? baseDoc.at : 0) + 1));
+      var doc;
+      try {
+        doc = clone(baseDoc);
+        doc.v = 1; doc.app = 'kh-vacation';
+        if (!doc.store) doc.store = normStore(null);
+        sent.forEach(function (op) { applyOp(doc.store, op); });
+        doc.at = at;
+      } catch (e) {
+        SYNC.busy = false; SYNC.failing++;
+        setSync('off');
+        scheduleFlush(Math.min(15000, 2000 * SYNC.failing));
+        return;
+      }
+      Promise.resolve().then(function () { return putDoc(doc); }).then(function () {
+        SYNC.busy = false; SYNC.failing = 0; SYNC.lastOk = Date.now(); SYNC.lastLocalAt = Date.now();
+        baseDoc = doc; saveBase();
+        pending = pending.filter(function (op) { return sent.indexOf(op) < 0; });
+        savePending();
+        recompute(); renderAll();
+        if (pending.length) scheduleFlush(120); else setSync('ok');
+      }).catch(function (e) {
+        SYNC.busy = false; SYNC.failing++; SYNC.lastErr = String(e);
+        setSync('off');
+        scheduleFlush(Math.min(15000, 2000 * SYNC.failing));
+      });
+    }
+
+    function pull(force) {
+      if (SYNC.busy || SYNC.pulling) return;
+      if (document.hidden && !force) return;
+      if (!force && (pending.length || (Date.now() - SYNC.lastLocalAt) < GRACE)) {
+        if (pending.length && !SYNC.timer) scheduleFlush(60);
+        return;
+      }
+      SYNC.pulling = true;
+      Promise.resolve().then(function () { return getDoc(); }).then(function (d) {
+        SYNC.pulling = false;
+        if (!d || !d.store || !Array.isArray(d.store.blocks)) {
+          if (!baseDoc) {
+            /* 빈이 비어 있으면 기본 8개 블록으로 채운다 */
+            baseDoc = { v: 1, app: 'kh-vacation', at: 0, store: normStore(null) };
+            saveBase(); recompute(); renderAll();
+            pending.push({ k: 'reset' }); savePending();
+            scheduleFlush(80);
+          } else {
+            setSync(SYNC.failing ? 'off' : 'ok');
+          }
+          return;
+        }
+        SYNC.failing = 0; SYNC.lastOk = Date.now();
+        var dat = typeof d.at === 'number' ? d.at : 0;
+        var bat = baseDoc && typeof baseDoc.at === 'number' ? baseDoc.at : -1;
+        if (!baseDoc || dat > bat + 1) {
+          baseDoc = d; saveBase();
+          recompute(); renderAll();
+          if (pending.length) scheduleFlush(60);
+        }
+        if (!pending.length) setSync('ok');
+      }).catch(function (e) {
+        SYNC.pulling = false; SYNC.failing++; SYNC.lastErr = String(e);
+        setSync('off');
+        if (pending.length) {
+          if (SYNC.retry) clearTimeout(SYNC.retry);
+          SYNC.retry = setTimeout(function () { SYNC.retry = null; flush(); }, Math.min(15000, 2000 * SYNC.failing));
+        }
+      });
+    }
+
+    /* ── clock / now / alarm check ── */
+    var lastSig = '';
+    var alarmQueue = [];
+    var alarmOpen = false;
+    var currentAlarmItem = null;
+
+    function todayDoneIds() { return (store && store.done.date === todayKey()) ? store.done.ids : []; }
+    function findBlock(id) {
+      if (!store) return null;
+      for (var i = 0; i < store.blocks.length; i++) if (store.blocks[i].id === id) return store.blocks[i];
+      return null;
+    }
+    function currentBlock(nowMin) {
+      var cur = null;
+      if (!store) return null;
+      store.blocks.forEach(function (b) {
+        var s = toMin(b.start), e = toMin(b.end);
+        if (nowMin >= s && nowMin < e) { if (!cur || s >= toMin(cur.start)) cur = b; }
+      });
+      return cur;
+    }
+    function nextBlock(nowMin) {
+      var best = null;
+      if (!store) return null;
+      store.blocks.forEach(function (b) {
+        var s = toMin(b.start);
+        if (s > nowMin && (!best || s < toMin(best.start))) best = b;
+      });
+      return best;
+    }
+    function sigOf(cur) {
+      if (!store) return '';
+      var d = todayKey();
+      return d + '|' + (cur ? cur.id : '') + '|' + (store.done.date === d ? store.done.ids.join(',') : '') + '|' +
+        store.blocks.map(function (b) { return b.id + ':' + b.start + ':' + b.end + ':' + b.title + ':' + b.type + ':' + (b.alarm ? 1 : 0); }).join(';');
+    }
+
+    function renderCount() {
+      var dIds = todayDoneIds();
+      var done = 0;
+      store.blocks.forEach(function (b) { if (dIds.indexOf(b.id) >= 0) done++; });
+      V('count').textContent = done + ' / ' + store.blocks.length + ' 완료';
+    }
+
+    function renderList(cur) {
+      var board = V('board');
+      var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      if (cur === undefined) cur = currentBlock(nowMin);
+      var dIds = todayDoneIds();
+      if (!store.blocks.length) {
+        board.innerHTML = '<div class="vac-empty">일정이 없어요. ‘+ 일정 추가’로 시간표를 만들어 보세요.</div>';
+        return;
+      }
+      var html = '';
+      store.blocks.forEach(function (b) {
+        var e = toMin(b.end);
+        var isCur = !!(cur && cur.id === b.id);
+        var isDone = dIds.indexOf(b.id) >= 0;
+        var isPast = nowMin >= e;
+        var cls = 'vc' + (isCur ? ' is-now' : '') + (isDone ? ' is-done' : '') + (isPast && !isDone && !isCur ? ' is-past' : '');
+        html += '<div class="' + cls + '" data-vid="' + esc(b.id) + '" tabindex="0" role="button" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + esc(b.title) + ' ' + esc(b.start) + '부터 ' + esc(b.end) + '. 눌러서 오늘 완료 체크">' +
+          '<div class="vc-top"><span class="vc-time">' + esc(b.start) + ' ~ ' + esc(b.end) + '</span><span class="vc-chip" data-t="' + esc(b.type) + '">' + esc(b.type) + '</span></div>' +
+          '<div class="vc-title">' + esc(b.title) + '</div>' +
+          '<div class="vc-acts">' +
+            '<button class="vc-btn grow' + (isDone ? ' done-on' : '') + '" type="button" data-act="done" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료됨. 눌러서 풀기' : '완료로 표시') + '">✓ 완료</button>' +
+            '<button class="vc-btn ' + (b.alarm ? 'alarm-on' : 'alarm-off') + '" type="button" data-act="alarm" aria-label="알람 ' + (b.alarm ? '켜짐. 눌러서 끄기' : '꺼짐. 눌러서 켜기') + '" title="알람 ' + (b.alarm ? '켜짐' : '꺼짐') + '">' + (b.alarm ? '🔔' : '🔕') + '</button>' +
+            '<button class="vc-btn" type="button" data-act="edit" aria-label="수정" title="수정">✏️</button>' +
+            '<button class="vc-btn" type="button" data-act="del" aria-label="삭제" title="삭제">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      });
+      board.innerHTML = html;
+    }
+
+    function renderAll() {
+      if (!store) return;
+      renderCount();
+      var now = new Date();
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      var cur = currentBlock(nowMin);
+      renderList(cur);
+      lastSig = sigOf(cur);
+    }
+
+    function updateNow(now) {
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      var secOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      var cur = currentBlock(nowMin);
+      var box = V('nowBox');
+      if (cur) {
+        var s = toMin(cur.start) * 60, e = toMin(cur.end) * 60;
+        var left = e - secOfDay;
+        V('nowLabel').textContent = (cur.alarm ? '🔔 ' : '') + '지금 진행 중 · ' + cur.type;
+        V('nowTitle').textContent = cur.title;
+        V('nowLeft').textContent = '남은 ' + fmtLeft(left);
+        V('nowBar').style.width = Math.max(0, Math.min(100, ((secOfDay - s) / Math.max(1, e - s)) * 100)) + '%';
+        box.classList.add('live');
+      } else {
+        var nx = nextBlock(nowMin);
+        if (nx) {
+          var ns = toMin(nx.start) * 60;
+          V('nowLabel').textContent = '다음 일정 · ' + nx.type;
+          V('nowTitle').textContent = nx.start + ' ' + nx.title;
+          V('nowLeft').textContent = fmtLeft(ns - secOfDay) + ' 후';
+        } else {
+          V('nowLabel').textContent = '오늘 일정';
+          V('nowTitle').textContent = store.blocks.length ? '오늘 일정 끝!' : '일정이 없어요';
+          V('nowLeft').textContent = store.blocks.length ? '내일 다시 시작해요' : '+ 일정 추가';
+        }
+        V('nowBar').style.width = '0%';
+        box.classList.remove('live');
+      }
+    }
+
+    function checkAlarms(hm) {
+      var d = todayKey();
+      var minuteKey = d + ' ' + hm;
+      var st = null;
+      try { st = JSON.parse(lsGet(LS_RUNG, 'null')); } catch (e) {}
+      if (!st || st.key !== minuteKey || !Array.isArray(st.ids)) st = { key: minuteKey, ids: [] };
+      var hits = store.blocks.filter(function (b) { return b.alarm && b.start === hm && st.ids.indexOf(b.id) < 0; });
+      if (!hits.length) return;
+      hits.forEach(function (b) {
+        st.ids.push(b.id);
+        alarmQueue.push({ id: b.id, hm: hm, title: b.title, type: b.type, start: b.start, end: b.end, date: d });
+      });
+      lsSet(LS_RUNG, JSON.stringify(st));
+      if (!alarmOpen) showNextAlarm();
+    }
+
+    function showNextAlarm() {
+      var it = alarmQueue.shift();
+      if (!it) {
+        alarmOpen = false; currentAlarmItem = null;
+        $('vacAlarmOverlay').hidden = true;
+        return;
+      }
+      alarmOpen = true; currentAlarmItem = it;
+      $('vacAlarmTime').textContent = '⏰ ' + it.hm;
+      $('vacAlarmTitle').textContent = it.title + ' 시작!';
+      $('vacAlarmSub').textContent = it.start + ' ~ ' + it.end + ' · ' + it.type;
+      var played = playChime(it.type);
+      $('vacAlarmHint').hidden = played;
+      debug.rings.push({ id: it.id, hm: it.hm, title: it.title, type: it.type, played: played, at: Date.now() });
+      $('vacAlarmOverlay').hidden = false;
+      try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+      try { $('vacAlarmOk').focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function tick() {
+      if (!store) return;
+      var now = new Date();
+      var hh = pad2(now.getHours()), mm = pad2(now.getMinutes()), ss = pad2(now.getSeconds());
+      var hm = hh + ':' + mm;
+      V('clock').textContent = hh + ':' + mm + ':' + ss;
+      V('clock').title = koDate(now);
+      updateNow(now);
+      var cur = currentBlock(now.getHours() * 60 + now.getMinutes());
+      var sig = sigOf(cur);
+      if (sig !== lastSig) {
+        lastSig = sig;
+        renderCount();
+        renderList(cur);
+      }
+      checkAlarms(hm);
+    }
+
+    /* ── Web Audio chime (기존 방학 시간표와 같은 소리) ── */
+    var audioCtx = null;
+    var soundPref = lsGet(LS_SOUND, '1') !== '0';
+    var unlockPending = false, unlockClearTimer = null;
+
+    function ensureAudio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        try {
+          audioCtx = new AC();
+          audioCtx.onstatechange = function () { updateSoundUI(); };
+        } catch (e) { return null; }
+      }
+      return audioCtx;
+    }
+    function audioRunning() { return !!(audioCtx && audioCtx.state === 'running'); }
+
+    function updateSoundUI() {
+      var btn = V('sound'), txt = V('soundTxt');
+      btn.classList.remove('on', 'locked', 'off');
+      if (!(window.AudioContext || window.webkitAudioContext)) {
+        btn.classList.add('off'); txt.textContent = '🔇 소리 미지원';
+      } else if (!soundPref) {
+        btn.classList.add('off'); txt.textContent = '🔕 알람 소리 꺼짐';
+      } else if (audioRunning()) {
+        btn.classList.add('on'); txt.textContent = '🔔 알람 소리 켜짐';
+      } else {
+        btn.classList.add('locked'); txt.textContent = '🔔 알람 소리 · 켜기';
+      }
+    }
+
+    function bellNote(ctx, freq, at, dur, gain, type) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gain, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(at); o.stop(at + dur + 0.06);
+    }
+
+    /* 공부 시작: 밝게 올라가는 학교 종소리(E5-G5-C6 두 번) / 휴식: 부드럽게 내려가는 차임벨(G5-D5 두 번) / 기타: 두 번 차임 */
+    function playChime(kind) {
+      var ctx = ensureAudio();
+      if (!ctx || ctx.state !== 'running') {
+        debug.chimes.push({ kind: kind, played: false, at: Date.now() });
+        return false;
+      }
+      var t = ctx.currentTime + 0.04;
+      var seq;
+      if (kind === '공부') {
+        seq = [[659.25, 0, 1.15, 0.20, 'sine'], [659.25 * 2, 0, 0.55, 0.06, 'triangle'],
+               [783.99, 0.26, 1.15, 0.20, 'sine'], [783.99 * 2, 0.26, 0.55, 0.06, 'triangle'],
+               [1046.5, 0.52, 1.30, 0.22, 'sine'], [1046.5 * 2, 0.52, 0.60, 0.07, 'triangle'],
+               [659.25, 1.45, 1.15, 0.20, 'sine'], [659.25 * 2, 1.45, 0.55, 0.06, 'triangle'],
+               [783.99, 1.71, 1.15, 0.20, 'sine'], [783.99 * 2, 1.71, 0.55, 0.06, 'triangle'],
+               [1046.5, 1.97, 1.40, 0.22, 'sine'], [1046.5 * 2, 1.97, 0.60, 0.07, 'triangle']];
+      } else if (kind === '휴식') {
+        seq = [[783.99, 0, 1.35, 0.17, 'sine'], [783.99 * 2, 0, 0.60, 0.045, 'sine'],
+               [587.33, 0.42, 1.45, 0.17, 'sine'], [587.33 * 2, 0.42, 0.65, 0.045, 'sine'],
+               [783.99, 1.50, 1.35, 0.17, 'sine'], [783.99 * 2, 1.50, 0.60, 0.045, 'sine'],
+               [587.33, 1.92, 1.50, 0.17, 'sine'], [587.33 * 2, 1.92, 0.65, 0.045, 'sine']];
+      } else {
+        seq = [[880, 0, 1.20, 0.18, 'sine'], [1760, 0, 0.50, 0.05, 'triangle'],
+               [880, 0.40, 1.20, 0.18, 'sine'], [1760, 0.40, 0.50, 0.05, 'triangle']];
+      }
+      try {
+        seq.forEach(function (n) { bellNote(ctx, n[0], t + n[1], n[2], n[3], n[4]); });
+      } catch (e) {
+        debug.chimes.push({ kind: kind, played: false, at: Date.now() });
+        return false;
+      }
+      debug.chimes.push({ kind: kind, played: true, at: Date.now() });
+      return true;
+    }
+
+    function unlockAudio() {
+      if (!audioRunning()) {
+        /* 같은 탭이 '알람 소리' 버튼을 눌러 켜는 경우엔 끄기로 넘어가지 않게 표시해 둔다 */
+        unlockPending = true;
+        if (unlockClearTimer) clearTimeout(unlockClearTimer);
+        unlockClearTimer = setTimeout(function () { unlockPending = false; }, 450);
+      }
+      var ctx = ensureAudio();
+      if (!ctx) { updateSoundUI(); return; }
+      var p = null;
+      try { if (ctx.state === 'suspended') p = ctx.resume(); } catch (e) {}
+      Promise.resolve(p).then(function () {
+        updateSoundUI();
+        /* 알람 모달이 소리 잠김 안내를 띄우고 있었으면 이번 탭에서 바로 종소리를 들려준다 */
+        if (currentAlarmItem && alarmOpen && audioRunning() && !$('vacAlarmHint').hidden) {
+          if (playChime(currentAlarmItem.type)) $('vacAlarmHint').hidden = true;
+        }
+      }).catch(function () { updateSoundUI(); });
+    }
+
+    /* 첫 터치에서 오디오 잠금 해제 시도 (소리 켜짐 상태일 때) */
+    document.addEventListener('pointerdown', function () {
+      if (!store) return;
+      if (soundPref && !audioRunning()) unlockAudio();
+    }, true);
+
+    /* ── wake lock ── */
+    var wakeLockObj = null, wakeState = 'idle';
+    var wakePref = lsGet(LS_WAKE, '1') !== '0';
+    function wakeSupported() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+    function updateWakeUI() {
+      var btn = V('wake'), txt = V('wakeTxt');
+      btn.classList.remove('on', 'prompt', 'off');
+      if (!wakePref) { btn.classList.add('off'); txt.textContent = '화면 유지 꺼짐'; }
+      else if (!wakeSupported()) { btn.classList.add('off'); txt.textContent = '화면 유지 미지원'; }
+      else if (wakeState === 'active') { btn.classList.add('on'); txt.textContent = '화면 켜짐 유지 ON'; }
+      else { btn.classList.add('prompt'); txt.textContent = '화면 유지 · 켜기'; }
+    }
+    function acquireWake(userTap) {
+      if (!wakePref) return;
+      if (!wakeSupported()) {
+        wakeState = 'unsupported'; updateWakeUI();
+        if (userTap) toast('이 브라우저는 화면 켜짐 유지를 지원하지 않아요');
+        return;
+      }
+      if (wakeLockObj) { wakeState = 'active'; updateWakeUI(); return; }
+      try {
+        navigator.wakeLock.request('screen').then(function (l) {
+          wakeLockObj = l; wakeState = 'active'; updateWakeUI();
+          l.addEventListener('release', function () {
+            wakeLockObj = null;
+            if (wakePref) wakeState = 'released';
+            updateWakeUI();
+          });
+        }).catch(function () {
+          wakeState = 'error'; updateWakeUI();
+          if (userTap) toast('화면 켜짐 유지를 켤 수 없어요 — 화면을 한 번 누르면 다시 시도할게요');
+        });
+      } catch (e) { wakeState = 'error'; updateWakeUI(); }
+    }
+    function releaseWake() {
+      if (wakeLockObj && wakeLockObj.release) { try { wakeLockObj.release(); } catch (e) {} }
+      wakeLockObj = null; wakeState = 'off'; updateWakeUI();
+    }
+
+    /* ── toast ── */
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('vacToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+
+    /* ── confirm dialog ── */
+    var confirmCb = null;
+    function askConfirm(msg, yesLabel, cb) {
+      $('vacConfirmMsg').textContent = msg;
+      $('vacConfirmYes').textContent = yesLabel || '지우기';
+      confirmCb = cb;
+      $('vacConfirmOverlay').hidden = false;
+    }
+    function closeConfirm() { $('vacConfirmOverlay').hidden = true; confirmCb = null; }
+
+    /* ── edit modal ── */
+    var editingId = null, editType = '공부';
+
+    function buildTypeChips() {
+      $('vacFTypes').innerHTML = TYPES.map(function (t) {
+        return '<button class="vac-tchip" type="button" data-t="' + t + '" aria-pressed="' + (t === editType ? 'true' : 'false') + '">' + t + '</button>';
+      }).join('');
+    }
+    function setEditType(t) {
+      editType = TYPES.indexOf(t) >= 0 ? t : '기타';
+      Array.prototype.forEach.call($('vacFTypes').querySelectorAll('.vac-tchip'), function (el) {
+        el.setAttribute('aria-pressed', el.getAttribute('data-t') === editType ? 'true' : 'false');
+      });
+    }
+    function suggestStart() {
+      if (!store || !store.blocks.length) return '08:00';
+      var last = store.blocks[store.blocks.length - 1];
+      return toMin(last.end) <= 22 * 60 ? last.end : '08:00';
+    }
+    function openEditor(block) {
+      editingId = block ? block.id : null;
+      $('vacEdTitle').textContent = block ? '일정 수정' : '일정 추가';
+      $('vacEdDel').hidden = !block;
+      $('vacFErr').hidden = true;
+      if (block) {
+        $('vacFTitle').value = block.title;
+        $('vacFStart').value = block.start;
+        $('vacFEnd').value = block.end;
+        setEditType(block.type);
+        $('vacFAlarm').checked = !!block.alarm;
+      } else {
+        var st = suggestStart();
+        $('vacFTitle').value = '';
+        $('vacFStart').value = st;
+        $('vacFEnd').value = fromMin(Math.min(23 * 60 + 59, toMin(st) + 40));
+        setEditType('공부');
+        $('vacFAlarm').checked = true;
+      }
+      $('vacEditOverlay').hidden = false;
+      setTimeout(function () { try { $('vacFTitle').focus(); } catch (e) {} }, 40);
+    }
+    function closeEditor() { $('vacEditOverlay').hidden = true; editingId = null; }
+
+    function saveEditor() {
+      var title = String($('vacFTitle').value || '').replace(/\s+/g, ' ').trim();
+      var st = $('vacFStart').value, en = $('vacFEnd').value;
+      var err = '';
+      if (!title) err = '제목을 적어 주세요.';
+      else if (toMin(st) < 0 || toMin(en) < 0) err = '시작·끝 시간을 골라 주세요.';
+      else if (toMin(en) <= toMin(st)) err = '끝나는 시간이 시작 시간보다 늦어야 해요.';
+      else {
+        var clash = null;
+        store.blocks.forEach(function (b) {
+          if (b.id === editingId) return;
+          var bs = toMin(b.start), be = toMin(b.end), s2 = toMin(st), e2 = toMin(en);
+          if (s2 < be && bs < e2) clash = b;
+        });
+        if (clash) err = '‘' + clash.start + '~' + clash.end + ' ' + clash.title + '’와 시간이 겹쳐요.';
+      }
+      if (err) { $('vacFErr').textContent = err; $('vacFErr').hidden = false; return; }
+      var wasEdit = !!editingId;
+      var id = editingId || ('v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+      var block = { id: id, start: st, end: en, title: title.slice(0, 40), type: editType, alarm: !!$('vacFAlarm').checked };
+      commit({ k: 'set', block: block });
+      closeEditor();
+      toast(wasEdit ? '일정을 고쳤어요' : '일정을 추가했어요');
+    }
+
+    function toggleDone(b) {
+      var ids = todayDoneIds();
+      var on = ids.indexOf(b.id) < 0;
+      commit({ k: 'done', id: b.id, on: on, date: todayKey() });
+      toast(on ? '‘' + b.title + '’ 완료!' : '‘' + b.title + '’ 완료를 풀었어요');
+    }
+    function askDelete(b) {
+      askConfirm('‘' + b.title + '’ (' + b.start + '~' + b.end + ') 일정을 지울까요?', '지우기', function () {
+        commit({ k: 'del', id: b.id });
+        toast('일정을 지웠어요');
+      });
+    }
+
+    /* ── events ── */
+    V('board').addEventListener('click', function (ev) {
+      var card = ev.target && ev.target.closest ? ev.target.closest('.vc') : null;
+      if (!card) return;
+      var b = findBlock(card.getAttribute('data-vid'));
+      if (!b) return;
+      var btn = ev.target.closest('button');
+      if (btn) {
+        var act = btn.getAttribute('data-act');
+        if (act === 'done') { toggleDone(b); return; }
+        if (act === 'alarm') {
+          commit({ k: 'set', block: Object.assign({}, b, { alarm: !b.alarm }) });
+          toast(b.alarm ? '‘' + b.title + '’ 알람을 껐어요' : '‘' + b.title + '’ 알람을 켰어요');
+          return;
+        }
+        if (act === 'edit') { openEditor(b); return; }
+        if (act === 'del') { askDelete(b); return; }
+        return;
+      }
+      toggleDone(b);
+    });
+    V('board').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var card = ev.target && ev.target.closest ? ev.target.closest('.vc') : null;
+      if (!card || ev.target !== card) return;
+      ev.preventDefault();
+      var b = findBlock(card.getAttribute('data-vid'));
+      if (b) toggleDone(b);
+    });
+
+    V('add').addEventListener('click', function () { openEditor(null); });
+    V('reset').addEventListener('click', function () {
+      askConfirm('기본 8개 블록(08:00~12:00)으로 되돌릴까요? 지금 적어 둔 일정과 시간은 바뀌어요.', '되돌리기', function () {
+        commit({ k: 'reset' });
+        toast('기본 8개 블록으로 되돌렸어요');
+      });
+    });
+
+    $('vacFTypes').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.vac-tchip') : null;
+      if (b) setEditType(b.getAttribute('data-t'));
+    });
+    $('vacEdSave').addEventListener('click', saveEditor);
+    $('vacEdCancel').addEventListener('click', closeEditor);
+    $('vacEdDel').addEventListener('click', function () {
+      var b = editingId ? findBlock(editingId) : null;
+      closeEditor();
+      if (b) askDelete(b);
+    });
+    $('vacEditOverlay').addEventListener('click', function (ev) { if (ev.target === $('vacEditOverlay')) closeEditor(); });
+    $('vacFTitle').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); saveEditor(); } });
+
+    $('vacConfirmNo').addEventListener('click', closeConfirm);
+    $('vacConfirmYes').addEventListener('click', function () {
+      var cb = confirmCb; closeConfirm();
+      if (cb) cb();
+    });
+    $('vacConfirmOverlay').addEventListener('click', function (ev) { if (ev.target === $('vacConfirmOverlay')) closeConfirm(); });
+
+    $('vacAlarmOk').addEventListener('click', function () { showNextAlarm(); });
+
+    V('sound').addEventListener('click', function () {
+      if (!soundPref) {
+        soundPref = true; lsSet(LS_SOUND, '1');
+        unlockAudio(); updateSoundUI();
+        toast('알람 소리를 켜요');
+      } else if (unlockPending) {
+        unlockPending = false; unlockAudio();
+      } else if (audioRunning()) {
+        soundPref = false; lsSet(LS_SOUND, '0');
+        updateSoundUI();
+        toast('알람 소리를 껐어요');
+      } else {
+        unlockAudio();
+      }
+    });
+    V('test').addEventListener('click', function () {
+      var ctx = ensureAudio();
+      if (!ctx) { toast('이 브라우저는 소리를 지원하지 않아요'); return; }
+      var p = null;
+      try { if (ctx.state === 'suspended') p = ctx.resume(); } catch (e) {}
+      Promise.resolve(p).then(function () {
+        updateSoundUI();
+        if (playChime('공부')) toast('🔊 종소리를 미리 들려줬어요');
+        else toast('소리를 켤 수 없어요 — 알람 소리 버튼을 눌러 주세요');
+      }).catch(function () { updateSoundUI(); toast('소리를 켤 수 없어요'); });
+    });
+    V('wake').addEventListener('click', function () {
+      if (wakeLockObj || wakeState === 'active') {
+        wakePref = false; lsSet(LS_WAKE, '0'); releaseWake();
+        toast('화면 켜짐 유지를 껐어요');
+      } else if (!wakePref) {
+        wakePref = true; lsSet(LS_WAKE, '1'); acquireWake(true);
+      } else {
+        acquireWake(true);
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        tick();
+        if (wakePref && !wakeLockObj) acquireWake(false);
+        pull(false);
+      } else if (pending.length) {
+        flush();
+      }
+    });
+    window.addEventListener('focus', function () { pull(false); });
+    window.addEventListener('online', function () { pull(true); });
+
+    /* ── boot ── */
+    function boot() {
+      baseDoc = loadBase();
+      pending = loadPending();
+      recompute();
+      buildTypeChips();
+      updateSoundUI();
+      updateWakeUI();
+      renderAll();
+      tick();
+      setInterval(tick, 1000);
+      pull(true);
+      setInterval(function () {
+        if (document.visibilityState === 'visible' && !pending.length) pull(false);
+      }, SYNC_EVERY);
+      if (wakePref) setTimeout(function () { if (wakePref && !wakeLockObj) acquireWake(false); }, 600);
+    }
+    boot();
+
+    var api = {
+      refreshTick: tick,
+      pull: pull,
+      flush: flush,
+      openEditor: openEditor,
+      closeEditor: closeEditor,
+      commit: commit,
+      state: function () {
+        return {
+          blocks: store ? clone(store.blocks) : [],
+          done: store ? clone(store.done) : null,
+          pending: pending.length,
+          baseAt: baseDoc ? baseDoc.at : 0,
+          sync: { busy: SYNC.busy, pulling: SYNC.pulling, failing: SYNC.failing, lastOk: SYNC.lastOk, lastErr: SYNC.lastErr || '' },
+          soundPref: soundPref,
+          wakePref: wakePref,
+          wakeState: wakeState,
+          alarmOpen: alarmOpen
+        };
+      },
+      setDoc: function (d) { baseDoc = d; saveBase(); recompute(); renderAll(); tick(); }
+    };
+    if (typeof cfg.onReady === 'function') cfg.onReady(api);
+    return api;
+  }
+
+  global.KHVacation = { mount: mount, TYPES: TYPES, DEFAULT_BLOCKS: clone(DEFAULT_BLOCKS) };
+})(window);
+
+/* 경환 방학 시간표 — 태블릿 /daily/ 오른쪽 칸. /vacation/ 페이지·미니앱과 같은 빈(dMtTZXEhWgG-uO)을 직접 읽고 쓴다.
+   시험용: 주소 뒤에 ?vsync=저장소주소&vsynckey=키 를 붙이면 그 저장소로 붙는다(보통은 공용 빈). */
+(function () {
+  'use strict';
+  var VAC_URL = 'https://jsonstorage.com/dMtTZXEhWgG-uO';
+  var VAC_KEY = '6TdAX7pgHU_lNIM_-8Iw5wib7l7ZLFT5';
+  (function () {
+    var m = /[?&]vsync=([^&]+)/.exec(location.search);
+    var k = /[?&]vsynckey=([^&]+)/.exec(location.search);
+    if (m) VAC_URL = decodeURIComponent(m[1]);
+    if (k) VAC_KEY = decodeURIComponent(k[1]);
+  })();
+  window.__vacDebug = { rings: [], chimes: [] };
+  window.KHVAC = KHVacation.mount({
+    root: document.getElementById('vacRoot'),
+    prefix: 'kh_vacation_',
+    debug: window.__vacDebug,
+    getDoc: function () {
+      var url = VAC_URL + (VAC_URL.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    },
+    putDoc: function (doc) {
+      return fetch(VAC_URL, {
+        method: 'PUT', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-Bin-Key': VAC_KEY },
+        body: JSON.stringify(doc)
+      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return true; });
+    }
+  });
+})();
+</script>
+<!-- VAC-SCRIPT:END -->
 </body>
 </html>
