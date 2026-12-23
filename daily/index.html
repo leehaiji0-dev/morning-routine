@@ -5727,49 +5727,54 @@
       }
     }
 
-    function bellNote(ctx, freq, at, dur, gain, type) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type || 'sine';
-      o.frequency.setValueAtTime(freq, at);
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(gain, at + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(at); o.stop(at + dur + 0.06);
+    /* ── 학교 종소리(웨스트민스터 차임: 딩-동-댕-동) ──
+       외부 음원 없이 Web Audio로 합성한다. 종 하나는 사인 기본음에 배음(옥타브 2배·3배음·쇠종의
+       4.16배음)을 얹어 맑은 실로폰·학교 종 느낌으로 자연스럽게 잦아든다.
+       - full(8음, 약 4.5초): E5-C5-D5-G4 + G4-D5-E5-C5 — 집중 40분 끝(쉬는 시간 시작)·휴식 알림
+       - short(4음, 약 2.7초): G4-D5-E5-C5 — 쉬는 시간 끝(다시 공부 시작)·정각 알림·테스트 */
+    var SCHOOL_BELL_FREQ = { G4: 391.995, C5: 523.251, D5: 587.330, E5: 659.255 };
+    var SCHOOL_BELL_SEQ = {
+      full: [['E5', 0.00, 1.00, 0.17], ['C5', 0.40, 1.00, 0.17], ['D5', 0.80, 1.00, 0.17], ['G4', 1.20, 1.15, 0.18],
+             ['G4', 1.90, 1.00, 0.16], ['D5', 2.30, 1.00, 0.16], ['E5', 2.70, 1.00, 0.16], ['C5', 3.10, 1.35, 0.19]],
+      short: [['G4', 0.00, 1.00, 0.17], ['D5', 0.42, 1.00, 0.17], ['E5', 0.84, 1.00, 0.17], ['C5', 1.26, 1.35, 0.19]]
+    };
+
+    /* 종 하나 = 기본음 + 배음 [배수, 상대 음량, 길이 배수] */
+    function bellNote(ctx, freq, at, dur, gain) {
+      var partials = [[1, 1, 1], [2, 0.30, 0.62], [3, 0.14, 0.42], [4.16, 0.06, 0.26]];
+      partials.forEach(function (p) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq * p[0], at);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * p[1]), at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.08, dur * p[2]));
+        o.connect(g); g.connect(ctx.destination);
+        o.start(at); o.stop(at + dur + 0.08);
+      });
     }
 
-    /* 공부 시작: 밝게 올라가는 학교 종소리(E5-G5-C6 두 번) / 휴식: 부드럽게 내려가는 차임벨(G5-D5 두 번) / 기타: 두 번 차임 */
+    function playSchoolBell(ctx, mode, baseAt) {
+      var seq = SCHOOL_BELL_SEQ[mode] || SCHOOL_BELL_SEQ.short;
+      seq.forEach(function (n) { bellNote(ctx, SCHOOL_BELL_FREQ[n[0]], baseAt + n[1], n[2], n[3]); });
+      return seq.map(function (n) { return n[0]; });
+    }
+
+    /* 타이머 종료(휴식=집중 끝 8음 / 공부=쉬는 시간 끝 4음)·시간표 정각 알림·테스트 버튼 모두 이 학교 종소리를 쓴다 */
     function playChime(kind) {
       var ctx = ensureAudio();
       if (!ctx || ctx.state !== 'running') {
         debug.chimes.push({ kind: kind, played: false, at: Date.now() });
         return false;
       }
-      var t = ctx.currentTime + 0.04;
-      var seq;
-      if (kind === '공부') {
-        seq = [[659.25, 0, 1.15, 0.20, 'sine'], [659.25 * 2, 0, 0.55, 0.06, 'triangle'],
-               [783.99, 0.26, 1.15, 0.20, 'sine'], [783.99 * 2, 0.26, 0.55, 0.06, 'triangle'],
-               [1046.5, 0.52, 1.30, 0.22, 'sine'], [1046.5 * 2, 0.52, 0.60, 0.07, 'triangle'],
-               [659.25, 1.45, 1.15, 0.20, 'sine'], [659.25 * 2, 1.45, 0.55, 0.06, 'triangle'],
-               [783.99, 1.71, 1.15, 0.20, 'sine'], [783.99 * 2, 1.71, 0.55, 0.06, 'triangle'],
-               [1046.5, 1.97, 1.40, 0.22, 'sine'], [1046.5 * 2, 1.97, 0.60, 0.07, 'triangle']];
-      } else if (kind === '휴식') {
-        seq = [[783.99, 0, 1.35, 0.17, 'sine'], [783.99 * 2, 0, 0.60, 0.045, 'sine'],
-               [587.33, 0.42, 1.45, 0.17, 'sine'], [587.33 * 2, 0.42, 0.65, 0.045, 'sine'],
-               [783.99, 1.50, 1.35, 0.17, 'sine'], [783.99 * 2, 1.50, 0.60, 0.045, 'sine'],
-               [587.33, 1.92, 1.50, 0.17, 'sine'], [587.33 * 2, 1.92, 0.65, 0.045, 'sine']];
-      } else {
-        seq = [[880, 0, 1.20, 0.18, 'sine'], [1760, 0, 0.50, 0.05, 'triangle'],
-               [880, 0.40, 1.20, 0.18, 'sine'], [1760, 0.40, 0.50, 0.05, 'triangle']];
-      }
+      var mode = kind === '휴식' ? 'full' : 'short';
       try {
-        seq.forEach(function (n) { bellNote(ctx, n[0], t + n[1], n[2], n[3], n[4]); });
+        var notes = playSchoolBell(ctx, mode, ctx.currentTime + 0.04);
+        debug.chimes.push({ kind: kind, played: true, bell: 'westminster-' + mode, notes: notes, at: Date.now() });
       } catch (e) {
         debug.chimes.push({ kind: kind, played: false, at: Date.now() });
         return false;
       }
-      debug.chimes.push({ kind: kind, played: true, at: Date.now() });
       return true;
     }
 
