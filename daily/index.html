@@ -1714,9 +1714,10 @@
   };
 
   /* ---------------- 겨울방학 일정 미니앱이 고친 내용(공용 빈 store.winterPlan) ----------------
-     날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...} }
-     값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다. */
-  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv'];
+     날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...}, hj: {...} }
+     값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다.
+     hj(한자)는 이 화면은 안 쓰지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다. */
+  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj'];
   function winterPlanNorm(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -2173,6 +2174,11 @@
       st.stats.streak = parseInt(raw.stats.streak, 10) || 0;
       st.stats.lastComplete = raw.stats.lastComplete || null;
     }
+    /* 겨울방학 일정 미니앱만 쓰는 칸(한자 체크·다 못함·일정 변화·다녀온 곳)은 이 화면이 읽거나 쓰지 않는다.
+       저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다. */
+    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+      if (raw && raw[k] && typeof raw[k] === 'object') st[k] = clone(raw[k]);
+    });
     return st;
   }
   function saveLocalOnly() {
@@ -2441,6 +2447,10 @@
     }
     /* 겨울방학 일정 수정본은 더 새로운 판(inc)의 것을 그대로 쓴다(기본값으로 되돌린 것도 따라간다). */
     store.winterPlan = winterPlanNorm(inc.winterPlan);
+    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다. */
+    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+      if (inc[k] && typeof inc[k] === 'object') store[k] = clone(inc[k]);
+    });
     promoteNextDay();
   }
 
