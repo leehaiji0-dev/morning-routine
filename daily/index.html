@@ -125,49 +125,41 @@
   }
   .t-mon{width:42px;height:42px;margin:-4px -2px 0 0}
   .t-mon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(120,145,170,.22))}
-  .t-art{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 0}
+  .t-art{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 0;pointer-events:none}
   .t-art svg{width:100%;height:100%;display:block;overflow:visible}
   .t-label{
     flex:0 0 auto;font-size:clamp(15px,2.55vh,26px);font-weight:900;letter-spacing:-.045em;
     color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:2px;
   }
-  .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:18px;margin-top:3px}
-  .t-meta.has-sub{height:auto;margin-top:4px;max-width:100%;flex-wrap:wrap;row-gap:2px}
+  /* 2026-12-24 해지 님 지시: 모든 카드를 1번 한자쓰기 카드와 같은 규격으로 통일.
+     완료·쉬기 버튼은 없앴고, 날짜·분량은 제목 아래 작은 한 줄 뱃지로만 둔다. */
+  .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:20px;margin-top:3px;width:100%;max-width:100%;padding:0 2px;overflow:hidden}
   .t-sub{
-    display:inline-flex;align-items:center;gap:5px;max-width:100%;
-    font-size:clamp(10px,1.5vh,14px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
-    color:#5B3FBF;background:#F2EDFF;border:2px solid #DCD1FA;border-radius:999px;
-    padding:2px 9px;white-space:nowrap;
+    display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:clamp(9.5px,1.45vh,12.5px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
+    color:#6C7889;background:#F1F6FC;border:1.5px solid #E1EAF4;border-radius:999px;
+    padding:1px 7px;
   }
-  .t-sub b{background:#7C5CE0;color:#fff;border-radius:6px;padding:0 5px;font-size:.94em;letter-spacing:0}
-  .t-sub.rest{color:#6C7889;background:#F1F6FC;border-color:#E1EAF4;font-weight:800;gap:3px}
-  .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
-  .t-sub.warn::before{content:"⏰";font-size:.95em}
-  /* 메가어휘력: 밀린 날과 오늘 분량을 각각 한 칸씩 */
-  .task.mvday{border-color:#D9CCF8;background:linear-gradient(180deg,#FDFBFF,#F6F1FF)}
-  .task.mvday.today{border-color:#BCA6F2;box-shadow:0 5px 0 rgba(150,120,215,.26)}
-  .task.mvday .t-label{color:#5B3FBF}
   .t-sub.past{color:#8A4A00;background:#FFE9B8;border-color:#F0C864}
-  .t-amt{font-size:clamp(10px,1.55vh,14px);font-weight:900;letter-spacing:-.03em;color:#5B3FBF;white-space:nowrap}
-  .mv-btns{flex:0 0 auto;display:flex;gap:5px;width:100%;margin-top:5px;padding:0 2px}
-  .mv-act{
-    flex:1 1 0;min-width:0;height:clamp(24px,4.2vh,34px);padding:0;border-radius:9px;
-    border:2px solid #BFD9A8;background:linear-gradient(180deg,#F6FDEF,#E4F4D6);color:#3F8A2C;
-    font:inherit;font-size:clamp(10px,1.5vh,13px);font-weight:900;letter-spacing:-.02em;cursor:pointer;
-    box-shadow:0 2px 0 rgba(120,160,95,.25);
+  .t-sub.rest{color:#8C98A9;background:#F4F8FC;border-color:#E4ECF5;font-weight:800}
+  .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
+  /* 메가어휘력 카드 안의 작은 '단어' 단추: 카드 본체를 누르면 완료 토글, 이 단추로 단어 스터디 시트를 연다. */
+  .t-link{
+    flex:0 0 auto;height:20px;padding:0 7px;border-radius:999px;border:1.5px solid #DCD1FA;background:#F7F3FF;
+    color:#5B3FBF;font:inherit;font-size:clamp(9.5px,1.4vh,12px);font-weight:900;letter-spacing:-.02em;line-height:1;
+    display:inline-flex;align-items:center;cursor:pointer;-webkit-appearance:none;appearance:none;
   }
-  .mv-act.skip{border-color:#DCE6F1;background:linear-gradient(180deg,#FBFDFF,#EFF5FB);color:#6C7889;box-shadow:0 2px 0 rgba(150,180,205,.2)}
-  .mv-act:active{transform:translateY(2px);box-shadow:none}
+  .t-link:active{transform:translateY(1px)}
   .task.rest,.task.rest.done{background:#F7FAFD;border-color:#E2ECF6;box-shadow:0 5px 0 rgba(150,180,205,.14)}
+  .task.rest .t-art{opacity:.5;filter:saturate(.7)}
+  .task.rest .t-num{border-color:#CFDCE9;color:#93A2B3}
+  .task.rest .t-label{color:#7A889B}
   .task.rest.done .t-check{display:none}
-  .task.rest.done .t-art{opacity:.5;filter:saturate(.7)}
-  .task.rest.done .t-num{border-color:#CFDCE9;color:#93A2B3}
-  .task.rest.done .t-label{color:#7A889B}
   .t-pips{display:flex;align-items:center;gap:3px}
   .pip{width:15px;height:13px;border-radius:3px;border:2px solid #C9D8E6;background:#F2F7FB;display:block}
   .pip.on{background:linear-gradient(180deg,#FFE072,#FFCE3E);border-color:#E0A81C}
   .t-count{font-size:11.5px;font-weight:900;color:#7A889B;letter-spacing:-.02em}
-  .t-check{position:absolute;inset:0;display:none;place-items:center;z-index:5}
+  .t-check{position:absolute;inset:0;display:none;place-items:center;z-index:5;pointer-events:none}
   .t-check i{
     width:41%;aspect-ratio:1/1;max-width:104px;border-radius:25%;
     background:linear-gradient(180deg,#78C25A,#4E9A34);border:4px solid #fff;
@@ -692,21 +684,19 @@
   .vac-col{min-width:0;min-height:0;display:flex;flex-direction:column}
   .vac-col > .vac{flex:1 1 auto}
   .stage.dense-day .week{height:clamp(150px,21vh,200px)}
-  .today.dense-more{overflow-y:auto;grid-auto-rows:minmax(96px,1fr);align-content:start}
-  /* 좌우 화면에서 카드가 많아 3줄 이상이 되는 날(주말 밀린 것 모아 보기)의 작은 카드 */
-  .today.dense .task{padding:20px 4px 3px;border-radius:15px}
+  .today.dense-more{overflow-y:auto;grid-auto-rows:minmax(140px,1fr);align-content:start}
+  /* 좌우 화면에서 카드가 많아 3줄 이상이 되는 날(주말 밀린 것 모아 보기)의 작은 카드.
+     2026-12-24: 그림을 숨기지 않고 줄여서 보여 준다(그림이 사라지지 않게). */
+  .today.dense .task{padding:19px 4px 3px;border-radius:15px}
   .today.dense .t-top{top:3px;left:5px;right:5px}
   .today.dense .t-num{width:20px;height:20px;font-size:11px;border-width:2px}
   .today.dense .t-mon{width:24px;height:24px;margin:-2px -2px 0 0}
-  .today.dense .t-art{display:none}
-  .today.dense .t-label{font-size:15.5px;line-height:1.05;margin-top:0}
-  .today.dense .t-meta{height:auto;min-height:0;margin-top:1px}
-  .today.dense .t-meta.has-sub{margin-top:1px;row-gap:1px}
-  .today.dense .t-sub{font-size:10.5px;padding:1px 6px;border-width:1.5px;gap:3px}
-  .today.dense .t-amt{font-size:10.5px}
-  .today.dense .mv-btns{margin-top:2px;padding:0 1px;gap:4px}
-  .today.dense .mv-act{height:25px;font-size:11px;border-width:1.5px;border-radius:8px}
-  .today.dense .t-check i{max-width:64px}
+  .today.dense .t-art{display:flex}
+  .today.dense .t-label{font-size:clamp(12px,1.95vh,15.5px);line-height:1.05;margin-top:0}
+  .today.dense .t-meta{height:18px;margin-top:1px;gap:3px}
+  .today.dense .t-sub{font-size:10px;padding:1px 6px;border-width:1.5px}
+  .today.dense .t-link{height:18px;font-size:10px;padding:0 6px}
+  .today.dense .t-check i{max-width:56px}
 
   /* ================= responsive ================= */
   @media (max-width:1180px){
@@ -2950,26 +2940,56 @@
   }
   function allDone() { return totalCount() > 0 && doneCount() === totalCount(); }
 
-  /* 메가어휘력은 밀린 날과 오늘 분량을 각각 한 칸으로 펼쳐 보여 준다.
-     밀린 것이 없을 때만 지금처럼 한 칸으로 남는다. */
+  /* 이번 화면에서 한 번이라도 보여 준 날짜 카드는 완료해도 자리에 남겨 둔다(초록 체크가 보이도록).
+     새로 열면 다시 밀린 것만 보인다. */
+  var CARD_KEEP = {};
+  function cardKeep(kind, k) { CARD_KEEP[kind + ':' + k] = 1; }
+  function cardShown(kind, k) { return !!CARD_KEEP[kind + ':' + k]; }
+
+  /* 2026-12-24 해지 님 지시: 완료·쉬기 버튼을 없애고 카드를 누르면 완료↔미완료가 바뀌게 했다.
+     그래서 오늘 것(한자쓰기처럼)은 완료해도 카드가 남아 초록 체크로 보이고 다시 누르면 풀린다.
+     주말에는 밀린 것(아직 안 한 것)과 이번 화면에서 막 완료한 것을 함께 보여 주고,
+     예전에 '쉬기'로 저장된 날은 지우지 않고 은은한 카드로 남겨 누르면 완료로 바뀊다. */
   function todayCards() {
     var tk = dateKey(new Date());
+    var wkd = isWeekend();
+    var cut = new Date();
+    cut.setDate(cut.getDate() - 6);
+    var cutKey = dateKey(cut);
     var out = [];
     store.settings.today.forEach(function (it) {
       var sub = planSubjectOf(it);
       if (sub) {
-        /* 학습표에 분량이 있는 날만 카드가 뜨고, 못 한 날은 밀려서 계속 남는다. */
-        planPending(sub).forEach(function (r) {
-          out.push({ it: it, sub: sub, plan: true, key: r.key, info: r.info, today: r.key === tk, n: 0, done: false, label: sub.label });
+        effectivePlanKeys(sub.key, sub.plan).forEach(function (k) {
+          if (k < PL_START || k > tk || k < cutKey) return;
+          if (!wkd && k !== tk) return;            /* 평일엔 오늘 분량만 */
+          var info = planInfo(sub, k);
+          if (!info) return;
+          var done = planIsDone(sub, k), skip = planIsSkip(sub, k);
+          var isToday = (k === tk);
+          if (!isToday && done && !cardShown(sub.key, k)) return;
+          cardKeep(sub.key, k);
+          out.push({ it: it, sub: sub, plan: true, key: k, info: info, today: isToday,
+                     n: 0, done: done, skipped: skip && !done, label: sub.label });
         });
         return;
       }
       if (isMegaItem(it)) {
-        var pend = mvPending();
-        if (!pend.length) { out.push({ it: it, mega: true, n: 0, done: true }); return; }
-        pend.forEach(function (r) {
-          out.push({ it: it, mega: true, key: r.key, info: r.info, today: r.key === tk, n: 0, done: false });
+        var shown = 0;
+        effectivePlanKeys('mv', MV_PLAN).forEach(function (k) {
+          if (k < MV_START || k > tk) return;
+          if (!wkd && k !== tk) return;            /* 평일엔 오늘 분량만 */
+          var info = megaInfo(k);
+          if (!info) return;
+          var done = mvIsDone(k), skip = mvIsSkip(k);
+          var isToday = (k === tk);
+          if (!isToday && done && !cardShown('mv', k)) return;
+          cardKeep('mv', k);
+          shown++;
+          out.push({ it: it, mega: true, key: k, info: info, today: isToday,
+                     n: 0, done: done, skipped: skip && !done });
         });
+        if (!shown) out.push({ it: it, mega: true, n: 0, done: true });
         return;
       }
       var st = stateOf(it);
@@ -2998,8 +3018,8 @@
       while (tryCols < list.length && (gw - tryCols * 10) / (tryCols + 1) >= 135) tryCols++;
       var rows = Math.ceil(list.length / tryCols);
       cols = Math.max(1, Math.ceil(list.length / rows));
-      dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 단추가 잘리지 않게 작게 줄인다 */
-      denseMore = rows >= 5;    /* 그래도 5줄이 넘으면 오늘 칸만 세로 스크롤 */
+      dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 조금 작게 줄인다 */
+      denseMore = rows >= 4;    /* 4줄이 넘으면 카드를 키운 채 오늘 칸만 세로 스크롤(그림이 작아지지 않게) */
     }
     grid.classList.toggle('dense', dense);
     grid.classList.toggle('dense-more', denseMore);
@@ -3007,41 +3027,40 @@
     if (stageEl) stageEl.classList.toggle('dense-day', dense);
     grid.style.setProperty('--today-cols', cols);
     var first = -1;
-    list.forEach(function (c, i) { if (first < 0 && !c.done) first = i; });
+    list.forEach(function (c, i) { if (first < 0 && !c.done && !c.skipped) first = i; });
     list.forEach(function (c, i) {
       var it = c.it;
       var st = { n: c.n, done: c.done };
-      var mv = null;
-      if (c.mega) {
-        mv = c.key
-          ? { split: true, kind: 'mv', descr: mvMd(c.key), today: c.today, key: c.key, txt: c.today ? '오늘' : mvMd(c.key) + ' 밀림',
-              amt: (c.info.book ? c.info.book + ' ' : '') + c.info.amount }
-          : mvCard();
-      } else if (c.plan) {
-        /* 수학·교구·독해: 카드는 날짜별로 따로, 부제에 날짜(요일) · 분량을 적는다. */
-        mv = { split: true, kind: c.sub.key, descr: planDayLabel(c.key), today: c.today, key: c.key,
-               txt: planDayLabel(c.key) + (c.today ? '' : ' 밀림'), amt: '· ' + c.info.amount };
+      /* 2026-12-24 해지 님 지시: 모든 카드를 1번 한자쓰기 카드와 같은 규격으로 통일.
+         완료·쉬기 버튼 없이 카드 전체를 누르면 완료↔미완료가 바뀐다. 날짜·분량은 제목 아래 작은 한 줄 뱃지. */
+      var metaTxt = '';
+      var metaMod = '', rest = false, warn = false;
+      if (c.plan) {
+        metaTxt = planDayLabel(c.key) + (c.today ? '' : ' 밀림') + ' · ' + c.info.amount;
+        metaMod = c.today ? '' : ' past';
+      } else if (c.mega) {
+        if (c.key) {
+          metaTxt = (c.today ? '오늘' : planDayLabel(c.key) + ' 밀림') + ' · ' + ((c.info.book ? c.info.book + ' ' : '') + c.info.amount);
+          metaMod = c.today ? '' : ' past';
+        } else {
+          var mc = mvCard();
+          metaTxt = mc.rest ? '🌙 쉬는 날' : mc.txt;
+          rest = !!mc.rest; warn = !!mc.warn;
+          metaMod = rest ? ' rest' : (warn ? ' warn' : '');
+        }
       }
-      var split = !!(mv && mv.split);
-      var sub = '', subTxt = '';
-      if (split) {
-        subTxt = mv.txt + ' ' + mv.amt;
-        sub = '<span class="t-sub' + (mv.today ? '' : ' past') + '">' + esc(mv.txt) + '</span>' +
-          '<b class="t-amt">' + esc(mv.amt) + '</b>';
-      } else if (mv) {
-        subTxt = mv.txt;
-        if (mv.warn) sub = '<span class="t-sub warn">' + esc(mv.txt) + '</span>';
-        else if (mv.rest) sub = '<span class="t-sub rest">🌙 쉬는 날</span>';
-        else sub = '<span class="t-sub">' + esc(mv.txt) + '</span>';
-      }
-      var b = document.createElement(split ? 'div' : 'button');
-      if (split) { b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); }
-      else b.type = 'button';
-      b.className = 'task' + (st.done ? ' done' : '') + (split ? ' mvday' + (mv.today ? ' today' : '') : '') +
-        (mv && mv.rest && st.done ? ' rest' : '') + (!st.done && i === first ? ' now' : '');
+      if (c.skipped) { rest = true; metaTxt = '쉬었어요 · 눌러서 완료'; metaMod = ' rest'; }
+      var subTxt = metaTxt;
+      var subHtml = metaTxt ? '<span class="t-sub' + metaMod + '">' + esc(metaTxt) + '</span>' : '';
+      var linkHtml = c.mega ? '<button class="t-link" type="button" data-act="view" aria-label="메가어휘력 단어 스터디 열기">단어</button>' : '';
+      var b = document.createElement('div');
+      b.setAttribute('role', 'button');
+      b.setAttribute('tabindex', '0');
+      b.className = 'task' + (st.done ? ' done' : '') + (rest ? ' rest' : '') +
+        (!st.done && !rest && i === first ? ' now' : '');
       b.setAttribute('data-id', it.id + (c.key ? ':' + c.key : ''));
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
-      b.setAttribute('aria-label', (i + 1) + '번 ' + (c.label || it.label) + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : ''));
+      b.setAttribute('aria-label', (i + 1) + '번 ' + (c.label || it.label) + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : '') + ' — 눌러서 ' + (st.done ? '완료 풀기' : '완료'));
       var artFn = A[it.art] || A.korean;
       var pips = '';
       if (it.kind === 'books') {
@@ -3052,37 +3071,27 @@
         }
         pips += '<span class="t-count">' + st.n + '/' + it.goal + unit + '</span></span>';
       }
-      var btns = split
-        ? '<span class="mv-btns">' +
-            '<button class="mv-act" type="button" data-act="done" aria-label="' + esc(mv.descr || mvMd(c.key)) + ' 분량 완료">완료</button>' +
-            '<button class="mv-act skip" type="button" data-act="skip" aria-label="' + esc(mv.descr || mvMd(c.key)) + ' 분량 쉬기">쉬기</button>' +
-          '</span>'
-        : '';
       b.innerHTML =
         '<span class="t-top"><span class="t-num">' + (i + 1) + '</span>' +
         '<span class="t-mon">' + A.mon(it.mon, 42) + '</span></span>' +
         '<span class="t-art">' + artFn(st.n) + '</span>' +
         '<span class="t-label">' + esc(c.label || it.label) + '</span>' +
-        (sub ? '<span class="t-meta has-sub">' + sub + '</span>' : '<span class="t-meta">' + pips + '</span>') +
-        btns +
+        '<span class="t-meta">' + pips + subHtml + linkHtml + '</span>' +
         '<span class="t-check"><i>' + CHECK + '</i></span>';
       b.addEventListener('click', function (e) {
-        var act = split && e.target && e.target.closest ? e.target.closest('.mv-act') : null;
-        if (act) { onMvAct(c.key, act.getAttribute('data-act'), mv.kind); return; }
-        if (split) {
-          if (c.plan) onMvAct(c.key, 'done', c.plan.key);
-          else openMv();
-          return;
+        var view = e.target && e.target.closest ? e.target.closest('.t-link') : null;
+        if (view) { e.stopPropagation(); openMv(); return; }
+        /* 카드 본체를 누르면 그 날 분량을 완료↔미완료로 바꾼다. */
+        if (c.plan) { onMvAct(c.key, 'done', c.sub.key); return; }
+        if (c.mega) {
+          if (c.key) { onMvAct(c.key, 'done', 'mv'); return; }
+          openMv(); return;   /* 오늘 분량이 없는 날(쉬는 날·분량 완료)은 단어 스터디 시트 */
         }
-        openMv(); return;
         onTask(it);
       });
-      if (split) b.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (c.plan) onMvAct(c.key, 'done', c.sub.key);
-          else openMv();
-        }
+      b.addEventListener('keydown', function (e) {
+        if (e.target !== b) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); }
       });
       grid.appendChild(b);
       if (focusId && it.id === focusId) {
