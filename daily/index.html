@@ -924,6 +924,58 @@
 .vac-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--vac-key);color:var(--vac-on-key);font-size:14.5px;font-weight:800;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s ease-out,transform .18s ease-out;z-index:190;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vac-toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ══ 40분 집중 · 10분 쉬는 시간 타이머 (오른쪽 칸 기본 화면) ══ */
+.vac{--vt-focus:#2F7524;--vt-focus-bg:#E4F2DA;--vt-break:#9A5A00;--vt-break-bg:#FFEED2;--vt-btn-ink:#FFFFFF}
+.vac.tab-timer .vac-count{display:none}
+.vac-tabs{margin-left:auto;display:flex;gap:4px;flex:0 0 auto}
+.vac.tab-table .vac-tabs{margin-left:0}
+.vac-tab{min-height:40px;padding:0 11px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:12px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vac-tab:active{transform:scale(.97)}
+.vac-tab.on{background:var(--vac-key);color:var(--vac-on-key);border-color:var(--vac-key)}
+
+.vac-timer{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.vt-head{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.vt-badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;letter-spacing:-.01em;padding:3px 10px;border-radius:999px;background:var(--vt-focus-bg);color:var(--vt-focus);white-space:nowrap;flex:none}
+.vac.phase-break .vt-badge{background:var(--vt-break-bg);color:var(--vt-break)}
+.vt-round{font-size:14px;font-weight:900;color:var(--vac-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vt-roundbtn{margin-left:auto;flex:none;min-height:38px;padding:0 11px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
+.vt-roundbtn:active{transform:scale(.97)}
+.vt-dial{position:relative;flex:none;width:min(100%,280px,42vh);aspect-ratio:1/1;margin:0 auto}
+.vt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);display:block}
+.vt-ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.vt-ring-bg{stroke:var(--vac-track)}
+.vt-ring-fg{stroke:var(--vt-focus);stroke-dasharray:552.92;stroke-dashoffset:552.92;transition:stroke-dashoffset .35s linear,stroke .2s ease-out}
+.vac.phase-break .vt-ring-fg{stroke:var(--vt-break)}
+.vt-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}
+.vt-time{font-family:'DSEG7 Classic','Barlow Condensed',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:clamp(40px,11.5vw,56px);font-weight:700;line-height:1;letter-spacing:.02em;color:var(--vac-text)}
+.vt-sub{font-size:13px;font-weight:900;color:var(--vac-quiet);letter-spacing:-.02em}
+.vt-prog{flex:none;height:10px;border-radius:999px;background:var(--vac-track);overflow:hidden}
+.vt-prog i{display:block;height:100%;width:0;border-radius:999px;background:var(--vt-focus);transition:width .35s linear,background .2s ease-out}
+.vac.phase-break .vt-prog i{background:var(--vt-break)}
+.vt-meta{flex:none;display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--vac-quiet);letter-spacing:-.01em}
+.vt-btns{flex:none;display:flex;gap:8px}
+.vt-main{flex:1 1 auto;min-height:64px;border-radius:18px;border:0;background:var(--vt-focus);color:var(--vt-btn-ink);font-size:23px;font-weight:900;letter-spacing:-.02em;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 4px 0 rgba(20,40,20,.22);transition:transform .1s ease-out,background .2s ease-out;-webkit-appearance:none;appearance:none}
+.vt-main:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(20,40,20,.22)}
+.vac.phase-break .vt-main{background:var(--vt-break);box-shadow:0 4px 0 rgba(60,35,0,.22)}
+.vt-main.running{background:var(--vac-key);color:var(--vac-on-key);box-shadow:0 4px 0 rgba(40,50,70,.24)}
+.vt-main .ico{font-size:21px;line-height:1}
+.vt-side{flex:0 0 auto;min-height:64px;padding:0 18px;border-radius:18px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-text);font-size:16px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none;transition:transform .1s ease-out}
+.vt-side:active{transform:scale(.97)}
+.vt-modes{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vt-mode{min-height:46px;border-radius:13px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:13.5px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vt-mode:active{transform:scale(.97)}
+.vt-mode.on{background:var(--vt-focus-bg);border-color:var(--vt-focus);color:var(--vt-focus)}
+.vac.phase-break .vt-mode.on{background:var(--vt-break-bg);border-color:var(--vt-break);color:var(--vt-break)}
+.vac-tablepane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px}
+
+@media (max-width:560px){
+  .vt-main{min-height:68px;font-size:25px}
+  .vt-side{min-height:68px;font-size:17px}
+}
+@media (max-height:620px){
+  .vt-dial{width:min(100%,220px,38vh)}
+  .vt-main,.vt-side{min-height:54px}
+}
 </style>
 <!-- VAC-STYLE:END -->
 </head>
@@ -1023,7 +1075,7 @@
    </div><!-- /routine-col -->
 
    <!-- 경환 방학 시간표 (오른쪽 칸) -->
-   <aside class="vac-col" id="vacCol" aria-label="경환 방학 시간표">
+   <aside class="vac-col" id="vacCol" aria-label="40분 집중 타이머와 방학 시간표">
      <div id="vacRoot"></div>
    </aside>
   </div><!-- /stage -->
@@ -5040,8 +5092,12 @@
 
   var PANEL_HTML = [
     '<div class="vac-head">',
-      '<div class="vac-h1"><span class="vac-title">오늘의 방학 시간표</span><span class="vac-clock" data-v="clock">--:--:--</span></div>',
+      '<div class="vac-h1"><span class="vac-title" data-v="title">집중 타이머</span><span class="vac-clock" data-v="clock">--:--:--</span></div>',
       '<span class="vac-count" data-v="count">0 / 0 완료</span>',
+      '<div class="vac-tabs" role="tablist" aria-label="오른쪽 칸 보기">',
+        '<button class="vac-tab on" data-v="tabTimer" type="button" role="tab" aria-selected="true" aria-controls="vacTimerPane">⏱ 타이머</button>',
+        '<button class="vac-tab" data-v="tabTable" type="button" role="tab" aria-selected="false" aria-controls="vacTablePane">🗓 시간표</button>',
+      '</div>',
       '<div class="vac-ctrls">',
         '<button class="vac-pill sound locked" data-v="sound" type="button" title="알람 소리 켜기/끄기"><span class="dot"></span><span data-v="soundTxt">알람 소리</span></button>',
         '<button class="vac-pill" data-v="test" type="button" title="종소리 미리 듣기" aria-label="소리 테스트">🔊 테스트</button>',
@@ -5049,17 +5105,43 @@
         '<button class="vac-pill sync" data-v="sync" type="button" title="태블릿 ↔ 폰 동기화"><span class="dot"></span><span data-v="syncTxt">연결 중</span></button>',
       '</div>',
     '</div>',
-    '<div class="vac-now" data-v="nowBox">',
-      '<div class="vac-now-label" data-v="nowLabel">지금 진행 중</div>',
-      '<div class="vac-now-row"><div class="vac-now-title" data-v="nowTitle">시간표를 불러오는 중…</div><div class="vac-now-left" data-v="nowLeft"></div></div>',
-      '<div class="vac-bar"><i data-v="nowBar"></i></div>',
+    '<div class="vac-timer" data-v="timerPane" id="vacTimerPane" role="tabpanel" aria-label="40분 집중 · 10분 쉬는 시간 타이머">',
+      '<div class="vt-head">',
+        '<span class="vt-badge" data-v="tBadge">📚 집중 공부</span>',
+        '<span class="vt-round" data-v="tRound">1교시</span>',
+        '<button class="vt-roundbtn" data-v="tRoundReset" type="button" title="교시 수를 1교시부터 다시 세기">라운드 초기화</button>',
+      '</div>',
+      '<div class="vt-dial">',
+        '<svg class="vt-ring" viewBox="0 0 200 200" aria-hidden="true">',
+          '<circle class="vt-ring-bg" cx="100" cy="100" r="88"></circle>',
+          '<circle class="vt-ring-fg" data-v="tRing" cx="100" cy="100" r="88"></circle>',
+        '</svg>',
+        '<div class="vt-center"><div class="vt-time" data-v="tTime">40:00</div><div class="vt-sub" data-v="tSub">집중 40분</div></div>',
+      '</div>',
+      '<div class="vt-prog"><i data-v="tBar"></i></div>',
+      '<div class="vt-meta"><span data-v="tElapsed">지난 시간 00:00</span><span data-v="tPct">0% · 40분 중</span></div>',
+      '<div class="vt-btns">',
+        '<button class="vt-main" data-v="tToggle" type="button" aria-pressed="false"><span class="ico" data-v="tToggleIco">▶</span><span data-v="tToggleTxt">시작</span></button>',
+        '<button class="vt-side" data-v="tReset" type="button" aria-label="타이머 다시">↺ 다시</button>',
+      '</div>',
+      '<div class="vt-modes" role="group" aria-label="집중·쉬는 시간 전환">',
+        '<button class="vt-mode on" data-v="tFocus" type="button" aria-pressed="true">📚 집중 40분</button>',
+        '<button class="vt-mode" data-v="tBreak" type="button" aria-pressed="false">☕ 쉬는 시간 10분</button>',
+      '</div>',
     '</div>',
-    '<div class="vac-sub">',
-      '<button class="vac-btn ghost" data-v="reset" type="button">기본 틀</button>',
-      '<span class="vac-sub-gap"></span>',
-      '<button class="vac-btn primary" data-v="add" type="button">+ 일정 추가</button>',
-    '</div>',
-    '<div class="vac-board" data-v="board" aria-live="polite"></div>'
+    '<div class="vac-tablepane" data-v="tablePane" id="vacTablePane" role="tabpanel" hidden>',
+      '<div class="vac-now" data-v="nowBox">',
+        '<div class="vac-now-label" data-v="nowLabel">지금 진행 중</div>',
+        '<div class="vac-now-row"><div class="vac-now-title" data-v="nowTitle">시간표를 불러오는 중…</div><div class="vac-now-left" data-v="nowLeft"></div></div>',
+        '<div class="vac-bar"><i data-v="nowBar"></i></div>',
+      '</div>',
+      '<div class="vac-sub">',
+        '<button class="vac-btn ghost" data-v="reset" type="button">기본 틀</button>',
+        '<span class="vac-sub-gap"></span>',
+        '<button class="vac-btn primary" data-v="add" type="button">+ 일정 추가</button>',
+      '</div>',
+      '<div class="vac-board" data-v="board" aria-live="polite"></div>',
+    '</div>'
   ].join('');
 
   function mount(cfg) {
@@ -5072,6 +5154,7 @@
     var LS_SOUND = P + 'sound_v1';
     var LS_WAKE = P + 'wake_v1';
     var LS_RUNG = P + 'rung_v1';
+    var LS_FOCUS = P + 'focus_v1';   /* 40분 집중·10분 쉬는 시간 타이머 — 이 기기 전용(공용 빈 아님) */
     var SYNC_EVERY = cfg.pollMs || 4000;
     var GRACE = 1500;
     var debug = cfg.debug || (cfg.debug = { rings: [], chimes: [] });
@@ -5090,6 +5173,211 @@
     }
     var $ = function (id) { return document.getElementById(id); };
     var V = function (name) { return root.querySelector('[data-v="' + name + '"]'); };
+
+    /* ══ 40분 집중 · 10분 쉬는 시간 타이머 ══
+       - 시작을 누르면 언제든 40분 집중이 돌아가고, 끝나면 10분 쉬는 시간으로 이어진다.
+       - 화면을 껐다 켜거나 다른 과목을 체크해도 이어지게 Date.now() 기반(endAt)으로 이 기기의
+         localStorage(LS_FOCUS)에만 저장한다. 공용 빈(8OgyymM8e_UU_O · dMtTZXEhWgG-uO)은 건드리지 않는다. */
+    var FOCUS_MS = 40 * 60 * 1000;
+    var BREAK_MS = 10 * 60 * 1000;
+    var RING_LEN = 2 * Math.PI * 88;
+    var timer = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey() };
+    var tab = 'timer';
+    var timerAlarmSeq = 0;
+
+    function timerDur(phase) { return phase === 'break' ? BREAK_MS : FOCUS_MS; }
+    function normTimer(o) {
+      var t = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey() };
+      if (!o || typeof o !== 'object') return t;
+      t.phase = o.phase === 'break' ? 'break' : 'focus';
+      t.running = !!o.running;
+      t.endAt = typeof o.endAt === 'number' && isFinite(o.endAt) ? o.endAt : 0;
+      t.remainingMs = typeof o.remainingMs === 'number' && isFinite(o.remainingMs)
+        ? Math.max(0, Math.min(timerDur(t.phase), o.remainingMs)) : timerDur(t.phase);
+      t.round = Math.max(1, Math.min(99, parseInt(o.round, 10) || 1));
+      t.roundDate = typeof o.roundDate === 'string' && o.roundDate ? o.roundDate : todayKey();
+      if (t.running && !t.endAt) t.running = false;
+      if (!t.running) t.endAt = 0;
+      return t;
+    }
+    function loadTimer() {
+      try { return normTimer(JSON.parse(lsGet(LS_FOCUS, 'null'))); } catch (e) { return normTimer(null); }
+    }
+    function saveTimer() {
+      lsSet(LS_FOCUS, JSON.stringify({ v: 1, phase: timer.phase, running: timer.running, endAt: timer.endAt,
+        remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate }));
+    }
+    function timerLeft(nowMs) {
+      return timer.running ? Math.max(0, timer.endAt - nowMs) : Math.max(0, Math.min(timerDur(timer.phase), timer.remainingMs));
+    }
+    function timerFmt(ms, floor) {
+      var s = Math.max(0, floor ? Math.floor(ms / 1000) : Math.ceil(ms / 1000));
+      return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+    }
+
+    function renderTimer(nowMs) {
+      var dur = timerDur(timer.phase);
+      var left = timerLeft(nowMs);
+      var elapsed = Math.max(0, dur - left);
+      var ratio = Math.max(0, Math.min(1, elapsed / dur));
+      var isBreak = timer.phase === 'break';
+      root.classList.toggle('phase-break', isBreak);
+      root.classList.toggle('phase-focus', !isBreak);
+      V('tTime').textContent = timerFmt(left);
+      V('tSub').textContent = isBreak ? '쉬는 시간 10분' : '집중 40분';
+      V('tBadge').textContent = isBreak ? '☕ 쉬는 시간' : '📚 집중 공부';
+      V('tRound').textContent = isBreak ? ('다음 ' + timer.round + '교시') : (timer.round + '교시');
+      V('tRing').style.strokeDashoffset = String(RING_LEN * (1 - ratio));
+      V('tBar').style.width = (ratio * 100).toFixed(1) + '%';
+      V('tElapsed').textContent = '지난 시간 ' + timerFmt(elapsed, true);
+      V('tPct').textContent = Math.round(ratio * 100) + '% · ' + (isBreak ? '10분' : '40분') + ' 중';
+      var tb = V('tToggle');
+      tb.classList.toggle('running', timer.running);
+      tb.setAttribute('aria-pressed', timer.running ? 'true' : 'false');
+      V('tToggleIco').textContent = timer.running ? '⏸' : '▶';
+      var pausedMid = !timer.running && left < dur - 400;
+      V('tToggleTxt').textContent = timer.running ? '일시정지' : (pausedMid ? '계속' : '시작');
+      V('tFocus').classList.toggle('on', !isBreak);
+      V('tFocus').setAttribute('aria-pressed', isBreak ? 'false' : 'true');
+      V('tBreak').classList.toggle('on', isBreak);
+      V('tBreak').setAttribute('aria-pressed', isBreak ? 'true' : 'false');
+    }
+
+    function setTab(next) {
+      tab = next === 'table' ? 'table' : 'timer';
+      root.classList.toggle('tab-table', tab === 'table');
+      root.classList.toggle('tab-timer', tab === 'timer');
+      V('tabTimer').classList.toggle('on', tab === 'timer');
+      V('tabTable').classList.toggle('on', tab === 'table');
+      V('tabTimer').setAttribute('aria-selected', tab === 'timer' ? 'true' : 'false');
+      V('tabTable').setAttribute('aria-selected', tab === 'table' ? 'true' : 'false');
+      V('title').textContent = tab === 'timer' ? '집중 타이머' : '방학 시간표';
+      V('timerPane').hidden = tab !== 'timer';
+      V('tablePane').hidden = tab !== 'table';
+      var now = new Date();
+      if (tab === 'table' && store) {
+        updateNow(now);
+        renderCount();
+        renderList(currentBlock(now.getHours() * 60 + now.getMinutes()));
+      } else if (tab === 'timer') {
+        renderTimer(now.getTime());
+      }
+    }
+
+    function queueTimerAlarm(a) {
+      alarmQueue.push({ kind: 'timer', id: 'timer-' + (++timerAlarmSeq), type: a.chime || '기타',
+        stamp: a.stamp || '', title: a.title || '', sub: a.sub || '', okLabel: a.ok || '확인',
+        action: a.action || '', at: Date.now() });
+      if (!alarmOpen) showNextAlarm();
+    }
+
+    function finishTimer(nowMs) {
+      var late = nowMs - timer.endAt;
+      var wasFocus = timer.phase === 'focus';
+      if (late > 120000) {
+        /* 화면이 꺼져 있는 동안 한참 지났어요 — 종소리 없이 다음 단계를 준비만 해 둔다 */
+        if (wasFocus) {
+          timer.round = Math.min(99, timer.round + 1);
+          timer.phase = 'break'; timer.running = false; timer.endAt = 0; timer.remainingMs = BREAK_MS;
+          saveTimer();
+          toast('타이머가 끝나 있었어요 — 쉬는 시간 10분으로 맞춰 뒀어요');
+        } else {
+          timer.phase = 'focus'; timer.running = false; timer.endAt = 0; timer.remainingMs = FOCUS_MS;
+          saveTimer();
+          toast('쉬는 시간이 끝나 있었어요 — 집중 40분 준비됐어요');
+        }
+        return;
+      }
+      if (wasFocus) {
+        /* 집중 끝 → 10분 쉬는 시간이 바로 이어서 돌아간다 */
+        timer.round = Math.min(99, timer.round + 1);
+        timer.phase = 'break';
+        timer.running = true;
+        timer.endAt = nowMs + BREAK_MS;
+        timer.remainingMs = BREAK_MS;
+        saveTimer();
+        queueTimerAlarm({
+          stamp: '🎉 ' + (timer.round - 1) + '교시 완료',
+          title: '집중 40분 끝!',
+          sub: '10분 쉬는 시간이 바로 시작돼요',
+          ok: '확인',
+          chime: '휴식',
+          action: ''
+        });
+      } else {
+        /* 쉬는 시간 끝 → 다음 교시 40분은 시작을 눌러 출발 */
+        timer.phase = 'focus';
+        timer.running = false;
+        timer.endAt = 0;
+        timer.remainingMs = FOCUS_MS;
+        saveTimer();
+        queueTimerAlarm({
+          stamp: '⏰ 쉬는 시간 끝',
+          title: timer.round + '교시 시작할 시간이에요!',
+          sub: '시작을 누르면 40분 집중이 돌아가요',
+          ok: timer.round + '교시 시작',
+          chime: '공부',
+          action: 'start'
+        });
+      }
+    }
+
+    function tickTimer(nowMs) {
+      var tk = todayKey(new Date(nowMs));
+      if (timer.roundDate !== tk) {
+        timer.round = 1; timer.roundDate = tk; saveTimer();
+      }
+      if (timer.running && nowMs >= timer.endAt) finishTimer(nowMs);
+      renderTimer(nowMs);
+    }
+
+    function startTimer() {
+      var nowMs = Date.now();
+      var dur = timerDur(timer.phase);
+      var left = timerLeft(nowMs);
+      if (left <= 400) left = dur;
+      timer.running = true;
+      timer.endAt = nowMs + left;
+      timer.remainingMs = left;
+      saveTimer();
+      renderTimer(nowMs);
+      toast(timer.phase === 'break' ? '☕ 쉬는 시간 10분 시작!' : '📚 집중 40분 시작!');
+    }
+    function pauseTimer() {
+      var nowMs = Date.now();
+      timer.remainingMs = Math.max(0, timer.endAt - nowMs);
+      timer.running = false;
+      timer.endAt = 0;
+      saveTimer();
+      renderTimer(nowMs);
+      toast('일시정지했어요 — 다시 누르면 이어서 가요');
+    }
+    function resetTimer() {
+      var nowMs = Date.now();
+      timer.running = false; timer.endAt = 0; timer.remainingMs = timerDur(timer.phase);
+      saveTimer();
+      renderTimer(nowMs);
+      toast(timer.phase === 'break' ? '쉬는 시간 10분을 처음으로 돌렸어요' : '집중 40분을 처음으로 돌렸어요');
+    }
+    function switchPhase(phase) {
+      var next = phase === 'break' ? 'break' : 'focus';
+      if (timer.phase === next) return;
+      var nowMs = Date.now();
+      var wasRunning = timer.running;
+      timer.phase = next;
+      timer.remainingMs = timerDur(next);
+      timer.running = wasRunning;
+      timer.endAt = wasRunning ? nowMs + timer.remainingMs : 0;
+      saveTimer();
+      renderTimer(nowMs);
+      toast(next === 'break' ? '☕ 쉬는 시간 10분으로 바꿨어요' : '📚 집중 40분으로 바꿨어요');
+    }
+    function resetRound() {
+      timer.round = 1; timer.roundDate = todayKey();
+      saveTimer();
+      renderTimer(Date.now());
+      toast('라운드를 1교시부터 다시 세요');
+    }
 
     /* ── sync (tablet ↔ jsonstorage ↔ phone) ──
        편집은 op 큐에 쌓고, 마지막으로 받은 서버 판(baseDoc) 위에 op를 얹어 올린다.
@@ -5344,7 +5632,7 @@
       if (!hits.length) return;
       hits.forEach(function (b) {
         st.ids.push(b.id);
-        alarmQueue.push({ id: b.id, hm: hm, title: b.title, type: b.type, start: b.start, end: b.end, date: d });
+        alarmQueue.push({ kind: 'block', id: b.id, hm: hm, title: b.title, type: b.type, start: b.start, end: b.end, date: d });
       });
       lsSet(LS_RUNG, JSON.stringify(st));
       if (!alarmOpen) showNextAlarm();
@@ -5358,24 +5646,34 @@
         return;
       }
       alarmOpen = true; currentAlarmItem = it;
-      $('vacAlarmTime').textContent = '⏰ ' + it.hm;
-      $('vacAlarmTitle').textContent = it.title + ' 시작!';
-      $('vacAlarmSub').textContent = it.start + ' ~ ' + it.end + ' · ' + it.type;
+      if (it.kind === 'timer') {
+        $('vacAlarmTime').textContent = it.stamp || '⏰';
+        $('vacAlarmTitle').textContent = it.title;
+        $('vacAlarmSub').textContent = it.sub || '';
+        $('vacAlarmOk').textContent = it.okLabel || '확인';
+      } else {
+        $('vacAlarmTime').textContent = '⏰ ' + it.hm;
+        $('vacAlarmTitle').textContent = it.title + ' 시작!';
+        $('vacAlarmSub').textContent = it.start + ' ~ ' + it.end + ' · ' + it.type;
+        $('vacAlarmOk').textContent = '확인';
+      }
       var played = playChime(it.type);
       $('vacAlarmHint').hidden = played;
-      debug.rings.push({ id: it.id, hm: it.hm, title: it.title, type: it.type, played: played, at: Date.now() });
+      debug.rings.push({ id: it.id, kind: it.kind || 'block', hm: it.hm || '', title: it.title, type: it.type, played: played, at: Date.now() });
       $('vacAlarmOverlay').hidden = false;
       try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
       try { $('vacAlarmOk').focus({ preventScroll: true }); } catch (e) {}
     }
 
     function tick() {
-      if (!store) return;
       var now = new Date();
       var hh = pad2(now.getHours()), mm = pad2(now.getMinutes()), ss = pad2(now.getSeconds());
       var hm = hh + ':' + mm;
       V('clock').textContent = hh + ':' + mm + ':' + ss;
       V('clock').title = koDate(now);
+      tickTimer(now.getTime());
+      if (!store) return;
+      if (tab !== 'table') return;
       updateNow(now);
       var cur = currentBlock(now.getHours() * 60 + now.getMinutes());
       var sig = sigOf(cur);
@@ -5384,6 +5682,7 @@
         renderCount();
         renderList(cur);
       }
+      /* 8블록 정각 알람은 시간표 탭을 보고 있을 때만 운다 — 기본 화면(40·10 타이머)과 소리가 겹치지 않게 */
       checkAlarms(hm);
     }
 
@@ -5669,6 +5968,15 @@
       });
     });
 
+    /* ── 타이머·탭 조작 ── */
+    V('tabTimer').addEventListener('click', function () { setTab('timer'); });
+    V('tabTable').addEventListener('click', function () { setTab('table'); });
+    V('tToggle').addEventListener('click', function () { if (timer.running) pauseTimer(); else startTimer(); });
+    V('tReset').addEventListener('click', resetTimer);
+    V('tFocus').addEventListener('click', function () { switchPhase('focus'); });
+    V('tBreak').addEventListener('click', function () { switchPhase('break'); });
+    V('tRoundReset').addEventListener('click', resetRound);
+
     $('vacFTypes').addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('.vac-tchip') : null;
       if (b) setEditType(b.getAttribute('data-t'));
@@ -5690,7 +5998,12 @@
     });
     $('vacConfirmOverlay').addEventListener('click', function (ev) { if (ev.target === $('vacConfirmOverlay')) closeConfirm(); });
 
-    $('vacAlarmOk').addEventListener('click', function () { showNextAlarm(); });
+    $('vacAlarmOk').addEventListener('click', function () {
+      var it = currentAlarmItem;
+      var act = it && it.kind === 'timer' ? it.action : '';
+      showNextAlarm();
+      if (act === 'start') startTimer();
+    });
 
     V('sound').addEventListener('click', function () {
       if (!soundPref) {
@@ -5749,6 +6062,8 @@
       buildTypeChips();
       updateSoundUI();
       updateWakeUI();
+      timer = loadTimer();
+      setTab('timer');          /* 기본 화면은 언제나 40분 집중·10분 쉬는 시간 타이머 */
       renderAll();
       tick();
       setInterval(tick, 1000);
@@ -5777,9 +6092,12 @@
           soundPref: soundPref,
           wakePref: wakePref,
           wakeState: wakeState,
-          alarmOpen: alarmOpen
+          alarmOpen: alarmOpen,
+          tab: tab,
+          timer: { phase: timer.phase, running: timer.running, endAt: timer.endAt, remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate }
         };
       },
+      setTab: setTab,
       setDoc: function (d) { baseDoc = d; saveBase(); recompute(); renderAll(); tick(); }
     };
     if (typeof cfg.onReady === 'function') cfg.onReady(api);
@@ -5788,7 +6106,6 @@
 
   global.KHVacation = { mount: mount, TYPES: TYPES, DEFAULT_BLOCKS: clone(DEFAULT_BLOCKS) };
 })(window);
-
 /* 경환 방학 시간표 — 태블릿 /daily/ 오른쪽 칸. /vacation/ 페이지·미니앱과 같은 빈(dMtTZXEhWgG-uO)을 직접 읽고 쓴다.
    시험용: 주소 뒤에 ?vsync=저장소주소&vsynckey=키 를 붙이면 그 저장소로 붙는다(보통은 공용 빈). */
 (function () {
