@@ -64,6 +64,10 @@
     font-size:11.5px;font-weight:900;color:#5A6B7E;cursor:pointer;letter-spacing:-.01em;white-space:nowrap;
   }
   .u-pill b{color:var(--green-d)}
+  /* 2026-12-24: 도감 버튼 자리에 들어온 유튜브 링크 — 밑줄·파란 글자 없이 같은 알약 모양. */
+  a.u-pill{text-decoration:none;color:#5A6B7E;cursor:pointer}
+  a.u-pill.link{background:linear-gradient(180deg,#FFF4F4,#FFE3E0);border-color:#F0B7AE;color:#A33A2A}
+  a.u-pill.link:active{transform:translateY(1px)}
   .u-pill.fs .ico{font-size:12px;line-height:1;transform:translateY(-.5px)}
   .u-pill .dot{width:7px;height:7px;border-radius:50%;background:#B9C7D4;display:inline-block}
   .u-pill.on{background:linear-gradient(180deg,#F4FCEC,#DDF1C8);border-color:#A8D38A;color:#2F7A1E}
@@ -107,7 +111,7 @@
   .task{
     position:relative;background:var(--card);border:3px solid #D6E5F3;border-radius:20px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    padding:38px 6px 8px;cursor:pointer;min-height:0;overflow:hidden;
+    padding:46px 6px 10px;cursor:pointer;min-height:0;overflow:hidden;
     box-shadow:0 5px 0 rgba(150,180,205,.22);transition:transform .12s ease,box-shadow .12s ease;
     -webkit-appearance:none;appearance:none;
   }
@@ -118,35 +122,35 @@
   }
   .task:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(150,180,205,.22)}
   .task.now{border-color:#FFC93C;box-shadow:0 5px 0 #EAB52C,0 0 0 4px rgba(255,214,74,.28)}
-  .t-top{position:absolute;top:13px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+  .t-top{position:absolute;top:11px;left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
   .t-num{
-    width:32px;height:32px;border-radius:50%;border:2.5px solid #8FA2B8;background:#fff;
-    display:grid;place-items:center;font-size:16px;font-weight:900;color:#54657A;
+    width:34px;height:34px;border-radius:50%;border:2.5px solid #8FA2B8;background:#fff;
+    display:grid;place-items:center;font-size:17px;font-weight:900;color:#54657A;
   }
-  .t-mon{width:42px;height:42px;margin:-4px -2px 0 0}
+  .t-mon{width:46px;height:46px;margin:-4px -2px 0 0}
   .t-mon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(120,145,170,.22))}
   .t-art{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 0;pointer-events:none}
   .t-art svg{width:100%;height:100%;display:block;overflow:visible}
   .t-label{
-    flex:0 0 auto;font-size:clamp(15px,2.55vh,26px);font-weight:900;letter-spacing:-.045em;
-    color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:2px;
+    flex:0 0 auto;font-size:clamp(17px,3.5vh,34px);font-weight:900;letter-spacing:-.045em;
+    color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:4px;
   }
   /* 2026-12-24 해지 님 지시: 모든 카드를 1번 한자쓰기 카드와 같은 규격으로 통일.
      완료·쉬기 버튼은 없앴고, 날짜·분량은 제목 아래 작은 한 줄 뱃지로만 둔다. */
-  .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:20px;margin-top:3px;width:100%;max-width:100%;padding:0 2px;overflow:hidden}
+  .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(22px,3.2vh,28px);margin-top:4px;width:100%;max-width:100%;padding:0 2px;overflow:hidden}
   .t-sub{
     display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:clamp(9.5px,1.45vh,12.5px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
+    font-size:clamp(11px,1.75vh,15px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
     color:#6C7889;background:#F1F6FC;border:1.5px solid #E1EAF4;border-radius:999px;
-    padding:1px 7px;
+    padding:2px 10px;
   }
   .t-sub.past{color:#8A4A00;background:#FFE9B8;border-color:#F0C864}
   .t-sub.rest{color:#8C98A9;background:#F4F8FC;border-color:#E4ECF5;font-weight:800}
   .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
   /* 메가어휘력 카드 안의 작은 '단어' 단추: 카드 본체를 누르면 완료 토글, 이 단추로 단어 스터디 시트를 연다. */
   .t-link{
-    flex:0 0 auto;height:20px;padding:0 7px;border-radius:999px;border:1.5px solid #DCD1FA;background:#F7F3FF;
-    color:#5B3FBF;font:inherit;font-size:clamp(9.5px,1.4vh,12px);font-weight:900;letter-spacing:-.02em;line-height:1;
+    flex:0 0 auto;height:clamp(22px,3.2vh,28px);padding:0 10px;border-radius:999px;border:1.5px solid #DCD1FA;background:#F7F3FF;
+    color:#5B3FBF;font:inherit;font-size:clamp(11px,1.7vh,14.5px);font-weight:900;letter-spacing:-.02em;line-height:1;
     display:inline-flex;align-items:center;cursor:pointer;-webkit-appearance:none;appearance:none;
   }
   .t-link:active{transform:translateY(1px)}
@@ -161,7 +165,7 @@
   .t-count{font-size:11.5px;font-weight:900;color:#7A889B;letter-spacing:-.02em}
   .t-check{position:absolute;inset:0;display:none;place-items:center;z-index:5;pointer-events:none}
   .t-check i{
-    width:41%;aspect-ratio:1/1;max-width:104px;border-radius:25%;
+    width:41%;aspect-ratio:1/1;max-width:128px;border-radius:25%;
     background:linear-gradient(180deg,#78C25A,#4E9A34);border:4px solid #fff;
     box-shadow:0 6px 0 rgba(63,108,44,.28);display:grid;place-items:center;
     animation:popin .38s cubic-bezier(.3,1.6,.5,1);
@@ -684,36 +688,35 @@
   .vac-col{min-width:0;min-height:0;display:flex;flex-direction:column}
   .vac-col > .vac{flex:1 1 auto}
   .stage.dense-day .week{height:clamp(150px,21vh,200px)}
-  .today.dense-more{overflow-y:auto;grid-auto-rows:minmax(140px,1fr);align-content:start}
+  .today.dense-more{overflow-y:auto;grid-auto-rows:minmax(176px,1fr);align-content:start}
   /* 좌우 화면에서 카드가 많아 3줄 이상이 되는 날(주말 밀린 것 모아 보기)의 작은 카드.
-     2026-12-24: 그림을 숨기지 않고 줄여서 보여 준다(그림이 사라지지 않게). */
-  .today.dense .task{padding:19px 4px 3px;border-radius:15px}
-  .today.dense .t-top{top:3px;left:5px;right:5px}
-  .today.dense .t-num{width:20px;height:20px;font-size:11px;border-width:2px}
-  .today.dense .t-mon{width:24px;height:24px;margin:-2px -2px 0 0}
+     2026-12-24: 그림을 숨기지 않고 줄여서 보여 준다(그림이 사라지지 않게).
+     2026-12-24 해지 님 지시: 아래 두 박스를 빼서 세로 공간이 넓어진 만큼 주말 카드·그림도 키웠다. */
+  .today.dense .task{padding:21px 4px 5px;border-radius:16px}
+  .today.dense .t-top{top:5px;left:6px;right:6px}
+  .today.dense .t-num{width:22px;height:22px;font-size:12px;border-width:2px}
+  .today.dense .t-mon{width:27px;height:27px;margin:-2px -2px 0 0}
   .today.dense .t-art{display:flex}
-  .today.dense .t-label{font-size:clamp(12px,1.95vh,15.5px);line-height:1.05;margin-top:0}
-  .today.dense .t-meta{height:18px;margin-top:1px;gap:3px}
-  .today.dense .t-sub{font-size:10px;padding:1px 6px;border-width:1.5px}
-  .today.dense .t-link{height:18px;font-size:10px;padding:0 6px}
-  .today.dense .t-check i{max-width:56px}
+  .today.dense .t-label{font-size:clamp(13px,2.15vh,18px);line-height:1.05;margin-top:2px}
+  .today.dense .t-meta{height:20px;margin-top:2px;gap:3px}
+  .today.dense .t-sub{font-size:11px;padding:1.5px 7px;border-width:1.5px}
+  .today.dense .t-link{height:20px;font-size:11px;padding:0 7px}
+  .today.dense .t-check i{max-width:62px}
 
   /* ================= responsive ================= */
   @media (max-width:1180px){
-    .task{padding:34px 4px 7px}
-    .t-mon{width:36px;height:36px}
-    .t-num{width:28px;height:28px;font-size:14px}
-    .panel{padding:11px 10px 8px}
+    .task{padding:42px 4px 8px}
+    .t-mon{width:40px;height:40px}
+    .t-num{width:30px;height:30px;font-size:15px}
   }
   @media (min-width:960px) and (max-height:700px){
     .hd{height:96px;padding:2px 0 20px}
     .clock{height:54px}
     .clock svg{height:54px}
     .ampm{padding-bottom:8px}
-    .week{height:166px}
-    .task{padding:32px 4px 6px}
-    .panel{padding:10px 9px 7px}
-    .week-note{font-size:10px}
+    .task{padding:40px 4px 8px}
+    .t-num{width:30px;height:30px;font-size:15px}
+    .t-mon{width:40px;height:40px}
   }
   @media (max-width:959px),(orientation:portrait){
     body{overflow-y:auto}
@@ -726,8 +729,8 @@
     .utils{justify-content:flex-start;flex-wrap:wrap;height:auto}
     .hd-note{white-space:normal}
     .plan-note{white-space:normal}
-    .today{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(200px,auto)}
-    .t-art{min-height:104px}
+    .today{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(230px,auto)}
+    .t-art{min-height:120px}
     .success{min-height:380px}
     .week{grid-template-columns:1fr;height:auto}
     .panel{min-height:210px}
@@ -966,6 +969,10 @@
   .vt-dial{width:min(100%,220px,38vh)}
   .vt-main,.vt-side{min-height:54px}
 }
+/* 2026-12-24: 세로가 짧은 가로 태블릿(1024×768·960×700)에서도 타이머 원형·숫자·모드 버튼이 한 화면에 다 들어오게 원형을 조금 줄인다. */
+@media (min-width:960px) and (max-width:1100px) and (max-height:790px){
+  .vt-dial{width:min(100%,236px,31vh)}
+}
 </style>
 <!-- VAC-STYLE:END -->
 </head>
@@ -998,7 +1005,9 @@
         <button class="u-pill ev" id="evBtn" type="button" title="영어 영상 본 시간 (이번 주 10시간 목표)">
           <span class="dot"></span><span class="ev-ico">📺</span> 영어 영상 <b id="evPillTime">0h 00m</b><span class="ev-cap">/ 10h</span>
         </button>
-        <button class="u-pill" id="dexBtn" type="button" title="포켓몬 스티커 도감">📖 도감 <b id="dexCount">0</b></button>
+        <!-- 2026-12-24 해지 님 지시: 상단 바의 「📖 도감 N」 버튼을 빼고 그 자리에 「🔗 링크」를 두었다.
+             누르면 유튜브 링크(https://youtu.be/Y9LWD6wLKkQ)가 새 탭·유튜브 앱으로 열린다. 도감 기록·모달은 그대로 보존. -->
+        <a class="u-pill link" id="linkBtn" href="https://youtu.be/Y9LWD6wLKkQ" target="_blank" rel="noopener noreferrer" title="유튜브 링크 열기">🔗 링크</a>
         <button class="u-pill" id="wakePill" type="button" title="화면 꺼짐 방지">
           <span class="dot"></span><span id="wakeText">화면 유지</span>
         </button>
@@ -1039,29 +1048,8 @@
     </section>
   </section>
 
-  <section class="week" aria-label="이번 주 할 일">
-    <div class="panel">
-      <div class="panel-head">
-        <h2>이번 주 출석 도장</h2>
-        <span class="pill" id="weekStat">0/7일</span>
-      </div>
-      <div class="weekdays" id="weekDays"></div>
-      <div class="week-note" id="weekNote">오늘 할 일을 다 하면 오늘 칸에 도장이 찍혀요</div>
-    </div>
-    <div class="panel">
-      <div class="panel-head">
-        <h2>이번 주에 끝낼 일</h2>
-        <span class="pill dim" id="weekDoneStat">0/0</span>
-        <button class="btn mini" id="quickAdd" type="button">+ 추가</button>
-      </div>
-      <div class="checklist" id="weekList"></div>
-      <div class="quick-row" id="quickRow">
-        <input id="quickInput" type="text" placeholder="예) 받아쓰기 3번 쓰기" autocomplete="off" />
-        <button class="btn mini primary" id="quickSave" type="button">추가</button>
-        <button class="btn mini" id="quickCancel" type="button">취소</button>
-      </div>
-    </div>
-  </section>
+  <!-- 2026-12-24 해지 님 지시: 아래 「이번 주 출석 도장」·「이번 주에 끝낼 일」 두 박스는 화면에서 뺐다.
+       세로 공간 전체를 오늘 할 일 카드가 쓰도록 .week 영역을 두지 않는다(저장값 week·days·도장 기록은 그대로 보존). -->
    </div><!-- /routine-col -->
 
    <!-- 경환 방학 시간표 (오른쪽 칸) -->
@@ -1111,9 +1099,6 @@
 
       <h3 class="sec">오늘 할 일 <button class="btn mini" id="addToday" type="button">+ 할 일 추가</button></h3>
       <div class="edit-list" id="editToday"></div>
-
-      <h3 class="sec">이번 주 할 일 <button class="btn mini" id="addWeek" type="button">+ 할 일 추가</button></h3>
-      <div class="edit-list" id="editWeek"></div>
 
       <h3 class="sec">오늘 기록</h3>
       <div class="wake-note">오늘 체크한 것만 지워요. 이미 받은 도장과 도감 스티커는 그대로 남아요.</div>
@@ -3014,8 +2999,9 @@
       var maxCols = Math.max(fit, Math.floor((gw + 10) / 142));   /* 아주 좁게라도 한 줄에 담을 수 있는 최대 열 수 */
       var tryCols = fit;
       while (Math.ceil(list.length / tryCols) > 4 && tryCols < maxCols) tryCols++;
-      /* 카드가 적을 때는 한 줄에 135px 이상씩 들어가면 줄을 늘려 세로로 긴 카드로 보여 준다(그림이 작아지지 않게) */
-      while (tryCols < list.length && (gw - tryCols * 10) / (tryCols + 1) >= 135) tryCols++;
+      /* 카드가 적을 때는 한 줄에 155px 이상씩 들어가면 줄을 늘려 세로로 긴 카드로 보여 준다(그림이 작아지지 않게).
+         2026-12-24: 아래 두 박스를 빼서 세로 공간이 넓어진 만큼 기준을 135 → 155로 올렸다(6장 3×2, 주말 16장 4열 × 4줄 + 스크롤). */
+      while (tryCols < list.length && (gw - tryCols * 10) / (tryCols + 1) >= 155) tryCols++;
       var rows = Math.ceil(list.length / tryCols);
       cols = Math.max(1, Math.ceil(list.length / rows));
       dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 조금 작게 줄인다 */
@@ -3394,7 +3380,9 @@
   }
 
   function renderWeek() {
+    /* 2026-12-24: 「이번 주 출석 도장」 박스를 화면에서 뺐다 — 요소가 없으면 그리지 않는다(저장값 days·stamp·week는 그대로 보존). */
     var box = $('#weekDays');
+    if (!box) return;
     box.innerHTML = '';
     var days = weekDays();
     var tk = dateKey(new Date());
@@ -3415,22 +3403,24 @@
       if (rec) el.title = A.MONS[rec.stamp].name + ' 도장';
       box.appendChild(el);
     });
-    $('#weekStat').textContent = full + '/7일';
+    if ($('#weekStat')) $('#weekStat').textContent = full + '/7일';
     var left = totalCount() - doneCount();
     var note;
     if (allDone()) note = todayFull ? '<b>오늘 도장 완료!</b> 내일도 만나요' : '<b>오늘 할 일 완료!</b>';
     else note = '오늘 할 일 <b>' + left + '개</b>만 더 하면 오늘 칸에 도장이 찍혀요';
-    $('#weekNote').innerHTML = note;
+    if ($('#weekNote')) $('#weekNote').innerHTML = note;
   }
 
   function updateWeekDone() {
     var items = store.settings.week;
     var done = items.filter(function (it) { return !!store.week.done[it.id]; }).length;
-    $('#weekDoneStat').textContent = done + '/' + items.length;
+    if ($('#weekDoneStat')) $('#weekDoneStat').textContent = done + '/' + items.length;
   }
 
   function renderWeekList() {
+    /* 2026-12-24: 「이번 주에 끝낼 일」 박스를 화면에서 뺐다 — 요소가 없으면 그리지 않는다(저장값 week·done은 그대로 보존). */
     var box = $('#weekList');
+    if (!box) return;
     box.innerHTML = '';
     var items = store.settings.week;
     updateWeekDone();
@@ -3470,7 +3460,7 @@
     var grid = $('#dexGrid');
     var total = 0;
     Object.keys(store.collection).forEach(function (k) { total += store.collection[k]; });
-    $('#dexCount').textContent = total;
+    if ($('#dexCount')) $('#dexCount').textContent = total;
     $('#dexTotal').textContent = total + '마리';
     $('#dexTotal2').textContent = total + '마리';
     $('#dexStreak').textContent = computeStreak() + '일';
@@ -3631,8 +3621,10 @@
     tw.innerHTML = '';
     s.today.forEach(function (it, i) { tw.appendChild(todayRow(it, i)); });
     var ww = $('#editWeek');
-    ww.innerHTML = '';
-    s.week.forEach(function (it) { ww.appendChild(weekRow(it)); });
+    if (ww) {
+      ww.innerHTML = '';
+      s.week.forEach(function (it) { ww.appendChild(weekRow(it)); });
+    }
     wakeUI();
   }
   function openSettings() {
@@ -3670,13 +3662,8 @@
       });
     }
     if (!today.length) today = clone(DEFAULTS.today);
-    var week = [];
-    var wrows = $('#editWeek').querySelectorAll('.edit-row');
-    for (var j = 0; j < wrows.length; j++) {
-      var wl = (wrows[j].querySelector('input[type=text]').value || '').trim();
-      if (!wl) continue;
-      week.push({ id: wrows[j].getAttribute('data-id'), label: wl, day: wrows[j].querySelector('select').value });
-    }
+    /* 2026-12-24: 「이번 주에 끝낼 일」 편집 칸을 화면에서 뺐다 — 저장된 주간 목록·완료 기록은 지우지 않고 그대로 둔다. */
+    var week = clone(store.settings.week || []);
     store.settings = {
       childName: name,
       sound: !!$('#setSound').checked,
@@ -3688,9 +3675,6 @@
     today.forEach(function (it) { liveT[it.id] = true; });
     Object.keys(store.day.done).forEach(function (id) { if (!liveT[id]) delete store.day.done[id]; });
     Object.keys(store.day.books).forEach(function (id) { if (!liveT[id]) delete store.day.books[id]; });
-    var liveW = {};
-    week.forEach(function (it) { liveW[it.id] = true; });
-    Object.keys(store.week.done).forEach(function (id) { if (!liveW[id]) delete store.week.done[id]; });
     saveStore();
     closeSettings();
     document.title = name + '의 오늘 할 일';
@@ -4106,7 +4090,7 @@
   }
 
   function bind() {
-    $('#dexBtn').addEventListener('click', function () { renderDex(); $('#dexModal').classList.add('open'); });
+    if ($('#dexBtn')) $('#dexBtn').addEventListener('click', function () { renderDex(); $('#dexModal').classList.add('open'); });
     $('#suDexBtn').addEventListener('click', function () { renderDex(); $('#dexModal').classList.add('open'); });
     $('#dexClose').addEventListener('click', function () { $('#dexModal').classList.remove('open'); });
     $('#dexOk').addEventListener('click', function () { $('#dexModal').classList.remove('open'); });
@@ -4177,29 +4161,30 @@
       wrap.appendChild(row);
       row.querySelector('input').focus();
     });
-    $('#addWeek').addEventListener('click', function () {
+    if ($('#addWeek')) $('#addWeek').addEventListener('click', function () {
       var wrap = $('#editWeek');
+      if (!wrap) return;
       var row = weekRow({ id: uid('w'), label: '', day: '' });
       wrap.appendChild(row);
       row.querySelector('input').focus();
     });
-
-    $('#quickAdd').addEventListener('click', function () {
+    /* 2026-12-24: 「이번 주에 끝낼 일」 박스와 빠른 추가 칸을 화면에서 뺐다 — 있을 때만 연결한다. */
+    if ($('#quickAdd')) $('#quickAdd').addEventListener('click', function () {
       var row = $('#quickRow');
       row.classList.toggle('open');
       if (row.classList.contains('open')) $('#quickInput').focus();
     });
-    $('#quickCancel').addEventListener('click', function () {
+    if ($('#quickCancel')) $('#quickCancel').addEventListener('click', function () {
       $('#quickRow').classList.remove('open');
       $('#quickInput').value = '';
     });
-    $('#quickSave').addEventListener('click', function () {
+    if ($('#quickSave')) $('#quickSave').addEventListener('click', function () {
       if (addWeekItem($('#quickInput').value)) {
         $('#quickInput').value = '';
         $('#quickRow').classList.remove('open');
       }
     });
-    $('#quickInput').addEventListener('keydown', function (e) {
+    if ($('#quickInput')) $('#quickInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
         if (addWeekItem(this.value)) { this.value = ''; $('#quickRow').classList.remove('open'); }
