@@ -129,28 +129,33 @@
   }
   .t-mon{width:46px;height:46px;margin:-4px -2px 0 0}
   .t-mon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(120,145,170,.22))}
-  .t-art{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 0;pointer-events:none}
+  /* 2026-12-24 해지 님 지시: 그림은 아담하게 줄이고 '오늘 어디까지 해야 되는지' 분량을 크게·굵게·잘림 없이 보여 준다.
+     평일 카드에서는 날짜(12/24(목)·오늘) 접두어를 빼고, 주말 밀린 카드에만 작은 날짜 칩을 붙인다. */
+  .t-art{flex:0 0 auto;width:100%;height:clamp(92px,14.8vh,124px);display:flex;align-items:center;justify-content:center;padding:0;pointer-events:none;margin-top:auto}
   .t-art svg{width:100%;height:100%;display:block;overflow:visible}
   .t-label{
-    flex:0 0 auto;font-size:clamp(17px,3.5vh,34px);font-weight:900;letter-spacing:-.045em;
-    color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:4px;
+    flex:0 0 auto;font-size:clamp(17px,3.2vh,26px);font-weight:900;letter-spacing:-.045em;
+    color:#333B4C;line-height:1.1;text-align:center;word-break:keep-all;margin-top:6px;
   }
-  /* 2026-12-24 해지 님 지시: 모든 카드를 1번 한자쓰기 카드와 같은 규격으로 통일.
-     완료·쉬기 버튼은 없앴고, 날짜·분량은 제목 아래 작은 한 줄 뱃지로만 둔다. */
-  .t-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(22px,3.2vh,28px);margin-top:4px;width:100%;max-width:100%;padding:0 2px;overflow:hidden}
+  .t-meta{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;min-height:calc(2.4 * clamp(18px,2.9vh,24px) + 12px);margin-top:6px;margin-bottom:auto;width:100%;max-width:100%;padding:0 2px;overflow:visible}
   .t-sub{
-    display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:clamp(11px,1.75vh,15px);font-weight:900;letter-spacing:-.03em;line-height:1.15;
-    color:#6C7889;background:#F1F6FC;border:1.5px solid #E1EAF4;border-radius:999px;
-    padding:2px 10px;
+    display:inline-block;min-width:0;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;text-wrap:balance;
+    font-size:clamp(18px,2.9vh,24px);font-weight:900;letter-spacing:-.04em;line-height:1.2;
+    color:#233E78;background:#EDF3FF;border:2px solid #C5D8F8;border-radius:14px;
+    padding:4px 12px;
   }
-  .t-sub.past{color:#8A4A00;background:#FFE9B8;border-color:#F0C864}
-  .t-sub.rest{color:#8C98A9;background:#F4F8FC;border-color:#E4ECF5;font-weight:800}
-  .t-sub.warn{color:#8A4A00;background:#FFE9B8;border-color:#F0C864;font-weight:900}
+  .t-date{
+    display:inline-block;font-size:max(10px,.5em);font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;
+    color:#8A4A00;background:#FFE9B8;border:1.5px solid #F0C864;border-radius:999px;padding:1px 6px;margin-right:5px;vertical-align:middle;
+  }
+  .t-sub.past{color:#6A4400;background:#FFF5D8;border-color:#F0D07A}
+  .t-sub.past .t-date{background:#FFE09A}
+  .t-sub.rest{color:#8C98A9;background:#F4F8FC;border-color:#E4ECF5;font-weight:800;font-size:clamp(14px,2vh,18px);letter-spacing:-.03em}
+  .t-sub.warn{color:#8A4A00;background:#FFEFC6;border-color:#F0C864;font-weight:900}
   /* 메가어휘력 카드 안의 작은 '단어' 단추: 카드 본체를 누르면 완료 토글, 이 단추로 단어 스터디 시트를 연다. */
   .t-link{
-    flex:0 0 auto;height:clamp(22px,3.2vh,28px);padding:0 10px;border-radius:999px;border:1.5px solid #DCD1FA;background:#F7F3FF;
-    color:#5B3FBF;font:inherit;font-size:clamp(11px,1.7vh,14.5px);font-weight:900;letter-spacing:-.02em;line-height:1;
+    flex:0 0 auto;padding:4px 12px;border-radius:999px;border:2px solid #DCD1FA;background:#F7F3FF;
+    color:#5B3FBF;font:inherit;font-size:clamp(13px,1.9vh,16px);font-weight:900;letter-spacing:-.02em;line-height:1.15;
     display:inline-flex;align-items:center;cursor:pointer;-webkit-appearance:none;appearance:none;
   }
   .t-link:active{transform:translateY(1px)}
@@ -692,15 +697,16 @@
   /* 좌우 화면에서 카드가 많아 3줄 이상이 되는 날(주말 밀린 것 모아 보기)의 작은 카드.
      2026-12-24: 그림을 숨기지 않고 줄여서 보여 준다(그림이 사라지지 않게).
      2026-12-24 해지 님 지시: 아래 두 박스를 빼서 세로 공간이 넓어진 만큼 주말 카드·그림도 키웠다. */
-  .today.dense .task{padding:21px 4px 5px;border-radius:16px}
+  .today.dense .task{padding:30px 4px 4px;border-radius:16px}
   .today.dense .t-top{top:5px;left:6px;right:6px}
   .today.dense .t-num{width:22px;height:22px;font-size:12px;border-width:2px}
   .today.dense .t-mon{width:27px;height:27px;margin:-2px -2px 0 0}
-  .today.dense .t-art{display:flex}
-  .today.dense .t-label{font-size:clamp(13px,2.15vh,18px);line-height:1.05;margin-top:2px}
-  .today.dense .t-meta{height:20px;margin-top:2px;gap:3px}
-  .today.dense .t-sub{font-size:11px;padding:1.5px 7px;border-width:1.5px}
-  .today.dense .t-link{height:20px;font-size:11px;padding:0 7px}
+  .today.dense .t-art{display:flex;height:clamp(44px,7.5vh,60px);margin-top:0}
+  .today.dense .t-label{font-size:clamp(13px,2.15vh,18px);line-height:1.05;margin-top:3px}
+  .today.dense .t-meta{min-height:0;margin-top:3px;margin-bottom:0;gap:2px 4px}
+  .today.dense .t-sub{font-size:clamp(14px,2.15vh,18px);padding:2px 7px;border-width:1.5px;border-radius:10px;line-height:1.15}
+  .today.dense .t-date{font-size:10px;padding:0 5px;margin-right:4px;border-width:1px}
+  .today.dense .t-link{font-size:11px;padding:2px 7px;border-width:1.5px}
   .today.dense .t-check i{max-width:62px}
 
   /* ================= responsive ================= */
@@ -730,7 +736,7 @@
     .hd-note{white-space:normal}
     .plan-note{white-space:normal}
     .today{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(230px,auto)}
-    .t-art{min-height:120px}
+    .t-art{height:clamp(110px,17vh,160px)}
     .success{min-height:380px}
     .week{grid-template-columns:1fr;height:auto}
     .panel{min-height:210px}
@@ -1947,8 +1953,9 @@
   /* ---------------- 겨울방학 일정 미니앱이 고친 내용(공용 빈 store.winterPlan) ----------------
      날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...}, hj: {...} }
      값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다.
-     hj(한자)는 이 화면은 안 쓰지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다. */
-  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og'];
+     hj(한자)·og(종이접기)·dt(받아쓰기)는 이 화면이 다루지 않는 과목이지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다. */
+  /* 2026-12-24: 겨울방학 일정 미니앱에 새 과목 dt(받아쓰기)가 추가됨. 이 화면은 안 쓰지만 보존 목록에 함께 둔다. */
+  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og', 'dt'];
   function winterPlanNorm(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -2447,7 +2454,7 @@
     }
     /* 겨울방학 일정 미니앱만 쓰는 칸(한자 체크·다 못함·일정 변화·다녀온 곳)은 이 화면이 읽거나 쓰지 않는다.
        저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다. */
-    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+    ['hj', 'dt', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (raw && raw[k] && typeof raw[k] === 'object') st[k] = clone(raw[k]);
     });
     return st;
@@ -2718,8 +2725,8 @@
     }
     /* 겨울방학 일정 수정본은 더 새로운 판(inc)의 것을 그대로 쓴다(기본값으로 되돌린 것도 따라간다). */
     store.winterPlan = winterPlanNorm(inc.winterPlan);
-    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다. */
-    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·받아쓰기·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다. */
+    ['hj', 'dt', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (inc[k] && typeof inc[k] === 'object') store[k] = clone(inc[k]);
     });
     promoteNextDay();
@@ -3017,17 +3024,18 @@
     list.forEach(function (c, i) {
       var it = c.it;
       var st = { n: c.n, done: c.done };
-      /* 2026-12-24 해지 님 지시: 모든 카드를 1번 한자쓰기 카드와 같은 규격으로 통일.
-         완료·쉬기 버튼 없이 카드 전체를 누르면 완료↔미완료가 바뀐다. 날짜·분량은 제목 아래 작은 한 줄 뱃지. */
-      var metaTxt = '';
+      /* 2026-12-24 해지 님 지시: 카드에는 '오늘 어디까지 해야 되는지' 분량만 크게 보여 준다.
+         평일(오늘 분량) 카드에서는 날짜(12/24(목))·'오늘' 접두어를 완전히 빼고,
+         주말에 밀린 날짜들이 섞일 때만 작은 날짜 칩(12/22)을 붙인다. */
+      var metaTxt = '', dateTxt = '';
       var metaMod = '', rest = false, warn = false;
       if (c.plan) {
-        metaTxt = planDayLabel(c.key) + (c.today ? '' : ' 밀림') + ' · ' + c.info.amount;
-        metaMod = c.today ? '' : ' past';
+        metaTxt = c.info.amount;
+        if (!c.today) { dateTxt = mvMd(c.key); metaMod = ' past'; }
       } else if (c.mega) {
         if (c.key) {
-          metaTxt = (c.today ? '오늘' : planDayLabel(c.key) + ' 밀림') + ' · ' + ((c.info.book ? c.info.book + ' ' : '') + c.info.amount);
-          metaMod = c.today ? '' : ' past';
+          metaTxt = (c.info.book ? c.info.book + ' ' : '') + c.info.amount;
+          if (!c.today) { dateTxt = mvMd(c.key); metaMod = ' past'; }
         } else {
           var mc = mvCard();
           metaTxt = mc.rest ? '🌙 쉬는 날' : mc.txt;
@@ -3036,8 +3044,12 @@
         }
       }
       if (c.skipped) { rest = true; metaTxt = '쉬었어요 · 눌러서 완료'; metaMod = ' rest'; }
-      var subTxt = metaTxt;
-      var subHtml = metaTxt ? '<span class="t-sub' + metaMod + '">' + esc(metaTxt) + '</span>' : '';
+      /* 제목과 분량 글자가 같은 카드(종이접기)는 같은 말을 두 번 쓰지 않는다(주말 밀린 카드는 날짜 칩만 남긴다). */
+      if (metaTxt && metaTxt === (c.label || it.label)) metaTxt = '';
+      var subTxt = metaTxt || dateTxt;
+      var subHtml = (metaTxt || dateTxt)
+        ? '<span class="t-sub' + metaMod + '">' + (dateTxt ? '<span class="t-date">' + esc(dateTxt) + '</span>' : '') + esc(metaTxt) + '</span>'
+        : '';
       var linkHtml = c.mega ? '<button class="t-link" type="button" data-act="view" aria-label="메가어휘력 단어 스터디 열기">단어</button>' : '';
       var b = document.createElement('div');
       b.setAttribute('role', 'button');
@@ -3046,7 +3058,7 @@
         (!st.done && !rest && i === first ? ' now' : '');
       b.setAttribute('data-id', it.id + (c.key ? ':' + c.key : ''));
       b.setAttribute('aria-pressed', st.done ? 'true' : 'false');
-      b.setAttribute('aria-label', (i + 1) + '번 ' + (c.label || it.label) + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + subTxt : '') + (st.done ? ' 완료' : '') + ' — 눌러서 ' + (st.done ? '완료 풀기' : '완료'));
+      b.setAttribute('aria-label', (i + 1) + '번 ' + (c.label || it.label) + (it.kind === 'books' ? ' ' + st.n + '/' + it.goal + (it.unit || '권') : '') + (subTxt ? ' ' + (dateTxt ? dateTxt + ' 밀림 ' : '') + subTxt : '') + (st.done ? ' 완료' : '') + ' — 눌러서 ' + (st.done ? '완료 풀기' : '완료'));
       var artFn = A[it.art] || A.korean;
       var pips = '';
       if (it.kind === 'books') {
