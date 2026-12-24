@@ -108,6 +108,10 @@
   /* ================= today ================= */
   .today-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex}
   .today{flex:1 1 auto;display:grid;grid-template-columns:repeat(var(--today-cols,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+  /* 2026-12-24: 카드 7장(4열×2줄) — 둘째 줄 3장은 가운데로 모은다(8칸을 2칸씩, 다섯째 카드가 2번째 칸에서 시작). */
+  .today.row2c{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .today.row2c .task{grid-column:span 2}
+  .today.row2c .task:nth-child(5){grid-column:2 / span 2}
   .task{
     position:relative;background:var(--card);border:3px solid #D6E5F3;border-radius:20px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
@@ -1781,6 +1785,29 @@
     return wrap(G(s));
   }
 
+  /* 2026-12-24: 받아쓰기(dt) — 「경환 겨울방학 일정」 미니앱의 glyph-dictation(공책 + 노란 연필)과 같은 그림.
+     크림색 둥근 배경 · 산호색 머리의 공책 · 파란 줄 · rotate(34) 연필 · 반짝이 2개. */
+  function artDictation() {
+    var s = '';
+    s += '<circle cx="100" cy="100" r="86" fill="#FFF3E1" stroke="none"/>';
+    s += '<ellipse cx="100" cy="173" rx="54" ry="7" fill="#F3D6B4" opacity=".8" stroke="none"/>';
+    s += '<rect x="40" y="42" width="94" height="120" rx="12" fill="#FFFDF8"/>';
+    s += '<path d="M40 56 q0 -14 14 -14 h66 q14 0 14 14 v12 h-94 z" fill="#FF8E70"/>';
+    s += '<path d="M52 46 v12 M70 46 v12 M88 46 v12 M106 46 v12" fill="none" stroke-width="3" stroke="#FFF3E1"/>';
+    s += '<path d="M58 88 h60 M58 105 h60 M58 122 h60 M58 139 h38" fill="none" stroke="#A9C8E8" stroke-width="6"/>';
+    s += '<g transform="rotate(34 148 104)">';
+    s += '<rect x="136" y="30" width="24" height="20" rx="5" fill="#FF8E70"/>';
+    s += '<rect x="136" y="48" width="24" height="9" fill="#C7CCD6" stroke-width="3"/>';
+    s += '<rect x="136" y="55" width="24" height="62" fill="#FFCB5B"/>';
+    s += '<path d="M136 55 h9 v62 h-9 z" fill="#FFDD8A" stroke="none"/>';
+    s += '<path d="M136 117 h24 l-12 30 z" fill="#F3D6B4"/>';
+    s += '<path d="M144.5 137 h7 l-3.5 10 z" fill="' + INK + '"/>';
+    s += '</g>';
+    s += '<path d="M44 30 q1.4 4 4.6 4.6 q-3.2 .6 -4.6 4.6 q-1.4 -4 -4.6 -4.6 q3.2 -.6 4.6 -4.6 z" fill="#FFC94A" stroke="none"/>';
+    s += '<path d="M164 40 q1 3 3.4 3.4 q-2.4 .4 -3.4 3.4 q-1 -3 -3.4 -3.4 q2.4 -.4 3.4 -3.4 z" fill="#8FD0F5" stroke="none"/>';
+    return wrap(G(s));
+  }
+
   /* ---------- Pikachu ---------- */
   function pikachuSVG(size, opts) {
     opts = opts || {};
@@ -1896,7 +1923,7 @@
     hanja1: artHanja1, hanja2: artHanja2, reading: artReading, vocab: artVocab,
     manipulative: artManipulative, taekwondo: artTaekwondo, art: artDrawing,
     music: artMusic, sport: artSport, lego: artLego, english: artEnglish, english2: artEnglish2,
-    origami: artOrigami,
+    origami: artOrigami, dictation: artDictation,
     booksEn: function (n) { return artBooks('en', n); },
     booksKo: function (n) { return artBooks('ko', n); },
     pikachu: pikachuSVG, mon: monSVG, MONS: MONS, boyHead: boyHead
@@ -1913,7 +1940,7 @@
   var WEEK_KO = ['월', '화', '수', '목', '금', '토', '일'];
   var SUN_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var MON_KEYS = ['pikachu', 'bulbasaur', 'squirtle', 'charmander', 'eevee', 'jigglypuff', 'snorlax', 'psyduck'];
-  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'math3', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english', 'english2', 'origami'];
+  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'math3', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english', 'english2', 'origami', 'dictation'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------------- 메가어휘력 인증챌린지 일정 (2026-12-07 ~ 2027-03-05) ---------------- */
@@ -1953,8 +1980,8 @@
   /* ---------------- 겨울방학 일정 미니앱이 고친 내용(공용 빈 store.winterPlan) ----------------
      날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...}, hj: {...} }
      값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다.
-     hj(한자)·og(종이접기)·dt(받아쓰기)는 이 화면이 다루지 않는 과목이지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다. */
-  /* 2026-12-24: 겨울방학 일정 미니앱에 새 과목 dt(받아쓰기)가 추가됨. 이 화면은 안 쓰지만 보존 목록에 함께 둔다. */
+     hj(한자)는 이 화면이 다루지 않는 과목이지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다.
+     (2026-12-24: dt(받아쓰기)는 이 화면 카드(t12)로 함께 쓰고, 여기서는 날짜별 수정본(winterPlan.dt)을 보존한다.) */
   var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og', 'dt'];
   function winterPlanNorm(raw) {
     var out = {};
@@ -2072,12 +2099,28 @@
     '2027-01-07': '종이접기', '2027-01-08': '종이접기', '2027-01-11': '종이접기'
   };
 
-  /* 카드 순서도 이 순서를 따른다(수학 → 교구 → 독해 → 종이접기). key는 store에서 날짜별 기록을 담는 칸이다. */
+  /* 받아쓰기(2026-12-24 추가): 12/24(목) '1장 2단계'부터 1/5(화) '4장 10단계 + 종합평가2'까지 9일.
+     「경환 겨울방학 일정」 미니앱의 DEFAULTS.dt와 같은 표이고, winterPlan.dt에 날짜별 수정본이 있으면 그 값을 먼저 쓴다.
+     체크는 store.dt.done[날짜] — 겨울방학 일정 미니앱과 같은 칸을 쓴다. */
+  var DT_PLAN = {
+    '2026-12-24': '1장 2단계',
+    '2026-12-25': '1장 3단계 + 중간평가1',
+    '2026-12-28': '2장 4단계',
+    '2026-12-29': '2장 5단계 + 종합평가1',
+    '2026-12-30': '3장 6단계',
+    '2026-12-31': '3장 7단계',
+    '2027-01-01': '3장 8단계 + 중간평가2',
+    '2027-01-04': '4장 9단계',
+    '2027-01-05': '4장 10단계 + 종합평가2'
+  };
+
+  /* 카드 순서도 이 순서를 따른다(수학 → 교구 → 독해 → 종이접기 → 받아쓰기). key는 store에서 날짜별 기록을 담는 칸이다. */
   var PLAN_SUBJECTS = [
     { key: 'mo', id: 't8', label: '수학', art: 'math', mon: 'snorlax', plan: MATH_PLAN },
     { key: 'gy', id: 't9', label: '교구', art: 'manipulative', mon: 'bulbasaur', plan: GY_PLAN },
     { key: 'rd', id: 't10', label: '독해', art: 'reading', mon: 'charmander', plan: RD_PLAN },
-    { key: 'og', id: 't11', label: '종이접기', art: 'origami', mon: 'jigglypuff', plan: OG_PLAN }
+    { key: 'og', id: 't11', label: '종이접기', art: 'origami', mon: 'jigglypuff', plan: OG_PLAN },
+    { key: 'dt', id: 't12', label: '받아쓰기', art: 'dictation', mon: 'squirtle', plan: DT_PLAN }
   ];
   function planTemplate(sub) {
     return { id: sub.id, label: sub.label, kind: 'check', goal: 1, unit: '회', lang: 'en', art: sub.art, mon: sub.mon };
@@ -2322,6 +2365,14 @@
         mon: A.MONS[it.mon] ? it.mon : MON_KEYS[i % MON_KEYS.length]
       });
     });
+    /* 2026-12-24: 받아쓰기(t12) 카드 추가 — 이미 저장된 목록(settings.today)에 없으면 맨 뒤에 붙인다.
+       기존 항목의 순서·라벨·커스터마이즈는 손대지 않는다. */
+    var hasDt = false;
+    s.today.forEach(function (it) { if (it && it.id === 't12') hasDt = true; });
+    if (!hasDt) {
+      var dtSub = planSubjectByKey('dt');
+      if (dtSub) s.today.push(planTemplate(dtSub));
+    }
     if (!s.today.length) s.today = clone(d.today);
     var wl = Array.isArray(raw.week) ? raw.week : d.week;
     wl.forEach(function (it, i) {
@@ -2400,6 +2451,7 @@
       gy: { done: {}, skip: {} },
       rd: { done: {}, skip: {} },
       og: { done: {}, skip: {} },
+      dt: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
       winterPlan: winterPlanNorm(raw && raw.winterPlan),
@@ -2420,7 +2472,7 @@
       }
       if (raw.day.popupShown === true) st.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
       var src = raw && raw[bk];
       if (!src || typeof src !== 'object') return;
       ['done', 'skip'].forEach(function (b) {
@@ -2453,8 +2505,9 @@
       st.stats.lastComplete = raw.stats.lastComplete || null;
     }
     /* 겨울방학 일정 미니앱만 쓰는 칸(한자 체크·다 못함·일정 변화·다녀온 곳)은 이 화면이 읽거나 쓰지 않는다.
-       저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다. */
-    ['hj', 'dt', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+       저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다.
+       (2026-12-24: 받아쓰기 dt는 이 화면 카드(t12)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.) */
+    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (raw && raw[k] && typeof raw[k] === 'object') st[k] = clone(raw[k]);
     });
     return st;
@@ -2530,7 +2583,7 @@
     var cutKey = dateKey(cut);
     Object.keys(s.days || {}).forEach(function (k) { if (k < cutKey) delete s.days[k]; });
     ['done', 'skip'].forEach(function (b) {
-      ['mv', 'mo', 'gy', 'rd', 'og'].forEach(function (bk) {
+      ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
         var m = (s[bk] && s[bk][b]) || {};
         Object.keys(m).forEach(function (k) { if (k < cutKey) delete m[k]; });
       });
@@ -2630,6 +2683,9 @@
     store = buildStore(raw);
     if (typeof raw._updatedAt === 'number') store._updatedAt = raw._updatedAt;
     var fixed = ensureScheduleItems();
+    /* 2026-12-24: 저장 칸의 목록에는 없고 이 화면이 꼭 넣는 항목(받아쓰기 t12처럼 normalizeSettings가 붙이는 항목)이
+       생겼으면 바뀐 판으로 보고 다시 올린다. */
+    if (raw.settings && settingsSig(raw.settings) !== settingsSig(store.settings)) fixed = true;
     if (fixed) store._updatedAt = Date.now();
     var promoted = promoteNextDay();
     saveLocalOnly();
@@ -2686,7 +2742,7 @@
     if (Object.keys(s.collection || {}).length) return false;
     if (Object.keys((s.day && s.day.done) || {}).length) return false;
     if (Object.keys((s.day && s.day.books) || {}).length) return false;
-    ['mv', 'mo', 'gy', 'rd', 'og'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
       if (Object.keys((s[bk] && s[bk].done) || {}).length) return false;
       if (Object.keys((s[bk] && s[bk].skip) || {}).length) return false;
     });
@@ -2705,7 +2761,7 @@
       Object.keys(inc.day.done).forEach(function (k) { store.day.done[k] = true; });
       if (inc.day.popupShown) store.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
       Object.keys(inc[bk].done).forEach(function (k) { store[bk].done[k] = true; delete store[bk].skip[k]; });
       Object.keys(inc[bk].skip).forEach(function (k) { if (!store[bk].done[k]) store[bk].skip[k] = true; });
     });
@@ -2725,8 +2781,9 @@
     }
     /* 겨울방학 일정 수정본은 더 새로운 판(inc)의 것을 그대로 쓴다(기본값으로 되돌린 것도 따라간다). */
     store.winterPlan = winterPlanNorm(inc.winterPlan);
-    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·받아쓰기·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다. */
-    ['hj', 'dt', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다.
+       (2026-12-24: 받아쓰기 dt는 위에서 다른 과목처럼 합집합으로 합친다.) */
+    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (inc[k] && typeof inc[k] === 'object') store[k] = clone(inc[k]);
     });
     promoteNextDay();
@@ -3010,12 +3067,17 @@
          2026-12-24: 아래 두 박스를 빼서 세로 공간이 넓어진 만큼 기준을 135 → 155로 올렸다(6장 3×2, 주말 16장 4열 × 4줄 + 스크롤). */
       while (tryCols < list.length && (gw - tryCols * 10) / (tryCols + 1) >= 155) tryCols++;
       var rows = Math.ceil(list.length / tryCols);
+      /* 2026-12-24: 카드가 7장(받아쓰기 추가)이면 3열×3줄 dense로 작아지기 전에 4열×2줄로 담는다.
+         줄 높이는 그대로라 카드가 작아지지 않고, 둘째 줄 3장은 가운데로 모은다(.row2c). */
+      if (rows === 3 && tryCols === 3 && list.length === 7 && (gw - 4 * 10) / 4 >= 132) { tryCols = 4; rows = 2; }
       cols = Math.max(1, Math.ceil(list.length / rows));
       dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 조금 작게 줄인다 */
       denseMore = rows >= 4;    /* 4줄이 넘으면 카드를 키운 채 오늘 칸만 세로 스크롤(그림이 작아지지 않게) */
     }
+    var row2c = (!dense && !denseMore && cols === 4 && list.length === 7);
     grid.classList.toggle('dense', dense);
     grid.classList.toggle('dense-more', denseMore);
+    grid.classList.toggle('row2c', row2c);
     var stageEl = document.getElementById('stage');
     if (stageEl) stageEl.classList.toggle('dense-day', dense);
     grid.style.setProperty('--today-cols', cols);
