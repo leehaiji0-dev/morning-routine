@@ -1980,8 +1980,8 @@
   /* ---------------- 겨울방학 일정 미니앱이 고친 내용(공용 빈 store.winterPlan) ----------------
      날짜별 수정본만 담긴다: { mo: {'2026-12-21': '...'}, gy: {...}, rd: {...}, mv: {...}, hj: {...} }
      값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다.
-     hj(한자)는 이 화면이 다루지 않는 과목이지만, 올릴 때 빠뜨리면 지워지므로 그대로 싣고 내려 받는다.
-     (2026-12-24: dt(받아쓰기)는 이 화면 카드(t12)로 함께 쓰고, 여기서는 날짜별 수정본(winterPlan.dt)을 보존한다.) */
+     (2026-12-24: dt(받아쓰기)는 이 화면 카드(t12)로 함께 쓰고, 여기서는 날짜별 수정본(winterPlan.dt)을 보존한다.)
+     (2026-12-25: hj(한자)도 이 화면 카드(t5)로 함께 쓰고, 날짜별 수정본(winterPlan.hj)을 보존한다.) */
   var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og', 'dt'];
   function winterPlanNorm(raw) {
     var out = {};
@@ -2114,8 +2114,20 @@
     '2027-01-05': '4장 10단계 + 종합평가2'
   };
 
-  /* 카드 순서도 이 순서를 따른다(수학 → 교구 → 독해 → 종이접기 → 받아쓰기). key는 store에서 날짜별 기록을 담는 칸이다. */
+  /* 한자(2026-12-25 연동): 12/22(화) '한자 4'부터 1/11(월) '한자 18'까지 15일 — 12/21(월)은 비워 둔다.
+     「경환 겨울방학 일정」 미니앱의 DEFAULTS.hj와 같은 표이고, winterPlan.hj에 날짜별 수정본이 있으면 그 값을 먼저 쓴다.
+     체크는 store.hj.done[날짜] — 겨울방학 일정 미니앱과 같은 칸을 쓴다.
+     카드는 기존 1번 한자쓰기(t5) 자리 그대로이고, 제목 아래 분량 뱃지에 그날의 '한자 N'이 뜬다. */
+  var HJ_PLAN = {
+    '2026-12-22': '한자 4', '2026-12-23': '한자 5', '2026-12-24': '한자 6', '2026-12-25': '한자 7',
+    '2026-12-28': '한자 8', '2026-12-29': '한자 9', '2026-12-30': '한자 10', '2026-12-31': '한자 11',
+    '2027-01-01': '한자 12', '2027-01-04': '한자 13', '2027-01-05': '한자 14', '2027-01-06': '한자 15',
+    '2027-01-07': '한자 16', '2027-01-08': '한자 17', '2027-01-11': '한자 18'
+  };
+
+  /* 카드 순서도 이 순서를 따른다(한자쓰기 → 수학 → 교구 → 독해 → 종이접기 → 받아쓰기). key는 store에서 날짜별 기록을 담는 칸이다. */
   var PLAN_SUBJECTS = [
+    { key: 'hj', id: 't5', label: '한자쓰기', art: 'hanja2', mon: 'eevee', plan: HJ_PLAN },
     { key: 'mo', id: 't8', label: '수학', art: 'math', mon: 'snorlax', plan: MATH_PLAN },
     { key: 'gy', id: 't9', label: '교구', art: 'manipulative', mon: 'bulbasaur', plan: GY_PLAN },
     { key: 'rd', id: 't10', label: '독해', art: 'reading', mon: 'charmander', plan: RD_PLAN },
@@ -2277,10 +2289,10 @@
     childName: '송경환',
     sound: true,
     wakeLock: true,
-    today: [
-      { id: 't5', label: '한자쓰기', kind: 'check', art: 'hanja2', mon: 'eevee' },
-      clone(MV_ITEM)
-    ].concat(PLAN_SUBJECTS.map(planTemplate)),
+    /* 2026-12-25: 한자쓰기(t5)는 날짜별 한자 번호(hj)를 쓰는 카드가 되어 PLAN_SUBJECTS 맨 앞에 있다.
+       자리는 그대로 1번 — [한자쓰기, 메가어휘력, 수학, 교구, 독해, 종이접기, 받아쓰기] 순서이고 t5 는 한 번만 들어간다. */
+    today: [planTemplate(planSubjectByKey('hj')), clone(MV_ITEM)].concat(
+      PLAN_SUBJECTS.filter(function (s) { return s.key !== 'hj'; }).map(planTemplate)),
     week: []
   };
 
@@ -2452,6 +2464,7 @@
       rd: { done: {}, skip: {} },
       og: { done: {}, skip: {} },
       dt: { done: {}, skip: {} },
+      hj: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
       winterPlan: winterPlanNorm(raw && raw.winterPlan),
@@ -2472,7 +2485,7 @@
       }
       if (raw.day.popupShown === true) st.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj'].forEach(function (bk) {
       var src = raw && raw[bk];
       if (!src || typeof src !== 'object') return;
       ['done', 'skip'].forEach(function (b) {
@@ -2504,10 +2517,11 @@
       st.stats.streak = parseInt(raw.stats.streak, 10) || 0;
       st.stats.lastComplete = raw.stats.lastComplete || null;
     }
-    /* 겨울방학 일정 미니앱만 쓰는 칸(한자 체크·다 못함·일정 변화·다녀온 곳)은 이 화면이 읽거나 쓰지 않는다.
+    /* 겨울방학 일정 미니앱만 쓰는 칸(다 못함·일정 변화·다녀온 곳)은 이 화면이 읽거나 쓰지 않는다.
        저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다.
-       (2026-12-24: 받아쓰기 dt는 이 화면 카드(t12)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.) */
-    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+       (2026-12-24: 받아쓰기 dt는 이 화면 카드(t12)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.)
+       (2026-12-25: 한자 hj도 이 화면 카드(t5)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.) */
+    ['winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (raw && raw[k] && typeof raw[k] === 'object') st[k] = clone(raw[k]);
     });
     return st;
@@ -2583,7 +2597,7 @@
     var cutKey = dateKey(cut);
     Object.keys(s.days || {}).forEach(function (k) { if (k < cutKey) delete s.days[k]; });
     ['done', 'skip'].forEach(function (b) {
-      ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
+      ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj'].forEach(function (bk) {
         var m = (s[bk] && s[bk][b]) || {};
         Object.keys(m).forEach(function (k) { if (k < cutKey) delete m[k]; });
       });
@@ -2742,7 +2756,7 @@
     if (Object.keys(s.collection || {}).length) return false;
     if (Object.keys((s.day && s.day.done) || {}).length) return false;
     if (Object.keys((s.day && s.day.books) || {}).length) return false;
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj'].forEach(function (bk) {
       if (Object.keys((s[bk] && s[bk].done) || {}).length) return false;
       if (Object.keys((s[bk] && s[bk].skip) || {}).length) return false;
     });
@@ -2761,7 +2775,7 @@
       Object.keys(inc.day.done).forEach(function (k) { store.day.done[k] = true; });
       if (inc.day.popupShown) store.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj'].forEach(function (bk) {
       Object.keys(inc[bk].done).forEach(function (k) { store[bk].done[k] = true; delete store[bk].skip[k]; });
       Object.keys(inc[bk].skip).forEach(function (k) { if (!store[bk].done[k]) store[bk].skip[k] = true; });
     });
@@ -2781,9 +2795,10 @@
     }
     /* 겨울방학 일정 수정본은 더 새로운 판(inc)의 것을 그대로 쓴다(기본값으로 되돌린 것도 따라간다). */
     store.winterPlan = winterPlanNorm(inc.winterPlan);
-    /* 이 화면이 안 쓰는 겨울방학 일정 칸(한자·다 못함·변화·다녀온 곳)도 새 판의 것을 따른다.
-       (2026-12-24: 받아쓰기 dt는 위에서 다른 과목처럼 합집합으로 합친다.) */
-    ['hj', 'winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
+    /* 이 화면이 안 쓰는 겨울방학 일정 칸(다 못함·변화·다녀온 곳)도 새 판의 것을 따른다.
+       (2026-12-24: 받아쓰기 dt는 위에서 다른 과목처럼 합집합으로 합친다.)
+       (2026-12-25: 한자 hj도 위에서 다른 과목처럼 합집합으로 합친다.) */
+    ['winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (inc[k] && typeof inc[k] === 'object') store[k] = clone(inc[k]);
     });
     promoteNextDay();
