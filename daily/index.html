@@ -112,6 +112,12 @@
   .today.row2c{grid-template-columns:repeat(8,minmax(0,1fr))}
   .today.row2c .task{grid-column:span 2}
   .today.row2c .task:nth-child(5){grid-column:2 / span 2}
+  /* 2026-12-27: 카드 9장(매파빌 추가) 5열×2줄 — 둘째 줄 4장은 가운데로 모은다(10칸을 2칸씩, 여섯째 카드가 2번째 칸에서 시작).
+     카드 폭이 148px 안팎이라 긴 분량 뱃지('2장 5단계 + 종합평가1')도 3줄 안에 담기게 좌우 여백만 조금 줄인다. */
+  .today.row5c{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .today.row5c .task{grid-column:span 2}
+  .today.row5c .task:nth-child(6){grid-column:2 / span 2}
+  .today.row5c .t-sub{padding:4px 8px}
   .task{
     position:relative;background:var(--card);border:3px solid #D6E5F3;border-radius:20px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
@@ -1825,6 +1831,36 @@
     return wrap(G(s));
   }
 
+  /* 2026-12-27: 매파빌(mp) — 「경환 겨울방학 일정」 미니앱의 glyph-mathpb(워크북 + 쌓은 큐브 블록)와 같은 그림.
+       민트색 둥근 배경 · 초록 머리 워크북(＋·−·＝ 칸 + 노란 블록 칸) · 오른쪽에 쌓은 큐브 3개 · 반짝이. */
+  function artMathpb() {
+    var s = '';
+    s += '<circle cx="100" cy="100" r="86" fill="#E9F6EE" stroke="none"/>';
+    s += '<ellipse cx="100" cy="170" rx="56" ry="7" fill="#C6E3D2" opacity=".75" stroke="none"/>';
+    s += '<rect x="34" y="48" width="82" height="106" rx="11" fill="#FFFDF8"/>';
+    s += '<path d="M34 62 q0 -14 14 -14 h54 q14 0 14 14 v12 h-82 z" fill="#6CBF9C"/>';
+    s += '<path d="M48 52 v12 M64 52 v12 M80 52 v12 M96 52 v12" fill="none" stroke-width="3" stroke="#EFFBF5"/>';
+    s += '<rect x="46" y="86" width="25" height="25" rx="5" fill="#EDF5FF" stroke="#7FB0DC" stroke-width="3"/>';
+    s += '<rect x="78" y="86" width="25" height="25" rx="5" fill="#FFE08A" stroke="#D99B2E" stroke-width="3"/>';
+    s += '<rect x="46" y="117" width="25" height="25" rx="5" fill="#EDF5FF" stroke="#7FB0DC" stroke-width="3"/>';
+    s += '<rect x="78" y="117" width="25" height="25" rx="5" fill="#EDF5FF" stroke="#7FB0DC" stroke-width="3"/>';
+    s += '<path d="M58.5 92 v13 M52 98.5 h13" fill="none" stroke="#2F6BA8" stroke-width="3.4"/>';
+    s += '<path d="M53 129.5 h11" fill="none" stroke="#2F6BA8" stroke-width="3.4"/>';
+    s += '<path d="M84 126.5 h13 M84 132.5 h13" fill="none" stroke="#2F6BA8" stroke-width="3.4"/>';
+    s += '<path d="M144 120 L164 131 L144 142 L124 131 Z" fill="#FFE08A"/>';
+    s += '<path d="M124 131 L144 142 L144 164 L124 153 Z" fill="#FFC15E"/>';
+    s += '<path d="M144 142 L164 131 L164 153 L144 164 Z" fill="#F5A43F"/>';
+    s += '<path d="M144 98 L164 109 L144 120 L124 109 Z" fill="#FFE08A"/>';
+    s += '<path d="M124 109 L144 120 L144 142 L124 131 Z" fill="#FFC15E"/>';
+    s += '<path d="M144 120 L164 109 L164 131 L144 142 Z" fill="#F5A43F"/>';
+    s += '<path d="M144 76 L164 87 L144 98 L124 87 Z" fill="#FFE08A"/>';
+    s += '<path d="M124 87 L144 98 L144 120 L124 109 Z" fill="#FFC15E"/>';
+    s += '<path d="M144 98 L164 87 L164 109 L144 120 Z" fill="#F5A43F"/>';
+    s += '<path d="M46 33 q1.4 4 4.6 4.6 q-3.2 .6 -4.6 4.6 q-1.4 -4 -4.6 -4.6 q3.2 -.6 4.6 -4.6 z" fill="#FFC94A" stroke="none"/>';
+    s += '<path d="M158 48 q1 3 3.4 3.4 q-2.4 .4 -3.4 3.4 q-1 -3 -3.4 -3.4 q2.4 -.4 3.4 -3.4 z" fill="#8FD0F5" stroke="none"/>';
+    return wrap(G(s));
+  }
+
   /* ---------- Pikachu ---------- */
   function pikachuSVG(size, opts) {
     opts = opts || {};
@@ -1940,7 +1976,7 @@
     hanja1: artHanja1, hanja2: artHanja2, reading: artReading, vocab: artVocab,
     manipulative: artManipulative, taekwondo: artTaekwondo, art: artDrawing,
     music: artMusic, sport: artSport, lego: artLego, english: artEnglish, english2: artEnglish2,
-    origami: artOrigami, dictation: artDictation, phonics: artPhonics,
+    origami: artOrigami, dictation: artDictation, phonics: artPhonics, mathpb: artMathpb,
     booksEn: function (n) { return artBooks('en', n); },
     booksKo: function (n) { return artBooks('ko', n); },
     pikachu: pikachuSVG, mon: monSVG, MONS: MONS, boyHead: boyHead
@@ -1957,7 +1993,7 @@
   var WEEK_KO = ['월', '화', '수', '목', '금', '토', '일'];
   var SUN_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var MON_KEYS = ['pikachu', 'bulbasaur', 'squirtle', 'charmander', 'eevee', 'jigglypuff', 'snorlax', 'psyduck'];
-  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'math3', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english', 'english2', 'origami', 'dictation', 'phonics'];
+  var ART_FOR_CHECK = ['korean', 'hanja1', 'hanja2', 'math', 'math2', 'math3', 'science', 'reading', 'vocab', 'manipulative', 'pizza', 'taekwondo', 'art', 'music', 'sport', 'lego', 'english', 'english2', 'origami', 'dictation', 'phonics', 'mathpb'];
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.6l5.2 5.2L20 6.6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------------- 메가어휘력 인증챌린지 일정 (2026-12-07 ~ 2027-03-05) ---------------- */
@@ -1999,8 +2035,9 @@
      값이 '' 이면 그 날 그 과목은 없는 것(비움)으로 보고, 수정본이 없는 날은 기본 표를 쓴다.
      (2026-12-24: dt(받아쓰기)는 이 화면 카드(t12)로 함께 쓰고, 여기서는 날짜별 수정본(winterPlan.dt)을 보존한다.)
      (2026-12-25: hj(한자)도 이 화면 카드(t5)로 함께 쓰고, 날짜별 수정본(winterPlan.hj)을 보존한다.)
-     (2026-12-27: ph(파닉스)도 이 화면 카드(t13)로 함께 쓰고, 날짜별 수정본(winterPlan.ph)을 보존한다.) */
-  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og', 'dt', 'ph'];
+     (2026-12-27: ph(파닉스)도 이 화면 카드(t13)로 함께 쓰고, 날짜별 수정본(winterPlan.ph)을 보존한다.)
+     (2026-12-27: mp(매파빌)도 이 화면 카드(t14)로 함께 쓰고, 날짜별 수정본(winterPlan.mp)을 보존한다.) */
+  var WP_SUBJECTS = ['mo', 'gy', 'rd', 'mv', 'hj', 'og', 'dt', 'ph', 'mp'];
   function winterPlanNorm(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -2155,7 +2192,15 @@
     '2027-01-07': '파닉스', '2027-01-08': '파닉스', '2027-01-11': '파닉스'
   };
 
-  /* 카드 순서도 이 순서를 따른다(한자쓰기 → 수학 → 교구 → 독해 → 종이접기 → 받아쓰기 → 파닉스). key는 store에서 날짜별 기록을 담는 칸이다. */
+  /* 매파빌(2026-12-27 추가): 12/28(월)·12/29(화) 이틀만 '10장 하기' — 오르다 매쓰파워빌더스 사고력 수학.
+     「경환 겨울방학 일정」 미니앱의 DEFAULTS.mp와 같은 표이고, winterPlan.mp에 날짜별 수정본이 있으면 그 값을 먼저 쓴다.
+     체크는 store.mp.done[날짜] — 겨울방학 일정 미니앱과 같은 칸을 쓴다. */
+  var MP_PLAN = {
+    '2026-12-28': '10장 하기',
+    '2026-12-29': '10장 하기'
+  };
+
+  /* 카드 순서도 이 순서를 따른다(한자쓰기 → 수학 → 교구 → 독해 → 종이접기 → 받아쓰기 → 파닉스 → 매파빌). key는 store에서 날짜별 기록을 담는 칸이다. */
   var PLAN_SUBJECTS = [
     { key: 'hj', id: 't5', label: '한자쓰기', art: 'hanja2', mon: 'eevee', plan: HJ_PLAN },
     { key: 'mo', id: 't8', label: '수학', art: 'math', mon: 'snorlax', plan: MATH_PLAN },
@@ -2163,7 +2208,8 @@
     { key: 'rd', id: 't10', label: '독해', art: 'reading', mon: 'charmander', plan: RD_PLAN },
     { key: 'og', id: 't11', label: '종이접기', art: 'origami', mon: 'jigglypuff', plan: OG_PLAN },
     { key: 'dt', id: 't12', label: '받아쓰기', art: 'dictation', mon: 'squirtle', plan: DT_PLAN },
-    { key: 'ph', id: 't13', label: '파닉스', art: 'phonics', mon: 'pikachu', plan: PH_PLAN }
+    { key: 'ph', id: 't13', label: '파닉스', art: 'phonics', mon: 'pikachu', plan: PH_PLAN },
+    { key: 'mp', id: 't14', label: '매파빌', art: 'mathpb', mon: 'bulbasaur', plan: MP_PLAN }
   ];
   function planTemplate(sub) {
     return { id: sub.id, label: sub.label, kind: 'check', goal: 1, unit: '회', lang: 'en', art: sub.art, mon: sub.mon };
@@ -2410,9 +2456,10 @@
     });
     /* 2026-12-24: 받아쓰기(t12) 카드 추가 — 이미 저장된 목록(settings.today)에 없으면 맨 뒤에 붙인다.
        기존 항목의 순서·라벨·커스터마이즈는 손대지 않는다.
-       2026-12-27: 파닉스(t13) 카드도 같은 방식으로 없으면 맨 뒤에 붙인다. */
-    var hasDt = false, hasPh = false;
-    s.today.forEach(function (it) { if (it && it.id === 't12') hasDt = true; if (it && it.id === 't13') hasPh = true; });
+       2026-12-27: 파닉스(t13) 카드도 같은 방식으로 없으면 맨 뒤에 붙인다.
+       2026-12-27: 매파빌(t14) 카드도 같은 방식으로 없으면 맨 뒤에 붙인다. */
+    var hasDt = false, hasPh = false, hasMp = false;
+    s.today.forEach(function (it) { if (it && it.id === 't12') hasDt = true; if (it && it.id === 't13') hasPh = true; if (it && it.id === 't14') hasMp = true; });
     if (!hasDt) {
       var dtSub = planSubjectByKey('dt');
       if (dtSub) s.today.push(planTemplate(dtSub));
@@ -2420,6 +2467,10 @@
     if (!hasPh) {
       var phSub = planSubjectByKey('ph');
       if (phSub) s.today.push(planTemplate(phSub));
+    }
+    if (!hasMp) {
+      var mpSub = planSubjectByKey('mp');
+      if (mpSub) s.today.push(planTemplate(mpSub));
     }
     if (!s.today.length) s.today = clone(d.today);
     var wl = Array.isArray(raw.week) ? raw.week : d.week;
@@ -2502,6 +2553,7 @@
       dt: { done: {}, skip: {} },
       hj: { done: {}, skip: {} },
       ph: { done: {}, skip: {} },
+      mp: { done: {}, skip: {} },
       days: {},
       week: { key: weekKey(new Date()), done: {} },
       winterPlan: winterPlanNorm(raw && raw.winterPlan),
@@ -2522,7 +2574,7 @@
       }
       if (raw.day.popupShown === true) st.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph', 'mp'].forEach(function (bk) {
       var src = raw && raw[bk];
       if (!src || typeof src !== 'object') return;
       ['done', 'skip'].forEach(function (b) {
@@ -2558,7 +2610,8 @@
        저장 칸에 올릴 때 빠뜨리면 지워지므로, 받은 판의 것을 그대로 다시 싣는다.
        (2026-12-24: 받아쓰기 dt는 이 화면 카드(t12)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.)
        (2026-12-25: 한자 hj도 이 화면 카드(t5)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.)
-       (2026-12-27: 파닉스 ph도 이 화면 카드(t13)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.) */
+       (2026-12-27: 파닉스 ph도 이 화면 카드(t13)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.)
+       (2026-12-27: 매파빌 mp도 이 화면 카드(t14)로 함께 쓰므로 위 날짜별 기록 칸에서 읽는다.) */
     ['winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (raw && raw[k] && typeof raw[k] === 'object') st[k] = clone(raw[k]);
     });
@@ -2635,7 +2688,7 @@
     var cutKey = dateKey(cut);
     Object.keys(s.days || {}).forEach(function (k) { if (k < cutKey) delete s.days[k]; });
     ['done', 'skip'].forEach(function (b) {
-      ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph'].forEach(function (bk) {
+      ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph', 'mp'].forEach(function (bk) {
         var m = (s[bk] && s[bk][b]) || {};
         Object.keys(m).forEach(function (k) { if (k < cutKey) delete m[k]; });
       });
@@ -2794,7 +2847,7 @@
     if (Object.keys(s.collection || {}).length) return false;
     if (Object.keys((s.day && s.day.done) || {}).length) return false;
     if (Object.keys((s.day && s.day.books) || {}).length) return false;
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph', 'mp'].forEach(function (bk) {
       if (Object.keys((s[bk] && s[bk].done) || {}).length) return false;
       if (Object.keys((s[bk] && s[bk].skip) || {}).length) return false;
     });
@@ -2813,7 +2866,7 @@
       Object.keys(inc.day.done).forEach(function (k) { store.day.done[k] = true; });
       if (inc.day.popupShown) store.day.popupShown = true;
     }
-    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph'].forEach(function (bk) {
+    ['mv', 'mo', 'gy', 'rd', 'og', 'dt', 'hj', 'ph', 'mp'].forEach(function (bk) {
       Object.keys(inc[bk].done).forEach(function (k) { store[bk].done[k] = true; delete store[bk].skip[k]; });
       Object.keys(inc[bk].skip).forEach(function (k) { if (!store[bk].done[k]) store[bk].skip[k] = true; });
     });
@@ -2836,7 +2889,8 @@
     /* 이 화면이 안 쓰는 겨울방학 일정 칸(다 못함·변화·다녀온 곳)도 새 판의 것을 따른다.
        (2026-12-24: 받아쓰기 dt는 위에서 다른 과목처럼 합집합으로 합친다.)
        (2026-12-25: 한자 hj도 위에서 다른 과목처럼 합집합으로 합친다.)
-       (2026-12-27: 파닉스 ph도 위에서 다른 과목처럼 합집합으로 합친다.) */
+       (2026-12-27: 파닉스 ph도 위에서 다른 과목처럼 합집합으로 합친다.)
+       (2026-12-27: 매파빌 mp도 위에서 다른 과목처럼 합집합으로 합친다.) */
     ['winterIncomplete', 'winterChanges', 'winterOutings'].forEach(function (k) {
       if (inc[k] && typeof inc[k] === 'object') store[k] = clone(inc[k]);
     });
@@ -3124,14 +3178,19 @@
       /* 2026-12-24: 카드가 7장(받아쓰기 추가)이면 3열×3줄 dense로 작아지기 전에 4열×2줄로 담는다.
          줄 높이는 그대로라 카드가 작아지지 않고, 둘째 줄 3장은 가운데로 모은다(.row2c). */
       if (rows === 3 && tryCols === 3 && list.length === 7 && (gw - 4 * 10) / 4 >= 132) { tryCols = 4; rows = 2; }
+      /* 2026-12-27: 카드가 9장(매파빌 추가)이면 3열×3줄 dense로 작아지기 전에 5열×2줄로 담는다(그림 118px 규격 유지).
+         한 장에 140px 이상 들어갈 때만 — 좁은 화면(1024 등)에서는 기존처럼 dense 3열×3줄. */
+      if (rows === 3 && tryCols === 4 && list.length === 9 && (gw - 5 * 10) / 5 >= 140) { tryCols = 5; rows = 2; }
       cols = Math.max(1, Math.ceil(list.length / rows));
       dense = rows >= 3;        /* 주말처럼 카드가 많아 3줄 이상이면 조금 작게 줄인다 */
       denseMore = rows >= 4;    /* 4줄이 넘으면 카드를 키운 채 오늘 칸만 세로 스크롤(그림이 작아지지 않게) */
     }
     var row2c = (!dense && !denseMore && cols === 4 && list.length === 7);
+    var row5c = (!dense && !denseMore && cols === 5 && list.length === 9);
     grid.classList.toggle('dense', dense);
     grid.classList.toggle('dense-more', denseMore);
     grid.classList.toggle('row2c', row2c);
+    grid.classList.toggle('row5c', row5c);
     var stageEl = document.getElementById('stage');
     if (stageEl) stageEl.classList.toggle('dense-day', dense);
     grid.style.setProperty('--today-cols', cols);
