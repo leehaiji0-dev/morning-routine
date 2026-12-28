@@ -46,7 +46,9 @@
   }
 
   /* ================= header ================= */
-  .hd{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;flex:0 0 auto;padding:6px 0 22px}
+  /* 2026-12-28 해지 님 지시: 머리 오른쪽 「오늘 할 일 N개 남았어요」·「겨울방학 학습표 · 1/11(월)까지」 두 문구를
+     빼고, 그만큼 생긴 위쪽 여백도 줄여 할 일 카드와 타이머를 위로 바짝 끌어올린다. */
+  .hd{position:relative;display:flex;align-items:center;gap:14px;min-height:0;flex:0 0 auto;padding:4px 0 8px}
   .hd-left{display:flex;align-items:center;gap:12px;flex:0 0 auto}
   .ball{width:50px;height:50px;flex:0 0 auto;filter:drop-shadow(0 3px 0 rgba(120,145,170,.28))}
   .hd-date{font-size:14px;font-weight:900;letter-spacing:-.02em;color:#5A6B7E;margin:0 0 2px 2px}
@@ -726,7 +728,7 @@
     .t-num{width:30px;height:30px;font-size:15px}
   }
   @media (min-width:960px) and (max-height:700px){
-    .hd{height:96px;padding:2px 0 20px}
+    .hd{height:auto;padding:2px 0 8px}
     .clock{height:54px}
     .clock svg{height:54px}
     .ampm{padding-bottom:8px}
@@ -813,13 +815,14 @@
 .vac [hidden],.vac-ov[hidden]{display:none !important}
 
 /* ── 머리: 제목·시계·완료 수 + 작은 조작 단추 ── */
-.vac-head{flex:none;background:var(--vac-card);border:2.5px solid var(--vac-line);border-radius:18px;box-shadow:var(--vac-shadow);padding:8px 10px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
+/* 2026-12-28: 오른쪽 타이머 패널이 태블릿 가로 화면 아래로 잘리지 않도록 머리·단추 여백을 조금씩 줄인다. */
+.vac-head{flex:none;background:var(--vac-card);border:2.5px solid var(--vac-line);border-radius:18px;box-shadow:var(--vac-shadow);padding:6px 8px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0}
 .vac-h1{display:flex;align-items:baseline;gap:8px;min-width:0}
 .vac-title{font-size:15px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
 .vac-clock{font-size:13px;font-weight:800;color:var(--vac-quiet);white-space:nowrap;letter-spacing:.01em}
 .vac-count{margin-left:auto;font-size:11.5px;font-weight:900;color:var(--vac-quiet);background:var(--vac-fill);border-radius:999px;padding:2px 9px;white-space:nowrap}
-.vac-ctrls{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.vac-pill{min-height:32px;padding:0 8px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);font-size:11px;font-weight:800;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;color:var(--vac-text);cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vac-ctrls{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.vac-pill{min-height:28px;padding:0 6px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);font-size:11px;font-weight:800;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;color:var(--vac-text);cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
 .vac-pill:active{transform:scale(.97)}
 .vac-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--vac-faint);flex:none}
 .vac-pill.sound.on{background:var(--vac-key);color:var(--vac-on-key);border-color:var(--vac-key)}
@@ -938,16 +941,16 @@
 .vac.tab-timer .vac-count{display:none}
 .vac-tabs{margin-left:auto;display:flex;gap:4px;flex:0 0 auto}
 .vac.tab-table .vac-tabs{margin-left:0}
-.vac-tab{min-height:40px;padding:0 11px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:12px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vac-tab{min-height:34px;padding:0 10px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:12px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
 .vac-tab:active{transform:scale(.97)}
 .vac-tab.on{background:var(--vac-key);color:var(--vac-on-key);border-color:var(--vac-key)}
 
-.vac-timer{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.vac-timer{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .vt-head{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
 .vt-badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;letter-spacing:-.01em;padding:3px 10px;border-radius:999px;background:var(--vt-focus-bg);color:var(--vt-focus);white-space:nowrap;flex:none}
 .vac.phase-break .vt-badge{background:var(--vt-break-bg);color:var(--vt-break)}
 .vt-round{font-size:14px;font-weight:900;color:var(--vac-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.vt-roundbtn{margin-left:auto;flex:none;min-height:38px;padding:0 11px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
+.vt-roundbtn{margin-left:auto;flex:none;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
 .vt-roundbtn:active{transform:scale(.97)}
 .vt-dial{position:relative;flex:none;width:min(100%,280px,42vh);aspect-ratio:1/1;margin:0 auto}
 .vt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);display:block}
@@ -985,9 +988,24 @@
   .vt-dial{width:min(100%,220px,38vh)}
   .vt-main,.vt-side{min-height:54px}
 }
-/* 2026-12-24: 세로가 짧은 가로 태블릿(1024×768·960×700)에서도 타이머 원형·숫자·모드 버튼이 한 화면에 다 들어오게 원형을 조금 줄인다. */
-@media (min-width:960px) and (max-width:1100px) and (max-height:790px){
-  .vt-dial{width:min(100%,236px,31vh)}
+/* 2026-12-28: 태블릿 가로 화면에서 오른쪽 집중 타이머 패널 하단(📚 집중 40분 · ☕ 쉬는 시간 10분)이
+   화면 밖으로 잘리던 문제 수정.
+   - 오른쪽 칸 높이는 .app(100dvh)이 정하므로, 원형(.vt-dial)은 남는 세로 공간만큼만 줄어들고
+     공간이 넉넉하면 280px에서 멈춘다(예전 1024×768·960×700용 고정 축소는 이 규칙이 대신한다).
+   - 원형 숫자·진행 바·버튼·모드 버튼의 높이와 간격도 화면 높이에 맞춰 조금씩 줄여
+     1280×720·1280×680·1280×640·1024×660·1024×600 같은 가로 화면에서 스크롤 없이 한 화면에 통째로 들어간다.
+   - 세로/폰 화면(한 줄 배치)은 위의 기본 규칙 그대로 둔다. */
+@media (min-width:960px) and (orientation:landscape){
+  .vt-dial{flex:1 1 0;min-height:0;width:auto;height:auto;max-width:min(100%,280px);max-height:280px}
+  .vt-time{font-size:clamp(34px,min(11.5vw,7.4vh),56px)}
+  .vt-sub{font-size:clamp(11px,1.9vh,13px)}
+  .vt-prog{height:clamp(7px,1.2vh,10px)}
+  .vt-meta{font-size:11.5px}
+  .vt-main,.vt-side{min-height:clamp(48px,8vh,64px)}
+  .vt-main{font-size:clamp(19px,3.1vh,23px)}
+  .vt-side{font-size:clamp(14px,2.2vh,16px);padding:0 16px}
+  .vt-mode{min-height:clamp(36px,5.6vh,46px);font-size:clamp(12.5px,1.9vh,13.5px)}
+  .vt-modes{gap:5px}
 }
 </style>
 <!-- VAC-STYLE:END -->
@@ -1038,8 +1056,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#6C7889" d="M19.14 12.94a7.3 7.3 0 0 0 .06-.94c0-.32-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.63l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.55-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.75 8.85a.5.5 0 0 0 .12.63l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94L2.87 14.5a.5.5 0 0 0-.12.63l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.39 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.12-.55 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.63l-2.03-1.56zM12 15.6A3.6 3.6 0 0 1 8.4 12 3.6 3.6 0 0 1 12 8.4 3.6 3.6 0 0 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
         </button>
       </div>
-      <div class="hd-note" id="hdNote">오늘 할 일 <b>6개</b>를 다 하면 포켓몬 도장!</div>
-      <div class="plan-note" id="planNote" hidden></div>
+      <!-- 2026-12-28 해지 님 지시: 「오늘 할 일 N개 남았어요」(hdNote)와 「겨울방학 학습표 · 1/11(월)까지」(planNote)를
+           화면에서 뺐다. 문구를 그리던 updateHeadNote·renderPlanNote는 그대로 두어도(null 확인) 아무 일도 하지 않는다. -->
     </div>
   </header>
 
