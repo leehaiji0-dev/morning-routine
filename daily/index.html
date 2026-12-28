@@ -973,11 +973,20 @@
 .vt-main .ico{font-size:21px;line-height:1}
 .vt-side{flex:0 0 auto;min-height:64px;padding:0 18px;border-radius:18px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-text);font-size:16px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none;transition:transform .1s ease-out}
 .vt-side:active{transform:scale(.97)}
-.vt-modes{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.vt-mode{min-height:46px;border-radius:13px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:13.5px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vt-modes{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.vt-mode{min-height:46px;min-width:0;padding:0 4px;border-radius:13px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-quiet);font-size:clamp(12px,1.9vh,13.5px);font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none;letter-spacing:-.02em;overflow:hidden}
 .vt-mode:active{transform:scale(.97)}
 .vt-mode.on{background:var(--vt-focus-bg);border-color:var(--vt-focus);color:var(--vt-focus)}
 .vac.phase-break .vt-mode.on{background:var(--vt-break-bg);border-color:var(--vt-break);color:var(--vt-break)}
+/* 2026-12-28 추가: 직접 N분 타이머(파란색) + 얇은 분 조절 바 */
+.vac.phase-custom{--vt-focus:#2E5AA8;--vt-focus-bg:#E3ECFA}
+.vt-custom{flex:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.vt-custom[hidden]{display:none}
+.vt-cbtn{min-height:38px;min-width:42px;padding:0 9px;border-radius:11px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-text);font-size:13.5px;font-weight:900;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out;-webkit-appearance:none;appearance:none}
+.vt-cbtn:active{transform:scale(.97)}
+.vt-cnum{width:56px;height:38px;border-radius:11px;border:2px solid var(--vac-line);background:var(--vac-card);color:var(--vac-text);font-size:15px;font-weight:900;text-align:center;font-family:inherit;padding:0 2px;-moz-appearance:textfield;appearance:textfield}
+.vt-cnum::-webkit-outer-spin-button,.vt-cnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.vt-cunit{font-size:13px;font-weight:900;color:var(--vac-quiet)}
 .vac-tablepane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px}
 
 @media (max-width:560px){
@@ -1004,8 +1013,11 @@
   .vt-main,.vt-side{min-height:clamp(48px,8vh,64px)}
   .vt-main{font-size:clamp(19px,3.1vh,23px)}
   .vt-side{font-size:clamp(14px,2.2vh,16px);padding:0 16px}
-  .vt-mode{min-height:clamp(36px,5.6vh,46px);font-size:clamp(12.5px,1.9vh,13.5px)}
+  .vt-mode{min-height:clamp(36px,5.6vh,46px);font-size:clamp(11.5px,1.85vh,13.5px)}
   .vt-modes{gap:5px}
+  .vt-cbtn{min-height:clamp(30px,4.6vh,38px);min-width:clamp(34px,3.8vw,42px);padding:0 7px;font-size:clamp(12px,1.75vh,13.5px)}
+  .vt-cnum{height:clamp(30px,4.6vh,38px);width:clamp(48px,4.4vw,56px);font-size:clamp(13px,1.9vh,15px)}
+  .vt-cunit{font-size:clamp(11.5px,1.6vh,13px)}
 }
 </style>
 <!-- VAC-STYLE:END -->
@@ -5328,13 +5340,23 @@
       '</div>',
       '<div class="vt-prog"><i data-v="tBar"></i></div>',
       '<div class="vt-meta"><span data-v="tElapsed">지난 시간 00:00</span><span data-v="tPct">0% · 40분 중</span></div>',
+      /* 2026-12-28 추가: '직접 N분' 모드일 때만 보이는 얇은 분 조절 바(1~180분) — 평소에는 hidden. */
+      '<div class="vt-custom" data-v="tCustomBar" hidden>',
+        '<button class="vt-cbtn" data-v="tCdMinus5" type="button" aria-label="5분 줄이기">−5</button>',
+        '<button class="vt-cbtn" data-v="tCdMinus" type="button" aria-label="1분 줄이기">−</button>',
+        '<input class="vt-cnum" data-v="tCdInput" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="직접 타이머 분" value="25">',
+        '<span class="vt-cunit">분</span>',
+        '<button class="vt-cbtn" data-v="tCdPlus" type="button" aria-label="1분 늘리기">+</button>',
+        '<button class="vt-cbtn" data-v="tCdPlus5" type="button" aria-label="5분 늘리기">+5</button>',
+      '</div>',
       '<div class="vt-btns">',
         '<button class="vt-main" data-v="tToggle" type="button" aria-pressed="false"><span class="ico" data-v="tToggleIco">▶</span><span data-v="tToggleTxt">시작</span></button>',
         '<button class="vt-side" data-v="tReset" type="button" aria-label="타이머 다시">↺ 다시</button>',
       '</div>',
-      '<div class="vt-modes" role="group" aria-label="집중·쉬는 시간 전환">',
+      '<div class="vt-modes" role="group" aria-label="집중·쉬는 시간·직접 전환">',
         '<button class="vt-mode on" data-v="tFocus" type="button" aria-pressed="true">📚 집중 40분</button>',
         '<button class="vt-mode" data-v="tBreak" type="button" aria-pressed="false">☕ 쉬는 시간 10분</button>',
+        '<button class="vt-mode" data-v="tCustom" type="button" aria-pressed="false">⏱ 직접 25분</button>',
       '</div>',
     '</div>',
     '<div class="vac-tablepane" data-v="tablePane" id="vacTablePane" role="tabpanel" hidden>',
@@ -5388,20 +5410,43 @@
          localStorage(LS_FOCUS)에만 저장한다. 공용 빈(8OgyymM8e_UU_O · dMtTZXEhWgG-uO)은 건드리지 않는다. */
     var FOCUS_MS = 40 * 60 * 1000;
     var BREAK_MS = 10 * 60 * 1000;
+    var CUSTOM_DEFAULT_MIN = 25, CUSTOM_MIN = 1, CUSTOM_MAX = 180;
     var RING_LEN = 2 * Math.PI * 88;
-    var timer = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey() };
+    var timer = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey(), customMin: CUSTOM_DEFAULT_MIN, focusMode: 'focus' };
     var tab = 'timer';
     var timerAlarmSeq = 0;
 
-    function timerDur(phase) { return phase === 'break' ? BREAK_MS : FOCUS_MS; }
+    /* 2026-12-28 추가: 사용자가 분(1~180)을 직접 정하는 '직접 N분' 타이머 칸.
+       - phase: 'focus'(40분) · 'break'(10분) · 'custom'(직접 N분).
+       - focusMode: 쉬는 시간 뒤에 돌아올 집중 모드('focus' 또는 'custom').
+       - customMin은 LS_FOCUS에 함께 저장해 기기를 새로 열어도 유지한다. */
+    function clampCustomMin(n) {
+      n = Math.round(Number(n));
+      if (!isFinite(n)) n = CUSTOM_DEFAULT_MIN;
+      return Math.max(CUSTOM_MIN, Math.min(CUSTOM_MAX, n));
+    }
+    function timerDurFor(phase, customMin) {
+      if (phase === 'break') return BREAK_MS;
+      if (phase === 'custom') return clampCustomMin(customMin) * 60 * 1000;
+      return FOCUS_MS;
+    }
+    function timerDur(phase) { return timerDurFor(phase, timer.customMin); }
+    function isFocusPhase(p) { return p === 'focus' || p === 'custom'; }
+    function timerModeLabel(phase) {
+      if (phase === 'break') return '쉬는 시간 10분';
+      if (phase === 'custom') return '직접 ' + timer.customMin + '분';
+      return '집중 40분';
+    }
     function normTimer(o) {
-      var t = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey() };
+      var t = { phase: 'focus', running: false, endAt: 0, remainingMs: FOCUS_MS, round: 1, roundDate: todayKey(), customMin: CUSTOM_DEFAULT_MIN, focusMode: 'focus' };
       if (!o || typeof o !== 'object') return t;
-      t.phase = o.phase === 'break' ? 'break' : 'focus';
+      t.customMin = clampCustomMin(o.customMin == null ? CUSTOM_DEFAULT_MIN : o.customMin);
+      t.phase = o.phase === 'break' ? 'break' : (o.phase === 'custom' ? 'custom' : 'focus');
+      t.focusMode = isFocusPhase(t.phase) ? t.phase : (o.focusMode === 'custom' ? 'custom' : 'focus');
       t.running = !!o.running;
       t.endAt = typeof o.endAt === 'number' && isFinite(o.endAt) ? o.endAt : 0;
       t.remainingMs = typeof o.remainingMs === 'number' && isFinite(o.remainingMs)
-        ? Math.max(0, Math.min(timerDur(t.phase), o.remainingMs)) : timerDur(t.phase);
+        ? Math.max(0, Math.min(timerDurFor(t.phase, t.customMin), o.remainingMs)) : timerDurFor(t.phase, t.customMin);
       t.round = Math.max(1, Math.min(99, parseInt(o.round, 10) || 1));
       t.roundDate = typeof o.roundDate === 'string' && o.roundDate ? o.roundDate : todayKey();
       if (t.running && !t.endAt) t.running = false;
@@ -5413,7 +5458,8 @@
     }
     function saveTimer() {
       lsSet(LS_FOCUS, JSON.stringify({ v: 1, phase: timer.phase, running: timer.running, endAt: timer.endAt,
-        remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate }));
+        remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate,
+        customMin: timer.customMin, focusMode: timer.focusMode }));
     }
     function timerLeft(nowMs) {
       return timer.running ? Math.max(0, timer.endAt - nowMs) : Math.max(0, Math.min(timerDur(timer.phase), timer.remainingMs));
@@ -5429,26 +5475,35 @@
       var elapsed = Math.max(0, dur - left);
       var ratio = Math.max(0, Math.min(1, elapsed / dur));
       var isBreak = timer.phase === 'break';
+      var isCustom = timer.phase === 'custom';
       root.classList.toggle('phase-break', isBreak);
-      root.classList.toggle('phase-focus', !isBreak);
+      root.classList.toggle('phase-custom', isCustom);
+      root.classList.toggle('phase-focus', !isBreak && !isCustom);
       V('tTime').textContent = timerFmt(left);
-      V('tSub').textContent = isBreak ? '쉬는 시간 10분' : '집중 40분';
-      V('tBadge').textContent = isBreak ? '☕ 쉬는 시간' : '📚 집중 공부';
+      V('tSub').textContent = timerModeLabel(timer.phase);
+      V('tBadge').textContent = isBreak ? '☕ 쉬는 시간' : (isCustom ? '⏱ 직접 타이머' : '📚 집중 공부');
       V('tRound').textContent = isBreak ? ('다음 ' + timer.round + '교시') : (timer.round + '교시');
       V('tRing').style.strokeDashoffset = String(RING_LEN * (1 - ratio));
       V('tBar').style.width = (ratio * 100).toFixed(1) + '%';
       V('tElapsed').textContent = '지난 시간 ' + timerFmt(elapsed, true);
-      V('tPct').textContent = Math.round(ratio * 100) + '% · ' + (isBreak ? '10분' : '40분') + ' 중';
+      V('tPct').textContent = Math.round(ratio * 100) + '% · ' + (isBreak ? '10분' : (isCustom ? timer.customMin + '분' : '40분')) + ' 중';
       var tb = V('tToggle');
       tb.classList.toggle('running', timer.running);
       tb.setAttribute('aria-pressed', timer.running ? 'true' : 'false');
       V('tToggleIco').textContent = timer.running ? '⏸' : '▶';
       var pausedMid = !timer.running && left < dur - 400;
       V('tToggleTxt').textContent = timer.running ? '일시정지' : (pausedMid ? '계속' : '시작');
-      V('tFocus').classList.toggle('on', !isBreak);
-      V('tFocus').setAttribute('aria-pressed', isBreak ? 'false' : 'true');
+      V('tFocus').classList.toggle('on', !isBreak && !isCustom);
+      V('tFocus').setAttribute('aria-pressed', (!isBreak && !isCustom) ? 'true' : 'false');
       V('tBreak').classList.toggle('on', isBreak);
       V('tBreak').setAttribute('aria-pressed', isBreak ? 'true' : 'false');
+      V('tCustom').classList.toggle('on', isCustom);
+      V('tCustom').setAttribute('aria-pressed', isCustom ? 'true' : 'false');
+      V('tCustom').textContent = '⏱ 직접 ' + timer.customMin + '분';
+      var cbar = V('tCustomBar');
+      if (cbar) cbar.hidden = !isCustom;
+      var cin = V('tCdInput');
+      if (cin && document.activeElement !== cin) cin.value = String(timer.customMin);
     }
 
     function setTab(next) {
@@ -5481,7 +5536,9 @@
 
     function finishTimer(nowMs) {
       var late = nowMs - timer.endAt;
-      var wasFocus = timer.phase === 'focus';
+      var wasFocus = isFocusPhase(timer.phase);
+      var wasCustom = timer.phase === 'custom';
+      var nextFocus = timer.focusMode === 'custom' ? 'custom' : 'focus';
       if (late > 120000) {
         /* 화면이 꺼져 있는 동안 한참 지났어요 — 종소리 없이 다음 단계를 준비만 해 둔다 */
         if (wasFocus) {
@@ -5490,14 +5547,14 @@
           saveTimer();
           toast('타이머가 끝나 있었어요 — 쉬는 시간 10분으로 맞춰 뒀어요');
         } else {
-          timer.phase = 'focus'; timer.running = false; timer.endAt = 0; timer.remainingMs = FOCUS_MS;
+          timer.phase = nextFocus; timer.running = false; timer.endAt = 0; timer.remainingMs = timerDur(nextFocus);
           saveTimer();
-          toast('쉬는 시간이 끝나 있었어요 — 집중 40분 준비됐어요');
+          toast('쉬는 시간이 끝나 있었어요 — ' + timerModeLabel(nextFocus) + ' 준비됐어요');
         }
         return;
       }
       if (wasFocus) {
-        /* 집중 끝 → 10분 쉬는 시간이 바로 이어서 돌아간다 */
+        /* 집중 끝 → 10분 쉬는 시간이 바로 이어서 돌아간다 (직접 N분도 똑같이) */
         timer.round = Math.min(99, timer.round + 1);
         timer.phase = 'break';
         timer.running = true;
@@ -5506,23 +5563,23 @@
         saveTimer();
         queueTimerAlarm({
           stamp: '🎉 ' + (timer.round - 1) + '교시 완료',
-          title: '집중 40분 끝!',
+          title: wasCustom ? ('직접 ' + timer.customMin + '분 끝!') : '집중 40분 끝!',
           sub: '10분 쉬는 시간이 바로 시작돼요',
           ok: '확인',
           chime: '휴식',
           action: ''
         });
       } else {
-        /* 쉬는 시간 끝 → 다음 교시 40분은 시작을 눌러 출발 */
-        timer.phase = 'focus';
+        /* 쉬는 시간 끝 → 다음 교시는 시작을 눌러 출발(직접 모드에서 왔으면 그 직접 분으로) */
+        timer.phase = nextFocus;
         timer.running = false;
         timer.endAt = 0;
-        timer.remainingMs = FOCUS_MS;
+        timer.remainingMs = timerDur(nextFocus);
         saveTimer();
         queueTimerAlarm({
           stamp: '⏰ 쉬는 시간 끝',
           title: timer.round + '교시 시작할 시간이에요!',
-          sub: '시작을 누르면 40분 집중이 돌아가요',
+          sub: '시작을 누르면 ' + (nextFocus === 'custom' ? ('직접 ' + timer.customMin + '분') : '40분 집중') + '이 돌아가요',
           ok: timer.round + '교시 시작',
           chime: '공부',
           action: 'start'
@@ -5549,7 +5606,7 @@
       timer.remainingMs = left;
       saveTimer();
       renderTimer(nowMs);
-      toast(timer.phase === 'break' ? '☕ 쉬는 시간 10분 시작!' : '📚 집중 40분 시작!');
+      toast(timer.phase === 'break' ? '☕ 쉬는 시간 10분 시작!' : (timer.phase === 'custom' ? ('⏱ 직접 ' + timer.customMin + '분 시작!') : '📚 집중 40분 시작!'));
     }
     function pauseTimer() {
       var nowMs = Date.now();
@@ -5565,20 +5622,36 @@
       timer.running = false; timer.endAt = 0; timer.remainingMs = timerDur(timer.phase);
       saveTimer();
       renderTimer(nowMs);
-      toast(timer.phase === 'break' ? '쉬는 시간 10분을 처음으로 돌렸어요' : '집중 40분을 처음으로 돌렸어요');
+      toast(timer.phase === 'break' ? '쉬는 시간 10분을 처음으로 돌렸어요' : (timer.phase === 'custom' ? ('직접 ' + timer.customMin + '분을 처음으로 돌렸어요') : '집중 40분을 처음으로 돌렸어요'));
     }
     function switchPhase(phase) {
-      var next = phase === 'break' ? 'break' : 'focus';
+      var next = phase === 'break' ? 'break' : (phase === 'custom' ? 'custom' : 'focus');
       if (timer.phase === next) return;
       var nowMs = Date.now();
       var wasRunning = timer.running;
       timer.phase = next;
+      if (isFocusPhase(next)) timer.focusMode = next;
       timer.remainingMs = timerDur(next);
       timer.running = wasRunning;
       timer.endAt = wasRunning ? nowMs + timer.remainingMs : 0;
       saveTimer();
       renderTimer(nowMs);
-      toast(next === 'break' ? '☕ 쉬는 시간 10분으로 바꿨어요' : '📚 집중 40분으로 바꿨어요');
+      toast(next === 'break' ? '☕ 쉬는 시간 10분으로 바꿨어요' : (next === 'custom' ? ('⏱ 직접 ' + timer.customMin + '분으로 바꿨어요') : '📚 집중 40분으로 바꿨어요'));
+    }
+    /* 2026-12-28 추가: 직접 타이머 분(1~180) 조절 — −5/−/+1/+5 버튼과 숫자 입력 칸.
+       정지 상태면 새 분으로 리셋하고, 돌고 있으면 새 분만큼 다시 출발한다. */
+    function setCustomMin(n) {
+      var next = clampCustomMin(n);
+      if (next === timer.customMin) { renderTimer(Date.now()); return; }
+      var nowMs = Date.now();
+      timer.customMin = next;
+      if (timer.phase === 'custom') {
+        timer.remainingMs = timerDur('custom');
+        if (timer.running) timer.endAt = nowMs + timer.remainingMs;
+      }
+      saveTimer();
+      renderTimer(nowMs);
+      toast('⏱ 직접 타이머를 ' + next + '분으로 맞췄어요');
     }
     function resetRound() {
       timer.round = 1; timer.roundDate = todayKey();
@@ -6188,6 +6261,19 @@
     V('tReset').addEventListener('click', resetTimer);
     V('tFocus').addEventListener('click', function () { switchPhase('focus'); });
     V('tBreak').addEventListener('click', function () { switchPhase('break'); });
+    V('tCustom').addEventListener('click', function () { switchPhase('custom'); });
+    V('tCdMinus5').addEventListener('click', function () { setCustomMin(timer.customMin - 5); });
+    V('tCdMinus').addEventListener('click', function () { setCustomMin(timer.customMin - 1); });
+    V('tCdPlus').addEventListener('click', function () { setCustomMin(timer.customMin + 1); });
+    V('tCdPlus5').addEventListener('click', function () { setCustomMin(timer.customMin + 5); });
+    V('tCdInput').addEventListener('change', function () {
+      var v = parseInt(V('tCdInput').value, 10);
+      if (!isFinite(v)) v = timer.customMin;
+      setCustomMin(v);
+    });
+    V('tCdInput').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); V('tCdInput').blur(); }
+    });
     V('tRoundReset').addEventListener('click', resetRound);
 
     $('vacFTypes').addEventListener('click', function (ev) {
@@ -6307,7 +6393,7 @@
           wakeState: wakeState,
           alarmOpen: alarmOpen,
           tab: tab,
-          timer: { phase: timer.phase, running: timer.running, endAt: timer.endAt, remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate }
+          timer: { phase: timer.phase, running: timer.running, endAt: timer.endAt, remainingMs: Math.round(timer.remainingMs), round: timer.round, roundDate: timer.roundDate, customMin: timer.customMin, focusMode: timer.focusMode }
         };
       },
       setTab: setTab,
