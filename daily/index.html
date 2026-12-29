@@ -3032,39 +3032,65 @@
   /* ---------------- sound ---------------- */
   var audioCtx = null;
   function audio() {
-    if (!store.settings.sound) return null;
+    if (!store || !store.settings || !store.settings.sound) return null;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') { try { audioCtx.resume(); } catch (e) {} }
       return audioCtx;
     } catch (e) { return null; }
   }
+  /* 2026-12-29: 태블릿(안드로이드 크롬·아이패드 사파리)은 첫 터치 전이나 화면이 잠깐 꺼진 뒤
+     AudioContext가 'suspended'/'interrupted'로 잠겨 소리가 씹힌다.
+     잠겨 있으면 resume()이 끝난 뒤에, 이미 돌고 있으면 지체 없이 fn(ctx)를 실행한다. */
+  function withAudio(fn) {
+    var c = audio();
+    if (!c) return;
+    if (c.state === 'running') { try { fn(c); } catch (e) {} return; }
+    try {
+      Promise.resolve(c.resume()).then(function () {
+        if (c.state === 'running') { try { fn(c); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function unlockCardAudio() {
+    if (!store || !store.settings || !store.settings.sound) return;
+    var c = audio();
+    if (!c || c.state === 'running') return;
+    try { Promise.resolve(c.resume()).catch(function () {}); } catch (e) {}
+  }
+  /* 첫 터치에서 카드 효과음 오디오 잠금을 미리 풀어 둔다 */
+  ['pointerdown', 'touchstart'].forEach(function (evt) {
+    document.addEventListener(evt, unlockCardAudio, { passive: true, capture: true });
+  });
   function tone(ctx, f, start, dur, type, gain) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || 'sine';
     o.frequency.value = f;
     var t0 = ctx.currentTime + start;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gain || 0.12, t0 + 0.02);
+    g.gain.linearRampToValueAtTime(gain || 0.18, t0 + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(ctx.destination);
     o.start(t0); o.stop(t0 + dur + 0.05);
   }
-  function pop() { var c = audio(); if (c) tone(c, 300, 0, 0.08, 'triangle', 0.07); }
+  function pop() { withAudio(function (c) { tone(c, 300, 0, 0.08, 'triangle', 0.14); }); }
   function chime() {
-    var c = audio(); if (!c) return;
-    tone(c, 880, 0, 0.16, 'sine', 0.1); tone(c, 1174.66, 0.08, 0.24, 'sine', 0.09);
+    withAudio(function (c) {
+      tone(c, 880, 0, 0.16, 'sine', 0.18); tone(c, 1174.66, 0.08, 0.24, 'sine', 0.16);
+    });
   }
   function bookTone(n) {
-    var c = audio(); if (!c) return;
-    var f = [523.25, 659.25, 783.99][Math.min(Math.max(n, 1), 3) - 1];
-    tone(c, f, 0, 0.13, 'triangle', 0.09);
+    withAudio(function (c) {
+      var f = [523.25, 659.25, 783.99][Math.min(Math.max(n, 1), 3) - 1];
+      tone(c, f, 0, 0.13, 'triangle', 0.16);
+    });
   }
   function fanfare() {
-    var c = audio(); if (!c) return;
-    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(c, f, i * 0.11, 0.3, 'triangle', 0.11); });
+    withAudio(function (c) {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(c, f, i * 0.11, 0.3, 'triangle', 0.2); });
+    });
   }
 
   /* ---------------- clock ---------------- */
@@ -5309,7 +5335,7 @@
         '<div class="vac-alarm-time" id="vacAlarmTime">⏰ 09:00</div>',
         '<div class="vac-alarm-title" id="vacAlarmTitle">1교시 공부 시작!</div>',
         '<div class="vac-alarm-sub" id="vacAlarmSub"></div>',
-        '<div class="vac-alarm-hint" id="vacAlarmHint" hidden>🔇 소리가 잠겨 있어요 — 화면을 누르면 종소리가 나와요</div>',
+        '<div class="vac-alarm-hint" id="vacAlarmHint" hidden>🔇 소리가 잠겨 있어요 — 여기를 누르면 종소리가 울려요</div>',
         '<button class="vac-alarm-ok" id="vacAlarmOk" type="button">확인</button>',
       '</div>',
     '</div>',
@@ -5603,6 +5629,8 @@
     }
 
     function startTimer() {
+      /* 2026-12-29: 시작 버튼을 누른 이 터치에서 오디오 잠금을 풀어 둔다 — 종료 시점에 이미 running */
+      if (soundPref) unlockAudio();
       var nowMs = Date.now();
       var dur = timerDur(timer.phase);
       var left = timerLeft(nowMs);
@@ -6012,9 +6040,10 @@
        - short(4음, 약 2.7초): G4-D5-E5-C5 — 쉬는 시간 끝(다시 공부 시작)·정각 알림·테스트 */
     var SCHOOL_BELL_FREQ = { G4: 391.995, C5: 523.251, D5: 587.330, E5: 659.255 };
     var SCHOOL_BELL_SEQ = {
-      full: [['E5', 0.00, 1.00, 0.17], ['C5', 0.40, 1.00, 0.17], ['D5', 0.80, 1.00, 0.17], ['G4', 1.20, 1.15, 0.18],
-             ['G4', 1.90, 1.00, 0.16], ['D5', 2.30, 1.00, 0.16], ['E5', 2.70, 1.00, 0.16], ['C5', 3.10, 1.35, 0.19]],
-      short: [['G4', 0.00, 1.00, 0.17], ['D5', 0.42, 1.00, 0.17], ['E5', 0.84, 1.00, 0.17], ['C5', 1.26, 1.35, 0.19]]
+      /* 2026-12-29: 태블릿 스피커에서도 또렷하게 들리도록 음량을 0.16~0.19 → 0.26~0.30으로 올렸다 */
+      full: [['E5', 0.00, 1.00, 0.27], ['C5', 0.40, 1.00, 0.27], ['D5', 0.80, 1.00, 0.27], ['G4', 1.20, 1.15, 0.28],
+             ['G4', 1.90, 1.00, 0.26], ['D5', 2.30, 1.00, 0.26], ['E5', 2.70, 1.00, 0.26], ['C5', 3.10, 1.35, 0.30]],
+      short: [['G4', 0.00, 1.00, 0.27], ['D5', 0.42, 1.00, 0.27], ['E5', 0.84, 1.00, 0.27], ['C5', 1.26, 1.35, 0.30]]
     };
 
     /* 종 하나 = 기본음 + 배음 [배수, 상대 음량, 길이 배수] */
@@ -6038,22 +6067,48 @@
       return seq.map(function (n) { return n[0]; });
     }
 
-    /* 타이머 종료(휴식=집중 끝 8음 / 공부=쉬는 시간 끝 4음)·시간표 정각 알림·테스트 버튼 모두 이 학교 종소리를 쓴다 */
+    /* 타이머 종료(휴식=집중 끝 8음 / 공부=쉬는 시간 끝 4음)·시간표 정각 알림·테스트 버튼 모두 이 학교 종소리를 쓴다.
+       2026-12-29: 잠겨 있으면(resume 중) 곧바로 포기하지 않고 resume()을 한 번 시도해, 풀리면 바로 종소리를 울린다. */
+    var lastBellAt = 0, bellResumePending = false;
+    function hideAlarmHint() {
+      var h = $('vacAlarmHint');
+      if (h && currentAlarmItem && alarmOpen) h.hidden = true;
+    }
+    function ringBell(ctx, mode, kind) {
+      var notes = playSchoolBell(ctx, mode, ctx.currentTime + 0.04);
+      lastBellAt = Date.now();
+      debug.chimes.push({ kind: kind, played: true, bell: 'westminster-' + mode, notes: notes, at: Date.now() });
+      return notes;
+    }
     function playChime(kind) {
       var ctx = ensureAudio();
-      if (!ctx || ctx.state !== 'running') {
-        debug.chimes.push({ kind: kind, played: false, at: Date.now() });
-        return false;
-      }
       var mode = kind === '휴식' ? 'full' : 'short';
-      try {
-        var notes = playSchoolBell(ctx, mode, ctx.currentTime + 0.04);
-        debug.chimes.push({ kind: kind, played: true, bell: 'westminster-' + mode, notes: notes, at: Date.now() });
-      } catch (e) {
+      if (!ctx) {
         debug.chimes.push({ kind: kind, played: false, at: Date.now() });
         return false;
       }
-      return true;
+      if (ctx.state === 'running') {
+        if (Date.now() - lastBellAt < 400) return true;   /* 같은 순간 두 번 울리지 않게 */
+        try { ringBell(ctx, mode, kind); } catch (e) {
+          debug.chimes.push({ kind: kind, played: false, at: Date.now() });
+          return false;
+        }
+        return true;
+      }
+      debug.chimes.push({ kind: kind, played: false, at: Date.now() });
+      if (!bellResumePending) {
+        bellResumePending = true;
+        var p = null;
+        try { if (ctx.state === 'suspended' || ctx.state === 'interrupted') p = ctx.resume(); } catch (e) {}
+        Promise.resolve(p).then(function () {
+          bellResumePending = false;
+          if (ctx.state !== 'running') { updateSoundUI(); return; }
+          if (Date.now() - lastBellAt < 400) { hideAlarmHint(); updateSoundUI(); return; }
+          try { ringBell(ctx, mode, kind); hideAlarmHint(); } catch (e) {}
+          updateSoundUI();
+        }).catch(function () { bellResumePending = false; updateSoundUI(); });
+      }
+      return false;
     }
 
     function unlockAudio() {
