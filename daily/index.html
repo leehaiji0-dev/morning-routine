@@ -68,8 +68,8 @@
   .u-pill b{color:var(--green-d)}
   /* 2026-12-24: 도감 버튼 자리에 들어온 유튜브 링크 — 밑줄·파란 글자 없이 같은 알약 모양. */
   a.u-pill{text-decoration:none;color:#5A6B7E;cursor:pointer}
-  a.u-pill.link{background:linear-gradient(180deg,#FFF4F4,#FFE3E0);border-color:#F0B7AE;color:#A33A2A}
-  a.u-pill.link:active{transform:translateY(1px)}
+  .u-pill.link{background:linear-gradient(180deg,#FFF4F4,#FFE3E0);border-color:#F0B7AE;color:#A33A2A}
+  .u-pill.link:active{transform:translateY(1px)}
   .u-pill.fs .ico{font-size:12px;line-height:1;transform:translateY(-.5px)}
   .u-pill .dot{width:7px;height:7px;border-radius:50%;background:#B9C7D4;display:inline-block}
   .u-pill.on{background:linear-gradient(180deg,#F4FCEC,#DDF1C8);border-color:#A8D38A;color:#2F7A1E}
@@ -326,6 +326,24 @@
   .dex-sum{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
   .dex-sum div{background:#F7FAFD;border:2.5px solid #E1ECF7;border-radius:14px;padding:8px 14px;font-size:12px;font-weight:900;color:#6C7889}
   .dex-sum b{display:block;font-size:20px;color:#3F8A2C;letter-spacing:-.04em}
+
+  /* ================= 🔗 유튜브 링크 모달 ================= */
+  #linkModal .sheet{width:min(620px,96vw)}
+  .lk-list{display:flex;flex-direction:column;gap:10px}
+  .lk-item{
+    display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;
+    background:#FFF8F7;border:2.5px solid #F3CFC9;border-radius:16px;
+    text-decoration:none;color:inherit;
+  }
+  .lk-item:active{transform:translateY(1px);background:#FFEFEC}
+  .lk-item .lk-n{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#FFE3E0;color:#A33A2A;
+    font-size:14px;font-weight:900;display:grid;place-items:center;
+  }
+  .lk-item .lk-tx{flex:1 1 auto;min-width:0;display:block}
+  .lk-item .lk-t{display:block;font-size:clamp(17px,2.4vh,21px);font-weight:900;color:#3C4657;letter-spacing:-.03em;line-height:1.25}
+  .lk-item .lk-ch{display:block;font-size:12.5px;font-weight:800;color:#8494A6;margin-top:2px;letter-spacing:-.02em}
+  .lk-item .lk-go{flex:0 0 auto;font-size:20px;font-weight:900;color:#C0655A;line-height:1}
 
   .field-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
   .field label{display:block;font-size:11.5px;font-weight:900;color:#7A8899;margin-bottom:3px}
@@ -691,11 +709,13 @@
   /* 스탑워치 버튼이 늘어난 만큼, 좁은 화면(태블릿 1024)에서는 도구 알약을 조금씩 줄여
      한 줄에 들어가게 한다(글자가 두 줄로 접히지 않게). */
   @media (min-width:960px) and (max-width:1240px){
-    .utils{gap:3px}
+    .utils{gap:2px}
     .u-pill{padding:0 8px;font-size:11px}
     .u-pill.edit,.u-pill.sw{padding:0 10px;font-size:12px}
     .u-pill.ev{padding:0 8px}
     .u-pill.ev .ev-cap{display:none}
+    /* 「🔗 링크 4」가 한 줄에 들어가도록 이 구간에서만 조금 좁힌다 */
+    .u-pill.link{padding:0 7px;letter-spacing:-.03em}
   }
 
   /* ================= 좌우 통합: 왼쪽 데일리 루틴 · 오른쪽 방학 시간표 =================
@@ -1052,8 +1072,8 @@
           <span class="dot"></span><span class="ev-ico">📺</span> 영어 영상 <b id="evPillTime">0h 00m</b><span class="ev-cap">/ 10h</span>
         </button>
         <!-- 2026-12-24 해지 님 지시: 상단 바의 「📖 도감 N」 버튼을 빼고 그 자리에 「🔗 링크」를 두었다.
-             누르면 유튜브 링크(https://youtu.be/Y9LWD6wLKkQ)가 새 탭·유튜브 앱으로 열린다. 도감 기록·모달은 그대로 보존. -->
-        <a class="u-pill link" id="linkBtn" href="https://youtu.be/Y9LWD6wLKkQ" target="_blank" rel="noopener noreferrer" title="유튜브 링크 열기">🔗 링크</a>
+             2026-12-29: 누르면 유튜브 영상 4개 중 골라 열 수 있는 모달(#linkModal)이 뜬다. 도감 기록·모달은 그대로 보존. -->
+        <button class="u-pill link" id="linkBtn" type="button" title="유튜브 영상 4개 중 골라 열기">🔗 링크 4</button>
         <button class="u-pill" id="wakePill" type="button" title="화면 꺼짐 방지">
           <span class="dot"></span><span id="wakeText">화면 유지</span>
         </button>
@@ -1103,6 +1123,41 @@
      <div id="vacRoot"></div>
    </aside>
   </div><!-- /stage -->
+</div>
+
+<!-- ================= 🔗 유튜브 링크 ================= -->
+<div class="modal" id="linkModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+    <div class="sheet-head">
+      <h2 id="linkTitle">🔗 유튜브 링크</h2>
+      <span class="cnt">4개</span>
+      <button class="x" id="linkClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="lk-list">
+        <a class="lk-item" href="https://youtu.be/Y9LWD6wLKkQ" target="_blank" rel="noopener noreferrer">
+          <span class="lk-n">1</span>
+          <span class="lk-tx"><span class="lk-t">독서 1-1 1권</span><span class="lk-ch">*나나샘의 엄마표 온라인스터디</span></span>
+          <span class="lk-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lk-item" href="https://youtu.be/Ehz5GoJ8lYE" target="_blank" rel="noopener noreferrer">
+          <span class="lk-n">2</span>
+          <span class="lk-tx"><span class="lk-t">독서 1-1 2권</span><span class="lk-ch">*나나샘의 엄마표 온라인스터디</span></span>
+          <span class="lk-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lk-item" href="https://youtu.be/0PdnnU3Kb0A" target="_blank" rel="noopener noreferrer">
+          <span class="lk-n">3</span>
+          <span class="lk-tx"><span class="lk-t">어서 오세요! ㄱㄴㄷ 뷔페</span><span class="lk-ch">위즈덤하우스</span></span>
+          <span class="lk-go" aria-hidden="true">↗</span>
+        </a>
+        <a class="lk-item" href="https://youtu.be/GJfbresCrqA" target="_blank" rel="noopener noreferrer">
+          <span class="lk-n">4</span>
+          <span class="lk-tx"><span class="lk-t">어서오세요! ㄱㄴㄷ과자뷔페</span><span class="lk-ch">영쌤</span></span>
+          <span class="lk-go" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ================= 도감 ================= -->
@@ -4347,7 +4402,23 @@
     return true;
   }
 
+  function openLinkModal() {
+    var m = $('#linkModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+  function closeLinkModal() {
+    var m = $('#linkModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
   function bind() {
+    if ($('#linkBtn')) $('#linkBtn').addEventListener('click', openLinkModal);
+    $('#linkClose').addEventListener('click', closeLinkModal);
+    $('#linkModal').addEventListener('click', function (e) { if (e.target === this) closeLinkModal(); });
     if ($('#dexBtn')) $('#dexBtn').addEventListener('click', function () { renderDex(); $('#dexModal').classList.add('open'); });
     $('#suDexBtn').addEventListener('click', function () { renderDex(); $('#dexModal').classList.add('open'); });
     $('#dexClose').addEventListener('click', function () { $('#dexModal').classList.remove('open'); });
@@ -4457,6 +4528,7 @@
         closeTaskEdit();
         closeMv();
         closeDonePopup();
+        closeLinkModal();
         $('#dexModal').classList.remove('open');
         evClose();
       }
